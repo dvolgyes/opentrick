@@ -246,6 +246,12 @@ export function settingsDialog(
 		60,
 		"0.1",
 	);
+	const cardHoverDuration = timeInput(
+		t("Card hover animation duration (ms)"),
+		"card-hover-duration",
+		0,
+		300,
+	);
 	const cardPlayRotation = timeInput(
 		t("Rotation deviation (degrees)"),
 		"card-play-rotation",
@@ -513,6 +519,7 @@ export function settingsDialog(
 			),
 			el("label", {}, cardPlayAnimation, ` ${t("Animate played cards")}`),
 			cardPlayDuration.element,
+			cardHoverDuration.element,
 			cardPlayRotation.element,
 			cardPlayCenter.element,
 			el("label", {}, trickAnimation, ` ${t("Animate trick collection")}`),
@@ -665,6 +672,7 @@ export function settingsDialog(
 			if (!input.reportValidity()) return;
 		for (const { input } of [
 			cardPlayDuration,
+			cardHoverDuration,
 			cardPlayRotation,
 			cardPlayCenter,
 		])
@@ -721,6 +729,7 @@ export function settingsDialog(
 			cardPlayDurationMs: Math.round(
 				cardPlayDuration.input.valueAsNumber * 1000,
 			),
+			cardHoverDurationMs: cardHoverDuration.input.valueAsNumber,
 			cardPlayRotationDegrees: cardPlayRotation.input.valueAsNumber,
 			cardPlayCenterPercent: cardPlayCenter.input.valueAsNumber,
 			trickAnimation: trickAnimation.checked,
@@ -785,6 +794,7 @@ export function settingsDialog(
 				: "respected";
 			cardPlayAnimation.checked = settings.cardPlayAnimation;
 			cardPlayDuration.input.value = String(settings.cardPlayDurationMs / 1000);
+			cardHoverDuration.input.value = String(settings.cardHoverDurationMs);
 			cardPlayRotation.input.value = String(settings.cardPlayRotationDegrees);
 			cardPlayCenter.input.value = String(settings.cardPlayCenterPercent);
 			trickAnimation.checked = settings.trickAnimation;

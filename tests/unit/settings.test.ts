@@ -78,6 +78,40 @@ describe("player settings", () => {
 		expect(readSettings(storage)).toMatchObject(settings);
 	});
 
+	it("defaults and remembers the independent card hover animation duration", () => {
+		const storage = memoryStorage();
+		const key = "opentrick.settings.card-hover-duration-ms";
+		expect(DEFAULT_SETTINGS.cardHoverDurationMs).toBe(0);
+		expect(readSettings(storage).cardHoverDurationMs).toBe(0);
+		for (const value of [0, 1, 150, 299, 300]) {
+			writeSettings(storage, {
+				...DEFAULT_SETTINGS,
+				cardHoverDurationMs: value,
+			});
+			expect(storage.getItem(key)).toBe(String(value));
+			expect(readSettings(storage).cardHoverDurationMs).toBe(value);
+		}
+		for (const value of [
+			"-1",
+			"301",
+			"1.5",
+			"NaN",
+			"Infinity",
+			"garbage",
+			"",
+		]) {
+			storage.setItem(key, value);
+			expect(readSettings(storage).cardHoverDurationMs).toBe(0);
+		}
+		for (const value of [-1, 301, 1.5]) {
+			expect(() =>
+				writeSettings(storage, {
+					...DEFAULT_SETTINGS,
+					cardHoverDurationMs: value,
+				}),
+			).toThrow();
+		}
+	});
 	it("requires an explicit opt-in to override reduced motion", () => {
 		const storage = memoryStorage();
 		const key = "opentrick.settings.override-reduced-motion";
@@ -167,6 +201,7 @@ describe("player settings", () => {
 			cardPlayDurationMs: 2000,
 			cardPlayRotationDegrees: 10,
 			cardPlayCenterPercent: 25,
+			cardHoverDurationMs: 0,
 			trickAnimation: true,
 			trickDisplayMs: 2000,
 			trickWinnerPauseMs: 1000,
@@ -245,6 +280,7 @@ describe("player settings", () => {
 			cardPlayDurationMs: 3500,
 			cardPlayRotationDegrees: 20,
 			cardPlayCenterPercent: 40,
+			cardHoverDurationMs: 123,
 			trickAnimation: false,
 			trickDisplayMs: 4000,
 			trickWinnerPauseMs: 1500,

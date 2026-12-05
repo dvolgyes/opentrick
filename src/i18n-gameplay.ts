@@ -332,6 +332,17 @@ const rows: readonly Row[] = [
 		"Duur van de kaartanimatie (seconden)",
 	],
 	[
+		"Card hover animation duration (ms)",
+		"Dauer der Karten-Hoveranimation (ms)",
+		"A kártya fölé húzás animációjának időtartama (ms)",
+		"Varighet for kortpekeranimasjon (ms)",
+		"Duración de la animación al pasar el cursor sobre las cartas (ms)",
+		"Duração da animação ao passar o cursor sobre as cartas (ms)",
+		"Durée de l’animation au survol des cartes (ms)",
+		"Durata dell’animazione al passaggio del cursore sulle carte (ms)",
+		"Duur van de animatie wanneer je de kaart aanwijst (ms)",
+	],
+	[
 		"Rotation deviation (degrees)",
 		"Abweichung der Drehung (Grad)",
 		"A forgatás eltérése (fok)",

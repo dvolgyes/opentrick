@@ -143,6 +143,7 @@ test("one tap plays a legal card on a tablet in desktop layout", async ({
 			localStorage.setItem("opentrick.settings.auction-pause-ms", "0");
 			localStorage.setItem("opentrick.settings.play-time-ms", "1000");
 			localStorage.setItem("opentrick.settings.card-play-duration-ms", "2000");
+			localStorage.setItem("opentrick.settings.card-hover-duration-ms", "300");
 		});
 		const page = await context.newPage();
 		await mockBotBidding(page, () => "P", 0);
@@ -172,4 +173,83 @@ test("one tap plays a legal card on a tablet in desktop layout", async ({
 	} finally {
 		await context.close();
 	}
+});
+
+test("card hover duration applies during play and after reload, including under reduced motion", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 1600, height: 900 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.addInitScript(() => {
+		localStorage.setItem("opentrick.settings.bot-card-delay-ms", "0");
+		localStorage.setItem("opentrick.settings.bot-bid-delay-ms", "0");
+		localStorage.setItem("opentrick.settings.auction-pause-ms", "0");
+	});
+	await mockBotBidding(page, () => "P", 0);
+	await page.goto("/");
+	await createRoom(page, ["N", "E", "S"]);
+	await makeCall(page, "1C");
+
+	const east = page.getByTestId("hand-E");
+	const openingLead = east.locator("button.card:enabled").first();
+	await expect(openingLead).toBeVisible();
+	await openingLead.click();
+	const west = page.getByTestId("hand-W");
+	const card = west.locator("button.card:enabled").first();
+	const id = await card.getAttribute("data-card");
+	if (id === null) throw new Error("playable card has no identifier");
+	const face = card.locator(".face");
+	const dialog = page.getByTestId("settings-dialog");
+	const duration = dialog.getByLabel("Card hover animation duration (ms)");
+	const openSettings = () =>
+		page.getByRole("button", { name: "Settings", exact: true }).click();
+	const saveDuration = async (ms: number) => {
+		await duration.fill(String(ms));
+		await dialog.getByRole("button", { name: "Save settings" }).click();
+		await expect(dialog).toBeHidden();
+	};
+
+	await expect(face).toHaveCSS("transition-duration", "0s");
+	await openSettings();
+	await expect(duration).toHaveValue("0");
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await saveDuration(137);
+	await expect(face).toHaveCSS("transition-duration", "0.137s");
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await expect(face).toHaveCSS("transition-duration", "0.137s");
+	await openSettings();
+	await saveDuration(300);
+	await page.reload();
+	await expect(face).toHaveCSS("transition-duration", "0.3s");
+	await openSettings();
+	await expect(duration).toHaveValue("300");
+	await saveDuration(0);
+	await page.reload();
+	await expect(face).toHaveCSS("transition-duration", "0s");
+	await openSettings();
+	await expect(duration).toHaveValue("0");
+	await saveDuration(300);
+
+	await card.hover();
+	await expect(face).not.toHaveCSS("transform", "none");
+	await face.evaluate(async (node) => {
+		await Promise.all(
+			node.getAnimations().map((animation) => animation.finished),
+		);
+	});
+	await page.mouse.move(1, 1);
+	await expect(face).toHaveCSS("transform", "none");
+	await face.evaluate((node) => {
+		node.addEventListener(
+			"transitionrun",
+			() => node.getAnimations()[0]?.pause(),
+			{ once: true },
+		);
+	});
+	await card.hover();
+	await expect
+		.poll(() => face.evaluate((node) => node.getAnimations()[0]?.playState))
+		.toBe("paused");
+	await card.click();
+	await expect(west.locator(`button.card[data-card="${id}"]`)).toHaveCount(0);
 });

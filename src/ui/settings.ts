@@ -103,6 +103,8 @@ export interface Settings extends BotTiming {
 	/** Animate played cards with a locally chosen landing layout. */
 	readonly cardPlayAnimation: boolean;
 	readonly cardPlayDurationMs: number;
+	/** Duration of the card hover animation, in milliseconds. */
+	readonly cardHoverDurationMs: number;
 	readonly cardPlayRotationDegrees: number;
 	readonly cardPlayCenterPercent: number;
 	/** How long completed cards remain on screen when collection animation is off. */
@@ -153,6 +155,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	trickAnimation: true,
 	cardPlayAnimation: true,
 	cardPlayDurationMs: 2000,
+	cardHoverDurationMs: 0,
 	cardPlayRotationDegrees: 10,
 	cardPlayCenterPercent: 25,
 	trickDisplayMs: 2000,
@@ -274,6 +277,11 @@ export function readSettings(storage: MaybeStorage): Settings {
 			60000,
 			100,
 		),
+		cardHoverDurationMs: readInteger(
+			read("card-hover-duration-ms"),
+			DEFAULT_SETTINGS.cardHoverDurationMs,
+			300,
+		),
 		cardPlayRotationDegrees: readInteger(
 			read("card-play-rotation-degrees"),
 			DEFAULT_SETTINGS.cardPlayRotationDegrees,
@@ -362,6 +370,12 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 			"card animation duration must be from 0 to 60 seconds in tenths",
 		);
 	if (
+		!Number.isInteger(settings.cardHoverDurationMs) ||
+		settings.cardHoverDurationMs < 0 ||
+		settings.cardHoverDurationMs > 300
+	)
+		throw new Error("card hover animation duration must be from 0 to 300 ms");
+	if (
 		!Number.isInteger(settings.cardPlayRotationDegrees) ||
 		settings.cardPlayRotationDegrees < 0 ||
 		settings.cardPlayRotationDegrees > 180
@@ -418,6 +432,7 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 	};
 	write("play-time-ms", String(budget));
 	write("card-play-duration-ms", String(settings.cardPlayDurationMs));
+	write("card-hover-duration-ms", String(settings.cardHoverDurationMs));
 	write("card-play-rotation-degrees", String(settings.cardPlayRotationDegrees));
 	write("card-play-center-percent", String(settings.cardPlayCenterPercent));
 	write("trick-display-ms", String(settings.trickDisplayMs));

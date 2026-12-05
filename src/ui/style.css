@@ -1667,6 +1667,10 @@ main:has(> .room) {
 }
 
 @media (hover: hover) {
+	:where(.bridge-table:not([data-direct-card-play])) .hand-row .card:enabled .face {
+		transition: transform var(--card-hover-duration, 0ms) ease-out;
+	}
+
 	.hand-row .card:enabled:hover .face {
 		transform: translateY(-25%);
 	}

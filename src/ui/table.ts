@@ -169,6 +169,7 @@ export type TableMarks = Pick<
 	| "voicebox"
 	| "botAnimation"
 	| "overrideReducedMotion"
+	| "cardHoverDurationMs"
 	| "guidePanel"
 	| "guideButton"
 	| "botBidHint"
@@ -3722,8 +3723,17 @@ export function tableSection(
 
 	function render(view: TableView): void {
 		incomingView = view;
-		shownMarks = marks();
+		const nextMarks = marks();
 		const previous = latestView;
+		if (
+			!previous ||
+			nextMarks.cardHoverDurationMs !== shownMarks.cardHoverDurationMs
+		)
+			element.style.setProperty(
+				"--card-hover-duration",
+				`${nextMarks.cardHoverDurationMs}ms`,
+			);
+		shownMarks = nextMarks;
 		const playedCards =
 			view.phase === "play"
 				? (view.trick?.cards ?? [])

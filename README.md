@@ -58,6 +58,9 @@ You can also choose the displayed hand point count and the bot bidding engine.
 Select **Save settings** to apply changes during a game and keep them for the next visit in the same browser.
 Select **Cancel** to discard edits before saving.
 If the browser cannot save a change, Settings stays open and shows an error.
+Under **Settings → Gameplay → Card hover animation duration (ms)**, choose how long a playable card takes to lift and return when you move the pointer.
+The default is **0 ms** (instant); you can choose up to **300 ms**.
+This duration also applies when the browser requests reduced motion.
 On a phone or tablet, one tap plays a legal card without a card flight.
 Trick collection has a separate animation setting.
 Under **Settings → Gameplay → Browser reduced motion request**, the status shows what the browser requests, not which animations you have enabled.
