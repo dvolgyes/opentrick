@@ -1126,7 +1126,51 @@ export function tableSection(
 		);
 	}
 
-	/** The four hands as dealt, and the play trick by trick with each winner in bold. */
+	/** The auction as the table shows it while bidding: a column for each player, read by rows from the dealer. */
+	function historyAuction(row: HistoryBoard): HTMLElement {
+		const cells = [
+			...SEATS.slice(0, SEATS.indexOf(row.dealer)).map(() => "—"),
+			...row.calls.map(callText),
+		];
+		const rows = Array.from({ length: Math.ceil(cells.length / 4) }, (_, i) =>
+			cells.slice(i * 4, i * 4 + 4),
+		);
+		return el(
+			"table",
+			{
+				className: "board-history-auction",
+				attrs: { "data-testid": "board-history-auction" },
+			},
+			el(
+				"thead",
+				{},
+				el(
+					"tr",
+					{},
+					...SEATS.map((seat) => {
+						const name = row.players.find(
+							(player) => player.seat === seat,
+						)?.name;
+						const player = `${name || t(seat)} (${t(seat)})`;
+						return el("th", { attrs: { scope: "col", title: player } }, player);
+					}),
+				),
+			),
+			el(
+				"tbody",
+				{},
+				...rows.map((line) =>
+					el(
+						"tr",
+						{},
+						...line.map((text) => el("td", {}, ...auctionCell(text, t))),
+					),
+				),
+			),
+		);
+	}
+
+	/** The four hands as dealt, the auction, and the play trick by trick with each winner underlined. */
 	function historyDetail(row: HistoryBoard): HTMLElement {
 		return el(
 			"div",
@@ -1151,6 +1195,7 @@ export function tableSection(
 					),
 				),
 			),
+			...(row.calls.length === 0 ? [] : [historyAuction(row)]),
 			el(
 				"ol",
 				{ className: "board-history-tricks" },
@@ -1161,8 +1206,8 @@ export function tableSection(
 						...trick.cards.flatMap((play, index) => [
 							...(index === 0 ? [] : [" "]),
 							el(
-								trick.winner === play.seat ? "strong" : "span",
-								{},
+								"span",
+								trick.winner === play.seat ? { className: "trick-winner" } : {},
 								`${t(play.seat)} `,
 								...cardNotation(cardText(play.card)),
 							),

@@ -69,7 +69,9 @@ describe("board history", () => {
 			NONE,
 		);
 		expect(history.map((row) => row.number)).toEqual([2, 1]);
-		const [, first] = history;
+		const [second, first] = history;
+		expect(second?.dealer).toBe("E");
+		expect(second?.calls).toEqual(["P", "P", "P", "1C", "P", "P", "P"]);
 		expect(first?.result).toEqual(resultOf(ONE));
 		expect(first?.claimed).toBe(false);
 		expect(first?.players).toEqual([

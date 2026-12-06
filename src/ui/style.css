@@ -3748,6 +3748,36 @@ button.call-join[data-in-call="true"] {
 	list-style: none;
 }
 
+/* A board reads as one text: its cards and calls have the size of the words around them. */
+.board-history-list :is(.card-notation, .bid-mark, .call-pass) {
+	font-size: 1em;
+}
+
+/* The auction of a board, as the table shows it while bidding: a column for each player, read by rows. */
+.board-history-auction {
+	align-self: flex-start;
+	width: auto;
+}
+
+.board-history-auction th,
+.board-history-auction td {
+	padding: 0.1rem 0.5rem;
+	text-align: center;
+}
+
+.board-history-auction th {
+	max-width: 8rem;
+	border-bottom: 1px solid var(--line);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.board-history-tricks .trick-winner {
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
 .board-history-open {
 	align-self: flex-start;
 }

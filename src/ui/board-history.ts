@@ -1,5 +1,6 @@
 import { type Card, SUITS, type Suit, suitOf } from "../bridge/cards";
 import { type BoardResult, boardStatus, scoreBoard } from "../bridge/engine";
+import type { Call } from "../bridge/rules";
 import {
 	type BridgeState,
 	type FinishedBoard,
@@ -43,6 +44,9 @@ export interface HistoryBoard {
 	readonly result: BoardResult | undefined;
 	/** The declarer claimed the tricks that were not played. */
 	readonly claimed: boolean;
+	readonly dealer: Seat;
+	/** The auction in the order the calls were made, from the dealer. */
+	readonly calls: readonly Call[];
 	readonly players: readonly HistoryPlayer[];
 	readonly hands: readonly HistoryHand[];
 	readonly tricks: readonly HistoryTrick[];
@@ -110,6 +114,8 @@ function historyBoard(
 		number: board.number,
 		result: recorded ?? scoreBoard(board),
 		claimed: status.phase !== "complete",
+		dealer: board.dealer,
+		calls: board.calls,
 		players: SEATS.map((seat) => ({
 			seat,
 			name: names[seat],

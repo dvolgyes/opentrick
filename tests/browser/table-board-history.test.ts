@@ -21,6 +21,8 @@ const MADE: HistoryBoard = {
 		scoreNS: 650,
 	},
 	claimed: true,
+	dealer: "E",
+	calls: ["P", "1H", "X", "XX", "P", "4H", "P", "P", "P"],
 	players: PLAYERS,
 	hands: (["N", "E", "S", "W"] as const).map((seat) => ({
 		seat,
@@ -49,6 +51,8 @@ const PASSED: HistoryBoard = {
 	number: 1,
 	result: { number: 1, contract: null, declarerTricks: 0, scoreNS: 0 },
 	claimed: false,
+	dealer: "N",
+	calls: ["P", "P", "P", "P"],
 	players: PLAYERS,
 	hands: [],
 	tricks: [],
@@ -109,13 +113,37 @@ describe("board history", () => {
 		expect(
 			detail.querySelector("[data-seat=N]")?.textContent?.replaceAll(" ", ""),
 		).toBe("N♠AK10♥2♦—♣—");
+		const auction = detail.querySelector<HTMLTableElement>(
+			"[data-testid=board-history-auction]",
+		);
+		if (!auction) throw new Error("the auction is missing");
+		expect(
+			[...auction.querySelectorAll("th")].map((cell) => cell.textContent),
+		).toEqual([
+			"Anna (N)",
+			"Bea (E)",
+			"A rather long player name for the line (S)",
+			"Dan (W)",
+		]);
+		expect(
+			[...auction.rows]
+				.slice(1)
+				.map((line) => [...line.cells].map((cell) => cell.textContent)),
+		).toEqual([
+			["—", "Pass", "1♥", "Double"],
+			["Redouble", "Pass", "4♥", "Pass"],
+			["Pass", "Pass"],
+		]);
 		const tricks = [...detail.querySelectorAll(".board-history-tricks > li")];
 		expect(tricks.map((trick) => trick.textContent)).toEqual([
 			"W ♠Q N ♠A E ♠2 S ♠3",
 			"N ♠K",
 		]);
-		expect(tricks[0]?.querySelector("strong")?.textContent).toBe("N ♠A");
-		expect(tricks[1]?.querySelector("strong")).toBeNull();
+		const winner = tricks[0]?.querySelector<HTMLElement>(".trick-winner");
+		if (!winner) throw new Error("the trick has no winner");
+		expect(winner.textContent).toBe("N ♠A");
+		expect(getComputedStyle(winner).textDecorationLine).toBe("underline");
+		expect(tricks[1]?.querySelector(".trick-winner")).toBeNull();
 
 		rows = [{ ...MADE, number: 3 }, MADE, PASSED];
 		section.render(playView());
@@ -131,6 +159,39 @@ describe("board history", () => {
 			?.click();
 		expect(dialog.open).toBe(false);
 	});
+
+	for (const form of ["desktop", "compact"] as const)
+		it(`draws the text of a board at the size of its card notation on the ${form} layout`, () => {
+			document.documentElement.dataset.suitFontSize = "XXL";
+			try {
+				const { root } = renderView(playView(), form, undefined, undefined, {
+					history: () => [MADE],
+				});
+				root
+					.querySelector<HTMLButtonElement>("[data-testid=board-history-open]")
+					?.click();
+				const board = root.querySelector<HTMLDetailsElement>(
+					"details[data-board='2']",
+				);
+				if (!board) throw new Error("the board is missing");
+				board.open = true;
+				expect(
+					board
+						.querySelector("[data-testid=board-history-auction]")
+						?.checkVisibility(),
+				).toBe(true);
+				const parts = board.querySelectorAll(
+					".board-history-contract, .board-history-hands li, [data-testid=board-history-auction] td, .board-history-tricks li, .card-notation, .bid-mark, .call-pass, .call-double, .call-redouble",
+				);
+				expect(parts.length).toBeGreaterThan(20);
+				const sizes = new Set(
+					[...parts].map((part) => getComputedStyle(part).fontSize),
+				);
+				expect([...sizes]).toHaveLength(1);
+			} finally {
+				delete document.documentElement.dataset.suitFontSize;
+			}
+		});
 
 	it("says that no board is finished yet", () => {
 		const { root } = renderView(playView(), "compact");
