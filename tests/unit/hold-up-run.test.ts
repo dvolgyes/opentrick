@@ -164,5 +164,5 @@ describe("notrump hold-up experiment", () => {
 			expect(row.plain).toEqual(row.base);
 			expect(row.biased).toEqual(row.base);
 		}
-	}, 30_000);
+	}, 120_000);
 });

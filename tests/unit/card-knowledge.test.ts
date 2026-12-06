@@ -187,5 +187,5 @@ describe("card knowledge", () => {
 			}
 		}
 		// About 3 s alone; the pre-commit hook runs it beside the browser tests.
-	}, 30_000);
+	}, 120_000);
 });

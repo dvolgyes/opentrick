@@ -17,6 +17,7 @@ const count = 256;
 const dealStart = 1_680_000_000;
 const searchStart = 1_681_000_000;
 const incumbentTimeMs = 5_000;
+const sampleTimeMs = 60_000;
 const timedOrders = [
 	["base", "plain", "biased"],
 	["base", "biased", "plain"],
@@ -95,7 +96,7 @@ function fixedPolicy(solver: DdsSolver): PlayPolicy {
 		const result = analyzeLocalPlay(position, solver, {
 			samples: 8,
 			exactLimit: 0,
-			timeMs: incumbentTimeMs,
+			timeMs: sampleTimeMs,
 			random: rng,
 		});
 		if (

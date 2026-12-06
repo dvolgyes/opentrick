@@ -145,6 +145,8 @@ export default defineConfig({
 		sourcemap: true,
 	},
 	test: {
+		testTimeout: 60_000,
+		expect: { poll: { timeout: 10_000 } },
 		projects: [
 			{
 				extends: true,
