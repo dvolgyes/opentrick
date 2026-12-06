@@ -48,7 +48,6 @@ import type { TableController, TableStatus } from "../p2p/table";
 import type { PlayerProfiles } from "../players";
 import {
 	DEFAULT_BOT_SETUP,
-	isSeat,
 	type JsonObject,
 	type LocalBidder,
 	type RoomConfig,
@@ -71,6 +70,7 @@ import { botBidHint, viewerBidPosition } from "./bot-bid-hint";
 import { CallMemory } from "./call-memory";
 import type { CallDisplay, RemoteCallPresence } from "./call-model";
 import { CallPresenceTimeout } from "./call-presence";
+import { callRequestDialog } from "./call-request";
 import { cameraSetup } from "./camera-setup";
 // The Debug button is hidden for now; uncomment every "Debug button" block to restore it.
 // import { debugExport, pageAddress } from "./debug-export";
@@ -1171,125 +1171,41 @@ export function showRoom(
 	const communityManagement = el("section", {
 		attrs: { "data-testid": "community-management" },
 	});
-	const switchBox = (label: string, checked: boolean) => {
-		const input = el("input", { attrs: { type: "checkbox" } });
-		input.checked = checked;
-		return { input, row: el("label", {}, input, deps.t(label)) };
-	};
-	const requestMic = switchBox("Send mic audio", true);
-	const requestSpeaker = switchBox("Hear others: receive audio", true);
-	const requestCamera = switchBox("Send camera video", false);
-	const requestVideo = switchBox("See cameras: receive video", true);
-	const requestSeats = el("fieldset", {
-		attrs: { "data-testid": "call-request-seats" },
-	});
-	const checkedSeats = () =>
-		[...requestSeats.querySelectorAll<HTMLInputElement>("input:checked")]
-			.map((input) => input.value)
-			.filter(isSeat);
-	const hostJoins = el(
-		"p",
-		{ attrs: { "data-testid": "call-request-host-joins" } },
-		deps.t("You join the call with these settings too."),
-	);
-	const sendCallRequest = button(
-		deps.t("Send"),
-		() => {
-			const switches: Switches = {
-				send: {
-					audio: requestMic.input.checked,
-					video: requestCamera.input.checked,
-				},
-				receive: {
-					audio: requestSpeaker.input.checked,
-					video: requestVideo.input.checked,
-				},
-			};
-			if (call?.view.requested.inCall !== true) joinCall(switches);
-			const count = controller.requestCall(checkedSeats(), switches);
-			callRequest.close();
-			debugStatus.textContent =
-				count === 1
-					? deps.t("Asked 1 player to join the call.")
-					: deps.t("Asked {count} players to join the call.", { count });
-		},
-		{
-			className: "approval-accept",
-			attrs: { "data-testid": "call-request-send" },
-		},
-	);
-	const callRequest = el(
-		"dialog",
-		{
-			className: "approval call-request-dialog",
-			attrs: {
-				"aria-labelledby": "call-request-title",
-				"data-testid": "call-request-dialog",
-			},
-		},
-		el(
-			"h2",
-			{ attrs: { id: "call-request-title" } },
-			deps.t("Ask to join the call"),
-		),
-		el(
-			"p",
-			{},
-			deps.t(
-				"A selected player who is in the call leaves it. Each player must confirm the new call.",
-			),
-		),
-		hostJoins,
-		requestSeats,
-		el(
-			"fieldset",
-			{},
-			el("legend", {}, deps.t("Settings")),
-			requestMic.row,
-			requestSpeaker.row,
-			requestCamera.row,
-			requestVideo.row,
-		),
-		el(
-			"div",
-			{ className: "approval-actions" },
-			button(deps.t("Cancel"), () => callRequest.close()),
-			sendCallRequest,
-		),
-	);
-	requestSeats.addEventListener("change", () => {
-		sendCallRequest.disabled = checkedSeats().length === 0;
+	const callRequest = callRequestDialog(deps.t, (requests) => {
+		const own = controller.view().seat ?? seat;
+		const mine = requests[own];
+		if (mine && call?.view.requested.inCall !== true) joinCall(mine);
+		const count = controller.requestCall(requests);
+		debugStatus.textContent =
+			count === 1
+				? deps.t("Asked 1 player to join the call.")
+				: deps.t("Asked {count} players to join the call.", { count });
 	});
 	/**
-	 * Offers each other seat that no robot holds. Only the seats outside the call start selected: to end a
-	 * player's call, the host selects that seat.
+	 * Offers the host, while outside the call, and each other seat that no robot holds. Only the seats outside the
+	 * call start selected: to end a player's call, the host selects that seat.
 	 */
 	function openCallRequest(): void {
 		const own = controller.view().seat ?? seat;
-		const others = SEATS.filter(
-			(other) => other !== own && !rendered?.bots.has(other),
-		);
-		requestSeats.replaceChildren(
-			el("legend", {}, deps.t("Players")),
-			...others.map((other) => {
-				const inCall = remoteCallPresence[other] !== undefined;
-				const input = el("input", {
-					attrs: { type: "checkbox", value: other },
-				});
-				input.checked = !inCall;
-				const name = rendered?.config.names[other];
-				const label = name ? `${name} (${deps.t(other)})` : deps.t(other);
-				return el(
-					"label",
-					{ attrs: { "data-in-call": String(inCall) } },
-					input,
-					inCall ? `${label} · ${deps.t("In call")}` : label,
-				);
-			}),
-		);
-		hostJoins.hidden = call?.view.requested.inCall === true;
-		sendCallRequest.disabled = checkedSeats().length === 0;
-		callRequest.showModal();
+		const label = (other: Seat): string => {
+			const name = rendered?.config.names[other];
+			return name ? `${name} (${deps.t(other)})` : deps.t(other);
+		};
+		const self =
+			call?.view.requested.inCall === true
+				? []
+				: [{ seat: own, label: label(own), inCall: false, self: true }];
+		callRequest.open([
+			...self,
+			...SEATS.filter(
+				(other) => other !== own && !rendered?.bots.has(other),
+			).map((other) => ({
+				seat: other,
+				label: label(other),
+				inCall: remoteCallPresence[other] !== undefined,
+				self: false,
+			})),
+		]);
 	}
 	const hostControls = el(
 		"dialog",
@@ -1540,7 +1456,7 @@ export function showRoom(
 		invitationCopied,
 		settings.element,
 		hostControls,
-		callRequest,
+		callRequest.element,
 		players.element,
 		exitDialog,
 		roomErrorDialog,

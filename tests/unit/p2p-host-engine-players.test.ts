@@ -92,10 +92,14 @@ describe("player reports", () => {
 describe("call requests", () => {
 	const switches = {
 		send: { audio: true, video: false },
+		receive: { audio: true, video: false },
+	};
+	const room = {
+		send: { audio: false, video: true },
 		receive: { audio: true, video: true },
 	};
 
-	it("asks only the selected seated pages that understand a call request, never a bot, a guest or an older page", async () => {
+	it("asks only the selected seated pages that understand a call request, each with its seat's switches, never a bot, a guest or an older page", async () => {
 		const rig = await new Rig().create();
 		await rig.seat(EAST, CLIENT_E, "E", [CALL_REQUEST_FEATURE]);
 		await rig.seat(SOUTH, CLIENT_S, "S");
@@ -105,8 +109,10 @@ describe("call requests", () => {
 		expect(await rig.host.setBotSeat("W", true)).toBe(true);
 		rig.sent.take();
 
-		expect(rig.host.requestCall(["E", "S", "W"], switches)).toBe(1);
-		expect(rig.host.requestCall(["S", "W"], switches)).toBe(0);
+		expect(
+			rig.host.requestCall({ N: room, E: switches, S: room, W: room }),
+		).toBe(1);
+		expect(rig.host.requestCall({ S: switches, W: switches })).toBe(0);
 		expect(
 			rig.sent
 				.take()

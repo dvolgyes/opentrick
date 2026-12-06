@@ -281,8 +281,8 @@ export class Replication {
 		return this.#engine?.reloadPeers() ?? 0;
 	}
 
-	requestCall(seats: readonly Seat[], switches: Switches): number {
-		return this.#engine?.requestCall(seats, switches) ?? 0;
+	requestCall(requests: Partial<Readonly<Record<Seat, Switches>>>): number {
+		return this.#engine?.requestCall(requests) ?? 0;
 	}
 
 	requestAutoplay(enabled: boolean): Promise<AutoplayStatus> {

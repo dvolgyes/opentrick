@@ -736,21 +736,24 @@ export class HostEngine {
 		return peers.length;
 	}
 
-	/** Asks the seated pages of `seats` to join the call again with `switches`; returns how many pages were asked. */
-	requestCall(seats: readonly Seat[], switches: Switches): number {
+	/**
+	 * Asks the seated pages of each seat in `requests` to join the call again with that seat's switches; returns how
+	 * many pages were asked.
+	 */
+	requestCall(requests: Partial<Readonly<Record<Seat, Switches>>>): number {
 		const table = this.#deps.log.table;
 		if (!table) return 0;
-		const peers = [...this.#bindings]
-			.filter(
-				([peer, bound]) =>
-					seats.includes(bound.seat) &&
-					this.#reportable(peer, CALL_REQUEST_FEATURE) &&
-					this.#current(table, bound),
-			)
-			.map(([peer]) => peer);
-		for (const peer of peers)
+		const asks = [...this.#bindings].flatMap(([peer, bound]) => {
+			const switches = requests[bound.seat];
+			return switches &&
+				this.#reportable(peer, CALL_REQUEST_FEATURE) &&
+				this.#current(table, bound)
+				? [{ peer, switches }]
+				: [];
+		});
+		for (const { peer, switches } of asks)
 			this.#deps.send.ctl(peer, { k: "call-request", switches });
-		return peers.length;
+		return asks.length;
 	}
 
 	/** Another person's connected page that understands `feature`: by default, report and reload messages. */

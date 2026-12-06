@@ -794,10 +794,10 @@ export class TableController {
 		return this.#replication?.reloadPeers() ?? 0;
 	}
 
-	/** Asks the pages of `seats` to join the call again with `switches`; returns how many pages were asked. */
-	requestCall(seats: readonly Seat[], switches: Switches): number {
+	/** Asks the pages of each seat in `requests` to join the call again with that seat's switches; returns how many pages were asked. */
+	requestCall(requests: Partial<Readonly<Record<Seat, Switches>>>): number {
 		if (this.#closed()) return 0;
-		return this.#replication?.requestCall(seats, switches) ?? 0;
+		return this.#replication?.requestCall(requests) ?? 0;
 	}
 
 	/** Submits one action as a host-managed bot through the host's normal game validation. */

@@ -3467,6 +3467,64 @@ button.call-join[data-in-call="true"] {
 	height: 1.5rem;
 }
 
+/* The host's call request: a row for each player, with that player's four call switches. */
+.call-request-dialog {
+	max-width: min(34rem, calc(100% - 2rem));
+}
+
+.call-request-players {
+	margin-top: 0.75rem;
+}
+
+.call-request-players th,
+.call-request-players td {
+	padding: 0.2rem 0.25rem;
+	text-align: center;
+}
+
+.call-request-players thead th {
+	border-bottom: 1px solid var(--line);
+}
+
+.call-request-players th[scope="row"] {
+	font-weight: 400;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+
+.call-request-players th[scope="row"] label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.call-request-players .call-toggle {
+	justify-content: center;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
+}
+
+.call-request-players .call-toggle .icon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.call-request-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.85rem;
+}
+
+.call-request-legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
 .call-choice-label,
 .call-choice-status {
 	display: block;

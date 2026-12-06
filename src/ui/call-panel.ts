@@ -52,7 +52,7 @@ export interface CallControls {
 	propose(switches: Switches): void;
 }
 
-interface Toggle {
+export interface Toggle {
 	readonly way: Way;
 	readonly medium: Medium;
 	readonly icon: IconName;
@@ -84,7 +84,12 @@ const RECEIVE_VIDEO: Toggle = {
 	icon: "display",
 	name: "See cameras: receive video",
 };
-const TOGGLES = [SEND_AUDIO, RECEIVE_AUDIO, SEND_VIDEO, RECEIVE_VIDEO] as const;
+export const TOGGLES = [
+	SEND_AUDIO,
+	RECEIVE_AUDIO,
+	SEND_VIDEO,
+	RECEIVE_VIDEO,
+] as const;
 
 /** How long the compact message about a local problem stays. */
 const ALERT_MS = 6_000;

@@ -541,17 +541,6 @@ const rows: readonly Row[] = [
 		"Een gekozen speler die in het gesprek zit, verlaat het. Elke speler moet het nieuwe gesprek bevestigen.",
 	],
 	[
-		"You join the call with these settings too.",
-		"Du trittst dem Anruf ebenfalls mit diesen Einstellungen bei.",
-		"Te is csatlakozol a híváshoz ezekkel a beállításokkal.",
-		"Du blir også med i samtalen med disse innstillingene.",
-		"Tú también te unes a la llamada con estos ajustes.",
-		"Também entras na chamada com estas definições.",
-		"Vous rejoignez aussi l'appel avec ces réglages.",
-		"Anche tu ti unisci alla chiamata con queste impostazioni.",
-		"Je neemt ook met deze instellingen deel aan het gesprek.",
-	],
-	[
 		"Asked 1 player to join the call.",
 		"1 Spieler zum Anruf eingeladen.",
 		"1 játékos felkérve a híváshoz.",
