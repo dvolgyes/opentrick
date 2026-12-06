@@ -2854,13 +2854,12 @@ export function tableSection(
 		);
 		if (pending.back) {
 			rotor.animate(
-				[
-					{ transform: "perspective(800px) rotateY(180deg)" },
-					{ transform: "perspective(800px) rotateY(0deg)" },
-				],
+				Array.from({ length: 9 }, (_, step) => ({
+					transform: `scaleX(${-Math.cos((Math.PI * step) / 8).toFixed(4)})`,
+				})),
 				timing,
 			);
-			// Switch the sides at the edge-on point even if the browser paints both backfaces.
+			// Switch the sides at the edge-on point.
 			face.animate(
 				[
 					{ opacity: 0, offset: 0, easing: "steps(1, end)" },

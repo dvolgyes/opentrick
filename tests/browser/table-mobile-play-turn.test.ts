@@ -538,6 +538,67 @@ describe("card flight", () => {
 		section.dispose();
 	});
 
+	it("turns a hidden right-hand card over without a 3D rendering context", () => {
+		vi.useFakeTimers();
+		const base = { ...playView(), trick: undefined };
+		const { section } = renderView(base, "desktop");
+		section.render({
+			...base,
+			at: base.at + 1,
+			seats: base.seats.map((entry) =>
+				entry.seat === "W"
+					? { ...entry, hand: { visible: false, count: 12 } }
+					: entry,
+			),
+			trick: {
+				finished: false,
+				cards: [
+					{
+						seat: "W",
+						position: "right",
+						card: "H2",
+						text: "♥2",
+						rank: "2",
+						symbol: "♥",
+					},
+				],
+			},
+		});
+		const flight = document.querySelector<HTMLElement>(".card-flight");
+		const back = flight?.querySelector<HTMLElement>(".card-flight-back");
+		const face = flight?.querySelector<HTMLElement>(".played");
+		if (!flight || !back || !face) throw new Error("missing card flight");
+		for (const node of [flight, ...flight.querySelectorAll("*")]) {
+			const style = getComputedStyle(node);
+			expect(style.transformStyle).toBe("flat");
+			expect(style.backfaceVisibility).toBe("visible");
+			expect(style.perspective).toBe("none");
+			expect(style.transform).not.toMatch(/matrix3d/);
+		}
+		const animations = flight.getAnimations({ subtree: true });
+		for (const animation of animations) {
+			const effect = animation.effect;
+			if (!(effect instanceof KeyframeEffect)) continue;
+			for (const frame of effect.getKeyframes())
+				expect(String(frame.transform ?? "")).not.toMatch(
+					/perspective|rotate[XYZ3]|translateZ|matrix3d|scale3d/,
+				);
+			animation.pause();
+		}
+		const seek = (fraction: number) => {
+			for (const animation of animations)
+				animation.currentTime =
+					Number(animation.effect?.getTiming().duration) * fraction;
+		};
+		seek(0.25);
+		expect(getComputedStyle(back).opacity).toBe("1");
+		expect(getComputedStyle(face).opacity).toBe("0");
+		seek(0.75);
+		expect(getComputedStyle(back).opacity).toBe("0");
+		expect(getComputedStyle(face).opacity).toBe("1");
+		section.dispose();
+	});
+
 	it("releases the presentation gate when a resize cancels a flight", () => {
 		vi.useFakeTimers();
 		const base = { ...playView(), trick: undefined };
@@ -1163,7 +1224,7 @@ describe("card flight", () => {
 			!(motion instanceof KeyframeEffect)
 		)
 			throw new Error("missing card animations");
-		expect(flip.getKeyframes()[0]?.transform).toContain("rotateY(180deg)");
+		expect(flip.getKeyframes()[0]?.transform).toBe("scaleX(-1)");
 		const keyframe = motion.getKeyframes()[0];
 		const coordinates = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(
 			String(keyframe?.transform),
