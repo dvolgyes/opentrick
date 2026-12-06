@@ -1204,10 +1204,10 @@ export function showRoom(
 			if (call?.view.requested.inCall !== true) joinCall(switches);
 			const count = controller.requestCall(checkedSeats(), switches);
 			callRequest.close();
-			debugStatus.textContent = deps.t(
-				"Asked {count} players to join the call.",
-				{ count },
-			);
+			debugStatus.textContent =
+				count === 1
+					? deps.t("Asked 1 player to join the call.")
+					: deps.t("Asked {count} players to join the call.", { count });
 		},
 		{
 			className: "approval-accept",

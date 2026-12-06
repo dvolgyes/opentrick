@@ -552,6 +552,17 @@ const rows: readonly Row[] = [
 		"Je neemt ook met deze instellingen deel aan het gesprek.",
 	],
 	[
+		"Asked 1 player to join the call.",
+		"1 Spieler zum Anruf eingeladen.",
+		"1 játékos felkérve a híváshoz.",
+		"Ba 1 spiller om å bli med i samtalen.",
+		"Se pidió a 1 jugador que se una a la llamada.",
+		"Pediu-se a 1 jogador que entre na chamada.",
+		"1 joueur invité à rejoindre l'appel.",
+		"Chiesto a 1 giocatore di unirsi alla chiamata.",
+		"1 speler gevraagd om deel te nemen aan het gesprek.",
+	],
+	[
 		"Asked {count} players to join the call.",
 		"{count} Spieler zum Anruf eingeladen.",
 		"{count} játékos felkérve a híváshoz.",

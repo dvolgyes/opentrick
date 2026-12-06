@@ -85,7 +85,7 @@ test("the host's call request asks the players outside the call, and ends a call
 		await dialog.getByTestId("call-request-send").click();
 		await expect(dialog).toBeHidden();
 		await expect(hostControls).toContainText(
-			"Asked 1 players to join the call.",
+			"Asked 1 player to join the call.",
 		);
 		await hostControls
 			.getByRole("button", { name: "Close", exact: true })
