@@ -30,6 +30,7 @@ import { type CallHandlers, callControls, retryButton } from "./call-panel";
 import { cardNotation } from "./card-notation";
 import { button, el, placeChildren } from "./dom";
 import { icon } from "./icons";
+import { cropPaper } from "./paper-crop";
 import { play } from "./remote-audio";
 import { robotArtwork } from "./robot-artwork";
 import { DEFAULT_SETTINGS, type Settings } from "./settings";
@@ -1426,7 +1427,7 @@ export function tableSection(
 			),
 		);
 		node.disabled = !card.playable;
-		return node;
+		return cropPaper(node, card.card);
 	}
 
 	/** Cards overlap: each card shows a strip, and the last card shows its whole face. */
@@ -1579,7 +1580,13 @@ export function tableSection(
 				},
 				{
 					className: "hcp-pill",
-					attrs: { title: lines.join("\n"), "aria-haspopup": "dialog" },
+					attrs: {
+						title: lines.join("\n"),
+						...(system === "hcp-corrected"
+							? { "data-point-explanation": lines.join("\n") }
+							: {}),
+						"aria-haspopup": "dialog",
+					},
 				},
 			),
 		];
@@ -3159,6 +3166,7 @@ export function tableSection(
 			...trick.querySelectorAll<HTMLElement>(".played"),
 		].entries()) {
 			node.style.zIndex = String(index + 1);
+			cropPaper(node, node.dataset.card as Card);
 			const seat = node.dataset.seat as Seat;
 			const offset = landingOffsets.get(seat);
 			if (offset) {
