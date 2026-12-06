@@ -634,12 +634,7 @@ export function tableSection(
 		attrs: { "data-testid": "auction-end", role: "status" },
 	});
 	const center = el("div", { className: "center" }, trick);
-	// The history is the auction table beside the bid box while bidding, and a sidebar panel afterwards.
-	const historyTitle = el(
-		"h3",
-		{ className: "panel-title" },
-		t("Bidding history"),
-	);
+	// The history is the auction table beside the bid box while bidding, and a folded sidebar panel afterwards.
 	// The meanings of the calls stay out of the table, so a cell's text is only its call.
 	const callMeanings = el("div", { className: "call-meanings" });
 	const auctionScroll = el(
@@ -652,7 +647,6 @@ export function tableSection(
 	const bidHistory = el(
 		"section",
 		{ className: "history-panel", attrs: { "data-testid": "bid-history" } },
-		historyTitle,
 		auctionScroll,
 		bidUndoControls,
 	);
@@ -1218,18 +1212,18 @@ export function tableSection(
 		mobileScores,
 		mobileHistory,
 	);
-	// On a phone the history folds away when play starts; its title opens and folds it again.
-	const mobileBidsTitle = el("summary", {}, t("Bidding history"));
-	const mobileBidsFold = el(
+	// On a phone and in the desktop sidebar the history folds away when play starts; its title opens and folds it.
+	const bidsTitle = el("summary", {}, t("Bidding history"));
+	const bidsFold = el(
 		"details",
-		{ className: "mobile-bids-fold" },
-		mobileBidsTitle,
+		{ className: "bids-fold", attrs: { "data-testid": "bid-history-fold" } },
+		bidsTitle,
 		bidHistory,
 	);
 	const mobileBids = el(
 		"section",
 		{ className: "mobile-auction-bids" },
-		mobileBidsFold,
+		bidsFold,
 	);
 	const mobileBidControls = el("section", {
 		className: "mobile-auction-controls",
@@ -1328,7 +1322,7 @@ export function tableSection(
 	}
 	const sidewaysControls = el("div", { className: "sideways-controls" });
 	let approvalWasVisible = false;
-	let mobileBidsPhase: TableView["phase"] | undefined;
+	let foldPhase: TableView["phase"] | undefined;
 	// The bid picker sits in the felt centre under the bids; the call panel sits in the felt corner (reference layout).
 	center.append(gameSlot);
 	const felt = el(
@@ -1512,7 +1506,7 @@ export function tableSection(
 	element.toggleAttribute("data-direct-card-play", directCardPlay);
 	let desktop = false;
 	let phase: TableView["phase"] = "waiting";
-	mobileBidsTitle.addEventListener("click", (event) => {
+	bidsTitle.addEventListener("click", (event) => {
 		if (phase === "auction") event.preventDefault();
 	});
 	/** The desktop keeps board status in the sidebar; the lobby and compact layout show it above the felt. */
@@ -4192,8 +4186,18 @@ export function tableSection(
 		}
 		if (mobileBoardActive && mobileTopbar.firstElementChild !== audioGroup)
 			mobileTopbar.prepend(audioGroup);
+		// The history opens for each auction and folds when the auction summary or play starts; between those, the
+		// player's choice stays.
+		const bidsPhase =
+			view.auctionEnd || view.phase === "complete" ? "play" : view.phase;
+		if (bidsPhase !== foldPhase) {
+			foldPhase = bidsPhase;
+			bidsFold.open = bidsPhase !== "play";
+		}
+		bidsTitle.setAttribute("aria-disabled", String(view.phase === "auction"));
 		if (mobileGameActive) {
-			placeChildren(mobileBidsFold, mobileBidsTitle, bidHistory);
+			placeChildren(mobileBids, bidsFold);
+			placeChildren(bidsFold, bidsTitle, bidHistory);
 			const first = view.phase === "play" ? bidUndoControls : mobileBidControls;
 			const last = view.phase === "play" ? mobileBidControls : bidUndoControls;
 			if (
@@ -4201,18 +4205,6 @@ export function tableSection(
 				last.nextElementSibling !== mobileBoard
 			)
 				mobileBoard.before(first, last);
-			// The history opens for each auction and folds when the auction summary or play starts; between those, the
-			// player's choice stays.
-			const bidsPhase =
-				view.auctionEnd || view.phase === "complete" ? "play" : view.phase;
-			if (bidsPhase !== mobileBidsPhase) {
-				mobileBidsPhase = bidsPhase;
-				mobileBidsFold.open = bidsPhase !== "play";
-			}
-			mobileBidsTitle.setAttribute(
-				"aria-disabled",
-				String(view.phase === "auction"),
-			);
 			placeChildren(
 				mobileBidOverlay,
 				...(view.phase === "auction" && !view.auctionEnd ? [bidBox] : []),
@@ -4240,6 +4232,8 @@ export function tableSection(
 				bidRow,
 				...(view.phase === "auction" ? [bidHistory, bidBox] : [bidBox]),
 			);
+			if (view.phase !== "auction")
+				placeChildren(bidsFold, bidsTitle, bidHistory);
 		}
 		// A phone held sideways has no call box and no video tiles, so the call buttons and the bot switches go to the
 		// top of the sidebar.
@@ -4332,12 +4326,12 @@ export function tableSection(
 			view.undo.canVote ||
 			(view.undo.requestId === undefined && view.undo.message === "");
 		bidHistory.hidden = view.auction === undefined;
-		historyTitle.hidden = view.phase === "auction" && !mobileGameActive;
+		bidsFold.hidden = bidHistory.hidden;
 		renderContractHead(view.header);
 		renderTricks(view);
 		const sidebarChildren = [
 			contractPanel,
-			...(mobileGameActive || view.phase === "auction" ? [] : [bidHistory]),
+			...(mobileGameActive || view.phase === "auction" ? [] : [bidsFold]),
 			tricksPanel,
 			undoPanel,
 			...(mobileGameActive ? [] : [claimPanel, playControls]),

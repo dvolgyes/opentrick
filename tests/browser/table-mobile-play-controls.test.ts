@@ -1137,7 +1137,7 @@ describe("compact play controls", () => {
 		(phase) => {
 			const { root } = renderMobile({ ...playView(), phase });
 			// In play the history is folded; it is opened so that its cells have a size.
-			const fold = root.querySelector<HTMLDetailsElement>(".mobile-bids-fold");
+			const fold = root.querySelector<HTMLDetailsElement>(".bids-fold");
 			if (fold) fold.open = true;
 			const cell = root.querySelector<HTMLElement>(
 				".mobile-auction-bids .auction td",

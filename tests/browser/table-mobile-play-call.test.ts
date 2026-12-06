@@ -714,8 +714,7 @@ describe("mobile folds", () => {
 				const board = root.querySelector<HTMLElement>(".mobile-auction-board");
 				const hand = root.querySelector<HTMLElement>(".mobile-auction-hand");
 				const box = root.querySelector<HTMLElement>(".bid-box");
-				const history =
-					root.querySelector<HTMLDetailsElement>(".mobile-bids-fold");
+				const history = root.querySelector<HTMLDetailsElement>(".bids-fold");
 				if (!board || !hand || !box || !history)
 					throw new Error("missing mobile bidding elements");
 				expect(board.contains(box)).toBe(true);

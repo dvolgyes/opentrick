@@ -94,11 +94,12 @@ test("a hosting declarer with three bots can play and reach the claim buttons", 
 		);
 		await page.getByTestId("undo-confirm-cancel").click();
 
-		// The sidebar reads top to bottom: the room buttons with Host controls, bidding, tricks, the controls,
-		// and statistics. The bot status is not displayed.
+		// The sidebar reads top to bottom: the room buttons with Host controls, the folded bidding history, tricks, the
+		// controls, and statistics. The bot status is not displayed.
+		await expect(page.getByTestId("bid-history")).toBeHidden();
 		const parts = {
 			hostControls: page.getByTestId("host-controls"),
-			bidding: page.getByTestId("bid-history"),
+			bidding: page.getByTestId("bid-history-fold"),
 			tricks: page.getByTestId("tricks-panel"),
 			claim: page.getByRole("button", { name: "Claim all", exact: true }),
 			statistics: page.getByTestId("scores"),
