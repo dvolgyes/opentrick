@@ -403,13 +403,15 @@ test("a phone keeps its screen on from the start page through the bidding and th
 		await hideAndShow();
 		await expect.poll(wake).toEqual({ requests: 2, held: 1 });
 
-		// West passes 1NT, so the bots declare and the board goes to play with West on lead.
-		const auction = page.getByTestId("mobile-auction");
-		await auction
-			.getByTestId("bid-box")
-			.getByRole("button", { name: "Pass", exact: true })
-			.tap();
-		await auction.getByRole("button", { name: "Confirm" }).tap();
+		// In a game with bots West deals: West opens 1♣ and the bots pass, so the board goes to play.
+		const bidBox = page.getByTestId("mobile-auction").getByTestId("bid-box");
+		await bidBox.getByRole("button", { name: "Level 1", exact: true }).tap();
+		await bidBox.getByRole("button", { name: "Clubs", exact: true }).tap();
+		await expect(bidBox.locator("button.confirm")).toHaveAttribute(
+			"data-call",
+			"1C",
+		);
+		await bidBox.locator("button.confirm").tap();
 		await expect.poll(() => phase(page), { timeout: 30_000 }).toBe("play");
 		expect(await wake()).toEqual({ requests: 2, held: 1 });
 	} finally {

@@ -36,21 +36,25 @@ test("a solo host reloads and plays with three local bots while the relays are o
 	await page.goto("/");
 	await createRoom(page, ["N", "E", "S"]);
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "3");
+	// In a game with bots the human deals the first board.
+	await expect(table).toHaveAttribute("data-board", "1");
+	await expect(page.getByTestId("hand-W")).toHaveAttribute("data-turn", "true");
+	await expect(table).toHaveAttribute("data-at", "0");
 	await expect(hostRows(page)).toHaveAttribute("data-seat", "W");
 	await network.block();
 	await page.reload();
 	await expect(hostRows(page)).toHaveAttribute("data-seat", "W", {
 		timeout: 5_000,
 	});
-	await expect(table).toHaveAttribute("data-at", "3");
+	await expect(table).toHaveAttribute("data-at", "0");
 	await expect(page.getByTestId("waiting")).toBeHidden();
 	await expectAllConnected(page, true);
+	// The three bots pass the board out without the relays.
 	await makeCall(page, "P");
 	await expect(table).toHaveAttribute("data-phase", "complete");
-	// The next board also needs all four seats, and the bots must still run without the relays.
+	// North deals the next board, which also needs all four seats: the bots pass to West.
 	await expect(table).toHaveAttribute("data-board", "2");
-	await expect(table).toHaveAttribute("data-at", "2");
+	await expect(table).toHaveAttribute("data-at", "3");
 	await expect(page.getByTestId("waiting")).toBeHidden();
 });
 
