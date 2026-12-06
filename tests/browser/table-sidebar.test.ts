@@ -80,3 +80,26 @@ it("scrolls a desktop sidebar taller than the canvas with the mouse wheel", asyn
 		),
 	).toBe(last);
 });
+
+it("keeps the trick labels and the controls of the desktop sidebar clear of the canvas edge", async () => {
+	await page.viewport(1920, 1080);
+	const { section } = renderView(playView(), "desktop");
+	const room = section.sidebar.parentElement;
+	if (!room) throw new Error("room is missing");
+	const main = document.createElement("main");
+	main.dataset.screen = "table";
+	main.dataset.form = "desktop";
+	main.append(room);
+	document.body.replaceChildren(main);
+	const parts = section.sidebar.querySelectorAll<HTMLElement>(
+		".count-label, button",
+	);
+	expect(parts.length).toBeGreaterThan(2);
+	for (const part of parts) {
+		if (!part.checkVisibility()) continue;
+		expect(
+			part.getBoundingClientRect().right,
+			part.textContent ?? "",
+		).toBeLessThanOrEqual(1920 - 8);
+	}
+});

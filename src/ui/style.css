@@ -3982,7 +3982,7 @@ main[data-screen="table"][data-form="desktop"] > .room > :not(.table-sidebar) {
 	grid-column: 1;
 }
 
-/* The canvas has a fixed height, so a sidebar taller than the canvas scrolls. */
+/* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
 main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
 	grid-column: 2;
 	grid-row: 1;
@@ -3990,6 +3990,7 @@ main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
+	padding-inline-end: 0.5rem;
 }
 
 @media screen {
