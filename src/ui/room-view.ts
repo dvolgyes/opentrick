@@ -19,6 +19,7 @@ import {
 	readSignals,
 	watchDeviceClass,
 } from "../call/device-class";
+import type { Switches } from "../call/policy";
 import { createCallSignaling } from "../call/signaling";
 import { CommunityCover } from "../community/cover";
 import { communityGameFragment } from "../community/link";
@@ -756,6 +757,37 @@ export function showRoom(
 		render();
 	}
 
+	/** Joins the call with `selection`; a camera in the selection opens the preview first. */
+	function joinCall(selection: Switches): void {
+		if (noOtherHumans) return;
+		if (selection.send.video && camera?.available !== false) {
+			void camera?.open().then((chosen) => {
+				if (chosen === undefined || call === undefined) return;
+				if (noOtherHumans) {
+					if (chosen !== "cancelled") chosen.track.stop();
+					return;
+				}
+				// Cancel joins with the other switches; without a prepared camera the call sends no video.
+				if (chosen !== "cancelled") {
+					call.setVideoDevice(chosen.deviceId);
+					if (!call.prepareVideo(chosen.track)) {
+						chosen.track.stop();
+						return;
+					}
+				}
+				call.join(selection);
+				memory?.acted();
+			});
+			return;
+		}
+		const effective =
+			selection.send.video && camera?.available === false
+				? { ...selection, send: { ...selection.send, video: false } }
+				: selection;
+		call?.join(effective);
+		memory?.acted();
+	}
+
 	const table = tableSection(
 		{
 			exit: confirmExit,
@@ -867,35 +899,7 @@ export function showRoom(
 			},
 			call: {
 				permission: support.available ? support.permission : undefined,
-				join: (selection) => {
-					if (noOtherHumans) return;
-					if (selection.send.video && camera?.available !== false) {
-						void camera?.open().then((chosen) => {
-							if (chosen === undefined || call === undefined) return;
-							if (noOtherHumans) {
-								if (chosen !== "cancelled") chosen.track.stop();
-								return;
-							}
-							// Cancel joins with the other switches; without a prepared camera the call sends no video.
-							if (chosen !== "cancelled") {
-								call.setVideoDevice(chosen.deviceId);
-								if (!call.prepareVideo(chosen.track)) {
-									chosen.track.stop();
-									return;
-								}
-							}
-							call.join(selection);
-							memory?.acted();
-						});
-						return;
-					}
-					const effective =
-						selection.send.video && camera?.available === false
-							? { ...selection, send: { ...selection.send, video: false } }
-							: selection;
-					call?.join(effective);
-					memory?.acted();
-				},
+				join: joinCall,
 				leave: () => {
 					call?.leave();
 					memory?.acted();
@@ -1175,15 +1179,19 @@ export function showRoom(
 	const requestSeats = el("fieldset", {
 		attrs: { "data-testid": "call-request-seats" },
 	});
+	const checkedSeats = () =>
+		[...requestSeats.querySelectorAll<HTMLInputElement>("input:checked")]
+			.map((input) => input.value)
+			.filter(isSeat);
+	const hostJoins = el(
+		"p",
+		{ attrs: { "data-testid": "call-request-host-joins" } },
+		deps.t("You join the call with these settings too."),
+	);
 	const sendCallRequest = button(
 		deps.t("Send"),
 		() => {
-			const seats = [
-				...requestSeats.querySelectorAll<HTMLInputElement>("input:checked"),
-			]
-				.map((input) => input.value)
-				.filter(isSeat);
-			const count = controller.requestCall(seats, {
+			const switches: Switches = {
 				send: {
 					audio: requestMic.input.checked,
 					video: requestCamera.input.checked,
@@ -1192,7 +1200,9 @@ export function showRoom(
 					audio: requestSpeaker.input.checked,
 					video: requestVideo.input.checked,
 				},
-			});
+			};
+			if (call?.view.requested.inCall !== true) joinCall(switches);
+			const count = controller.requestCall(checkedSeats(), switches);
 			callRequest.close();
 			debugStatus.textContent = deps.t(
 				"Asked {count} players to join the call.",
@@ -1222,9 +1232,10 @@ export function showRoom(
 			"p",
 			{},
 			deps.t(
-				"The current call of each player ends. Each player must confirm the new call.",
+				"A selected player who is in the call leaves it. Each player must confirm the new call.",
 			),
 		),
+		hostJoins,
 		requestSeats,
 		el(
 			"fieldset",
@@ -1242,7 +1253,13 @@ export function showRoom(
 			sendCallRequest,
 		),
 	);
-	/** Offers each other seat that no robot holds, all selected. */
+	requestSeats.addEventListener("change", () => {
+		sendCallRequest.disabled = checkedSeats().length === 0;
+	});
+	/**
+	 * Offers each other seat that no robot holds. Only the seats outside the call start selected: to end a
+	 * player's call, the host selects that seat.
+	 */
 	function openCallRequest(): void {
 		const own = controller.view().seat ?? seat;
 		const others = SEATS.filter(
@@ -1251,20 +1268,23 @@ export function showRoom(
 		requestSeats.replaceChildren(
 			el("legend", {}, deps.t("Players")),
 			...others.map((other) => {
+				const inCall = remoteCallPresence[other] !== undefined;
 				const input = el("input", {
 					attrs: { type: "checkbox", value: other },
 				});
-				input.checked = true;
+				input.checked = !inCall;
 				const name = rendered?.config.names[other];
+				const label = name ? `${name} (${deps.t(other)})` : deps.t(other);
 				return el(
 					"label",
-					{},
+					{ attrs: { "data-in-call": String(inCall) } },
 					input,
-					name ? `${name} (${deps.t(other)})` : deps.t(other),
+					inCall ? `${label} · ${deps.t("In call")}` : label,
 				);
 			}),
 		);
-		sendCallRequest.disabled = others.length === 0;
+		hostJoins.hidden = call?.view.requested.inCall === true;
+		sendCallRequest.disabled = checkedSeats().length === 0;
 		callRequest.showModal();
 	}
 	const hostControls = el(
@@ -1283,9 +1303,13 @@ export function showRoom(
 			// debug, (Debug button)
 			reloadPlayers,
 			reset,
-			button(deps.t("Ask to join the call"), openCallRequest, {
-				attrs: { "data-testid": "call-request-open" },
-			}),
+			...(call
+				? [
+						button(deps.t("Ask to join the call"), openCallRequest, {
+							attrs: { "data-testid": "call-request-open" },
+						}),
+					]
+				: []),
 			button(
 				deps.t("Player names"),
 				() => {
