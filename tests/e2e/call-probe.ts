@@ -542,7 +542,7 @@ const control = (page: Page, name: string): Locator =>
 		.getByRole("button", { name, exact: true })
 		.and(
 			page.locator(
-				":not([data-testid=call-invite] *, [data-testid=call-confirm] *)",
+				":not([data-testid=call-invite] *, [data-testid=call-confirm] *, [data-testid=call-request] *)",
 			),
 		);
 export const toggle = (page: Page, name: string): Locator =>

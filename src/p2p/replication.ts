@@ -1,4 +1,5 @@
 import type { BuildInfo } from "../build";
+import type { Switches } from "../call/policy";
 import type { GameModule } from "../game/module";
 import type { JsonObject, Seat } from "../protocol";
 import { type Authority, sameAuthority } from "./authority";
@@ -176,6 +177,7 @@ export class Replication {
 			case "behind":
 			case "report-request":
 			case "reload":
+			case "call-request":
 				this.follower.receive(peer, message);
 				return;
 			default:
@@ -277,6 +279,10 @@ export class Replication {
 
 	reloadPeers(): number {
 		return this.#engine?.reloadPeers() ?? 0;
+	}
+
+	requestCall(seats: readonly Seat[], switches: Switches): number {
+		return this.#engine?.requestCall(seats, switches) ?? 0;
 	}
 
 	requestAutoplay(enabled: boolean): Promise<AutoplayStatus> {

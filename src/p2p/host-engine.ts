@@ -1,3 +1,4 @@
+import type { Switches } from "../call/policy";
 import type { GameModule } from "../game/module";
 import {
 	playerConfig,
@@ -34,6 +35,7 @@ import type { TableRecord } from "./records";
 import {
 	type AutoplayRequest,
 	type AutoplayStatus,
+	CALL_REQUEST_FEATURE,
 	CLIENT_REPORT_FEATURE,
 	type ClaimSeat,
 	type Command,
@@ -734,13 +736,30 @@ export class HostEngine {
 		return peers.length;
 	}
 
-	/** Another person's connected page that understands report and reload messages. */
-	#reportable(peer: string): boolean {
+	/** Asks the seated pages of `seats` to join the call again with `switches`; returns how many pages were asked. */
+	requestCall(seats: readonly Seat[], switches: Switches): number {
+		const table = this.#deps.log.table;
+		if (!table) return 0;
+		const peers = [...this.#bindings]
+			.filter(
+				([peer, bound]) =>
+					seats.includes(bound.seat) &&
+					this.#reportable(peer, CALL_REQUEST_FEATURE) &&
+					this.#current(table, bound),
+			)
+			.map(([peer]) => peer);
+		for (const peer of peers)
+			this.#deps.send.ctl(peer, { k: "call-request", switches });
+		return peers.length;
+	}
+
+	/** Another person's connected page that understands `feature`: by default, report and reload messages. */
+	#reportable(peer: string, feature = CLIENT_REPORT_FEATURE): boolean {
 		return (
 			peer !== this.#deps.self &&
 			!peer.startsWith("opentrick-host-bot:") &&
 			this.#connected.has(peer) &&
-			(this.#features.get(peer) ?? []).includes(CLIENT_REPORT_FEATURE)
+			(this.#features.get(peer) ?? []).includes(feature)
 		);
 	}
 

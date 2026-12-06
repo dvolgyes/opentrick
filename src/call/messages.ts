@@ -1,7 +1,7 @@
 import { isRoomId } from "../ids";
 import { isObject, isSeat, type JsonObject, type Seat } from "../protocol";
 import type { Form } from "./device-class";
-import type { MediaSwitches, Prefs } from "./policy";
+import type { MediaSwitches, Prefs, Switches } from "./policy";
 
 /**
  * Call signaling messages (call/layout plan §4.4). The call transport wraps each message in an envelope with the
@@ -95,6 +95,14 @@ function parseSwitches(value: unknown): MediaSwitches | undefined {
 		return undefined;
 	}
 	return { audio: value.audio, video: value.video };
+}
+
+/** The four call switches, rebuilt from their known fields. */
+export function parseCallSwitches(value: unknown): Switches | undefined {
+	if (!isObject(value)) return undefined;
+	const send = parseSwitches(value.send);
+	const receive = parseSwitches(value.receive);
+	return send && receive && { send, receive };
 }
 
 export function parsePrefs(value: unknown): Prefs | undefined {

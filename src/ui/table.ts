@@ -15,6 +15,7 @@ import {
 	type Layout,
 	readSignals,
 } from "../call/device-class";
+import type { Switches } from "../call/policy";
 import { englishTranslator, type Locale, type Translate } from "../i18n";
 import { SEAT_NAMES, SEATS, type Seat } from "../protocol";
 import cardBackBlue from "./assets/bridge-call-card-back-blue.svg?inline";
@@ -115,6 +116,8 @@ export interface TableSection {
 		presence?: Readonly<Partial<Record<Seat, RemoteCallPresence>>>,
 		peerInCall?: boolean,
 	): void;
+	/** The host asks this player to join the call with `switches`; the player still confirms. */
+	proposeCall(switches: Switches): void;
 	/** `paused`: this page hosts the bots and they are paused or stopped, so their pictures freeze and show Paused. */
 	setBotControls(
 		hosting: boolean,
@@ -4511,6 +4514,7 @@ export function tableSection(
 			finishCollection(false);
 		},
 		renderCall,
+		proposeCall: (switches) => call.propose(switches),
 		setBotControls,
 		setPlayerAutoplay,
 		setForm,

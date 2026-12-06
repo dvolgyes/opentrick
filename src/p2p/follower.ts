@@ -1,3 +1,4 @@
+import type { Switches } from "../call/policy";
 import { APPLICATION_FEATURES, type Seat } from "../protocol";
 import {
 	comparePosition,
@@ -26,6 +27,7 @@ import type { TableRecord } from "./records";
 import type { StorageCode } from "./storage";
 import { type SyncOutcome, SyncRequest, samePosition } from "./sync";
 import {
+	CALL_REQUEST_FEATURE,
 	CLIENT_REPORT_FEATURE,
 	type CtlMessage,
 	type Entry,
@@ -83,6 +85,8 @@ export type FollowerEvent =
 	| { readonly type: "report-request" }
 	/** The followed host asks this page to load the latest site. */
 	| { readonly type: "reload" }
+	/** The followed host asks this page to join the call again with these switches. */
+	| { readonly type: "call-request"; readonly switches: Switches }
 	/** A write failed; `conflict` means another tab writes this partition. */
 	| { readonly type: "storage"; readonly code: StorageCode };
 
@@ -320,6 +324,12 @@ export class Follower {
 			case "reload":
 				this.#deps.onEvent({ type: message.k });
 				return;
+			case "call-request":
+				this.#deps.onEvent({
+					type: "call-request",
+					switches: message.switches,
+				});
+				return;
 			default:
 				return;
 		}
@@ -408,6 +418,7 @@ export class Follower {
 				APPLICATION_FEATURES.bridgeClaimAnyTurn,
 				APPLICATION_FEATURES.bridgeReset,
 				CLIENT_REPORT_FEATURE,
+				CALL_REQUEST_FEATURE,
 			],
 			...(binding ?? {}),
 			...(log?.table ? { pos: log.position() } : {}),

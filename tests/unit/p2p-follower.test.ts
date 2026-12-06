@@ -240,6 +240,7 @@ describe("joining", () => {
 						"bridge-claim-any-turn-v1",
 						"bridge-reset-v1",
 						"client-report-v1",
+						"call-request-v1",
 					],
 				},
 			],
@@ -284,6 +285,7 @@ describe("joining", () => {
 					"bridge-claim-any-turn-v1",
 					"bridge-reset-v1",
 					"client-report-v1",
+					"call-request-v1",
 				],
 				seat: "E",
 				gen: 1,
@@ -455,6 +457,18 @@ describe("live entries", () => {
 		rig.ctl(HOST, { k: "report-request" });
 		rig.ctl(HOST, { k: "reload" });
 		expect(rig.types()).toEqual(["report-request", "reload"]);
+	});
+
+	it("takes a call request only from the followed host, with the host's switches", async () => {
+		const rig = await Rig.synced();
+		const switches = {
+			send: { audio: true, video: false },
+			receive: { audio: true, video: true },
+		};
+		rig.ctl(OTHER, { k: "call-request", switches });
+		expect(rig.types()).toEqual([]);
+		rig.ctl(HOST, { k: "call-request", switches });
+		expect(rig.events).toContainEqual({ type: "call-request", switches });
 	});
 
 	it("drops entries from any peer but the followed host, and of another authority", async () => {

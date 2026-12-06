@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SEAT_GRACE_MS, TABLE_IDLE_MS } from "../../src/p2p/limits";
-import { CLIENT_REPORT_FEATURE, type CtlMessage } from "../../src/p2p/wire";
+import {
+	CALL_REQUEST_FEATURE,
+	CLIENT_REPORT_FEATURE,
+	type CtlMessage,
+} from "../../src/p2p/wire";
 import { syncDigest } from "./fake-mesh";
 import { CONFIG, commandId } from "./p2p-fixtures";
 import {
@@ -82,6 +86,33 @@ describe("player reports", () => {
 			[EAST, { k: "reload" }],
 			[EAST2, { k: "reload" }],
 		]);
+	});
+});
+
+describe("call requests", () => {
+	const switches = {
+		send: { audio: true, video: false },
+		receive: { audio: true, video: true },
+	};
+
+	it("asks only the selected seated pages that understand a call request, never a bot, a guest or an older page", async () => {
+		const rig = await new Rig().create();
+		await rig.seat(EAST, CLIENT_E, "E", [CALL_REQUEST_FEATURE]);
+		await rig.seat(SOUTH, CLIENT_S, "S");
+		await rig.hello(EAST2, "clientE2-0123456789abc", null, [
+			CALL_REQUEST_FEATURE,
+		]);
+		expect(await rig.host.setBotSeat("W", true)).toBe(true);
+		rig.sent.take();
+
+		expect(rig.host.requestCall(["E", "S", "W"], switches)).toBe(1);
+		expect(rig.host.requestCall(["S", "W"], switches)).toBe(0);
+		expect(
+			rig.sent
+				.take()
+				.filter((item) => item.channel === "ctl")
+				.map((item) => [item.to, item.message]),
+		).toEqual([[EAST, { k: "call-request", switches }]]);
 	});
 });
 

@@ -215,6 +215,17 @@ const CTL: Case[] = [
 	["report-request", { k: "report-request" }, []],
 	["reload", { k: "reload" }, []],
 	[
+		"call-request",
+		{
+			k: "call-request",
+			switches: {
+				send: { audio: true, video: false },
+				receive: { audio: true, video: true },
+			},
+		},
+		["switches"],
+	],
+	[
 		"welcome (busy)",
 		{ k: "welcome", status: "superseded", auth: AUTH, busy: true },
 		["status", "auth"],
@@ -758,6 +769,17 @@ describe("message rules", () => {
 
 	it("snap rejects an empty log", () => {
 		malformed(parseLog, { ...snap, pos: EMPTY });
+	});
+
+	it.each([
+		["a switch that is not a boolean", { audio: "on", video: false }],
+		["a missing switch", { audio: true }],
+		["no switches", null],
+	])("call-request rejects %s", (_label, receive) => {
+		malformed(parseCtl, {
+			k: "call-request",
+			switches: { send: { audio: true, video: false }, receive },
+		});
 	});
 
 	it("call rejects an invalid call message", () => {

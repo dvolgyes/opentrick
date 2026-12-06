@@ -3,7 +3,9 @@ import {
 	type CallMessage,
 	MAX_GENERATION,
 	parseCallMessage,
+	parseCallSwitches,
 } from "../call/messages";
+import type { Switches } from "../call/policy";
 import { isCommandId } from "../ids";
 import { playerName } from "../players";
 import {
@@ -333,6 +335,15 @@ export interface Reload {
 	readonly k: "reload";
 }
 
+/** The page shows the host's call request: it leaves the call and offers Join with the host's switches. */
+export const CALL_REQUEST_FEATURE = "call-request-v1";
+
+/** The host asks a seated page with CALL_REQUEST_FEATURE to join the call again with these switches. */
+export interface CallRequest {
+	readonly k: "call-request";
+	readonly switches: Switches;
+}
+
 /** A local round trip to a seat's page; `lower`: no echo came within the time, so it is at least `ms`. */
 export interface SeatRoundTrip {
 	readonly seat: Seat;
@@ -372,6 +383,7 @@ export type CtlMessage =
 	| Report
 	| ReportRequest
 	| Reload
+	| CallRequest
 	| PeerRoundTrips;
 
 export type SeatOp =
@@ -1157,6 +1169,11 @@ const parseReportRequest: Parser<ReportRequest> = () => ({
 
 const parseReload: Parser<Reload> = () => ({ k: "reload" });
 
+const parseCallRequest: Parser<CallRequest> = (value) => {
+	const switches = parseCallSwitches(value.switches);
+	return switches && { k: "call-request", switches };
+};
+
 function parseSeatRoundTrip(value: unknown): SeatRoundTrip | undefined {
 	if (
 		!isObject(value) ||
@@ -1285,6 +1302,7 @@ const CTL_PARSERS = new Map<string, Parser<CtlMessage>>([
 	["report", parseReport],
 	["report-request", parseReportRequest],
 	["reload", parseReload],
+	["call-request", parseCallRequest],
 	["peer-round-trips", parsePeerRoundTrips],
 ]);
 

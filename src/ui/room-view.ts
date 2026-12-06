@@ -47,6 +47,7 @@ import type { TableController, TableStatus } from "../p2p/table";
 import type { PlayerProfiles } from "../players";
 import {
 	DEFAULT_BOT_SETUP,
+	isSeat,
 	type JsonObject,
 	type LocalBidder,
 	type RoomConfig,
@@ -368,6 +369,15 @@ export function showRoom(
 			.catch(() => undefined)
 			.finally(() => location.reload());
 	});
+	// The host's call request ends this page's call at once; the new call starts only when the player confirms it.
+	controller.setCallRequestHandler((switches) => {
+		if (disposed) return;
+		if (call?.view.requested.inCall) {
+			call.leave();
+			memory?.acted();
+		}
+		table.proposeCall(switches);
+	});
 
 	controller.setAutoplayHandler(async (targetSeat, enabled) => {
 		if (!controller.view().hosting) return "failed";
@@ -575,8 +585,8 @@ export function showRoom(
 	let persisted: boolean | undefined;
 	/** The board as last rendered: an action is sent for the position the player saw. */
 	let shownBoard: Board | null = null;
-	/** What the History dialog reads when it opens: the table, names and robot seats as last rendered. */
-	let historySource:
+	/** The table, names and robot seats as last rendered: the History dialog and the call request read them. */
+	let rendered:
 		| { state: BridgeState; config: RoomConfig; bots: ReadonlySet<Seat> }
 		| undefined;
 	/** The view models as last rendered. The controller notifies every tick; equal models keep their nodes. */
@@ -948,12 +958,12 @@ export function showRoom(
 			},
 			voiceMeters: voices,
 			history: () =>
-				historySource
+				rendered
 					? boardHistory(
 							controller.entries(),
-							historySource.state,
-							historySource.config,
-							historySource.bots,
+							rendered.state,
+							rendered.config,
+							rendered.bots,
 						)
 					: [],
 		},
@@ -1153,6 +1163,110 @@ export function showRoom(
 	const communityManagement = el("section", {
 		attrs: { "data-testid": "community-management" },
 	});
+	const switchBox = (label: string, checked: boolean) => {
+		const input = el("input", { attrs: { type: "checkbox" } });
+		input.checked = checked;
+		return { input, row: el("label", {}, input, deps.t(label)) };
+	};
+	const requestMic = switchBox("Send mic audio", true);
+	const requestSpeaker = switchBox("Hear others: receive audio", true);
+	const requestCamera = switchBox("Send camera video", false);
+	const requestVideo = switchBox("See cameras: receive video", true);
+	const requestSeats = el("fieldset", {
+		attrs: { "data-testid": "call-request-seats" },
+	});
+	const sendCallRequest = button(
+		deps.t("Send"),
+		() => {
+			const seats = [
+				...requestSeats.querySelectorAll<HTMLInputElement>("input:checked"),
+			]
+				.map((input) => input.value)
+				.filter(isSeat);
+			const count = controller.requestCall(seats, {
+				send: {
+					audio: requestMic.input.checked,
+					video: requestCamera.input.checked,
+				},
+				receive: {
+					audio: requestSpeaker.input.checked,
+					video: requestVideo.input.checked,
+				},
+			});
+			callRequest.close();
+			debugStatus.textContent = deps.t(
+				"Asked {count} players to join the call.",
+				{ count },
+			);
+		},
+		{
+			className: "approval-accept",
+			attrs: { "data-testid": "call-request-send" },
+		},
+	);
+	const callRequest = el(
+		"dialog",
+		{
+			className: "approval call-request-dialog",
+			attrs: {
+				"aria-labelledby": "call-request-title",
+				"data-testid": "call-request-dialog",
+			},
+		},
+		el(
+			"h2",
+			{ attrs: { id: "call-request-title" } },
+			deps.t("Ask to join the call"),
+		),
+		el(
+			"p",
+			{},
+			deps.t(
+				"The current call of each player ends. Each player must confirm the new call.",
+			),
+		),
+		requestSeats,
+		el(
+			"fieldset",
+			{},
+			el("legend", {}, deps.t("Settings")),
+			requestMic.row,
+			requestSpeaker.row,
+			requestCamera.row,
+			requestVideo.row,
+		),
+		el(
+			"div",
+			{ className: "approval-actions" },
+			button(deps.t("Cancel"), () => callRequest.close()),
+			sendCallRequest,
+		),
+	);
+	/** Offers each other seat that no robot holds, all selected. */
+	function openCallRequest(): void {
+		const own = controller.view().seat ?? seat;
+		const others = SEATS.filter(
+			(other) => other !== own && !rendered?.bots.has(other),
+		);
+		requestSeats.replaceChildren(
+			el("legend", {}, deps.t("Players")),
+			...others.map((other) => {
+				const input = el("input", {
+					attrs: { type: "checkbox", value: other },
+				});
+				input.checked = true;
+				const name = rendered?.config.names[other];
+				return el(
+					"label",
+					{},
+					input,
+					name ? `${name} (${deps.t(other)})` : deps.t(other),
+				);
+			}),
+		);
+		sendCallRequest.disabled = others.length === 0;
+		callRequest.showModal();
+	}
 	const hostControls = el(
 		"dialog",
 		{
@@ -1169,6 +1283,9 @@ export function showRoom(
 			// debug, (Debug button)
 			reloadPlayers,
 			reset,
+			button(deps.t("Ask to join the call"), openCallRequest, {
+				attrs: { "data-testid": "call-request-open" },
+			}),
 			button(
 				deps.t("Player names"),
 				() => {
@@ -1395,6 +1512,7 @@ export function showRoom(
 		invitationCopied,
 		settings.element,
 		hostControls,
+		callRequest,
 		players.element,
 		exitDialog,
 		roomErrorDialog,
@@ -1946,9 +2064,7 @@ export function showRoom(
 						0,
 						Math.ceil((scoringStartedAt + 10_000 - Date.now()) / 1000),
 					);
-		historySource = state
-			? { state, config, bots: new Set(activeBots) }
-			: undefined;
+		rendered = state ? { state, config, bots: new Set(activeBots) } : undefined;
 		let tableModel = tableView({
 			config,
 			seat,
@@ -2345,6 +2461,7 @@ export function showRoom(
 		room.removeEventListener("keydown", onGesture);
 		controller.setReportSource(() => undefined);
 		controller.setReloadHandler(() => undefined);
+		controller.setCallRequestHandler(() => undefined);
 		memory?.stop();
 		call?.dispose();
 		audio.detach();

@@ -2,6 +2,7 @@ import { botSeatClaims, botSeatHolder, soloSeat } from "../bot/seats";
 import { type BuildInfo, isBuildDate, newerBuildDate } from "../build";
 import type { SeatConnection } from "../call/call";
 import type { TableCallSnapshot } from "../call/mesh";
+import type { Switches } from "../call/policy";
 import type { CallTransport } from "../call/signaling";
 import type { GameModule } from "../game/module";
 import { playerConfig, unnamedPlayer } from "../players";
@@ -328,6 +329,7 @@ export class TableController {
 		async () => "unavailable";
 	#reportSource: () => PageReport | undefined = () => undefined;
 	#reloadHandler: () => void = () => undefined;
+	#callRequestHandler: (switches: Switches) => void = () => undefined;
 	/** Changes with every replication, so that events of a disposed one are ignored. */
 	#session = 0;
 	#election: ElectionState | null = null;
@@ -769,6 +771,11 @@ export class TableController {
 		this.#reloadHandler = handler;
 	}
 
+	/** Called when the followed host asks this page to join the call again with these switches. */
+	setCallRequestHandler(handler: (switches: Switches) => void): void {
+		this.#callRequestHandler = handler;
+	}
+
 	/** The players' latest reports; empty unless this page hosts. */
 	reports(): PlayerReport[] {
 		if (this.#closed()) return [];
@@ -785,6 +792,12 @@ export class TableController {
 	reloadPlayers(): number {
 		if (this.#closed()) return 0;
 		return this.#replication?.reloadPeers() ?? 0;
+	}
+
+	/** Asks the pages of `seats` to join the call again with `switches`; returns how many pages were asked. */
+	requestCall(seats: readonly Seat[], switches: Switches): number {
+		if (this.#closed()) return 0;
+		return this.#replication?.requestCall(seats, switches) ?? 0;
 	}
 
 	/** Submits one action as a host-managed bot through the host's normal game validation. */
@@ -1169,6 +1182,9 @@ export class TableController {
 			}
 			case "reload":
 				this.#reloadHandler();
+				return;
+			case "call-request":
+				this.#callRequestHandler(event.switches);
 				return;
 			case "failed":
 				this.#failures.push({

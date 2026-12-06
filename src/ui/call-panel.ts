@@ -45,6 +45,11 @@ export interface CallControls {
 	readonly invite: HTMLDialogElement;
 	/** `remoteInCall`: this page sees another player in the room call. */
 	render(display: CallDisplay, remoteInCall?: boolean): void;
+	/**
+	 * The host asks this player to join the call with `switches`. Once this page is out of the call, the dialog
+	 * offers Join with these switches; nothing joins until the player presses Join.
+	 */
+	propose(switches: Switches): void;
 }
 
 interface Toggle {
@@ -104,7 +109,7 @@ const PERMISSION_LABELS = {
 	unknown: "Unknown",
 } as const;
 
-type DialogMode = "join" | "rejoin" | "invite" | "leave";
+type DialogMode = "join" | "rejoin" | "invite" | "request" | "leave";
 
 interface CallChoice {
 	readonly mode: DialogMode;
@@ -152,6 +157,8 @@ export function callControls(
 	let mirror = true;
 	let selfTrack: MediaStreamTrack | undefined;
 	let invite = NO_INVITE;
+	/** The host's switches, until the player joins or declines. */
+	let request: Switches | undefined;
 	let choice: CallChoice | undefined;
 
 	function toggleButton(
@@ -374,6 +381,7 @@ export function callControls(
 
 	function dismissChoice(): void {
 		if (choice?.mode === "invite") invite = dismissInvite(invite);
+		if (choice?.mode === "request") request = undefined;
 		closeChoice();
 	}
 
@@ -386,6 +394,7 @@ export function callControls(
 		}
 		const selection = pressedSwitches(last.switches.map(choiceSwitch));
 		invite = dismissInvite(invite);
+		request = undefined;
 		closeChoice();
 		handlers.join(selection);
 	}
@@ -408,18 +417,27 @@ export function callControls(
 	function openChoice(mode: DialogMode): void {
 		if (choice || !dialog.isConnected || !last?.joinEnabled) return;
 		const leaving = mode === "leave";
-		const invited = mode === "invite";
+		const requested = mode === "request" ? request : undefined;
+		const invited = mode === "invite" || requested !== undefined;
 		const name = invited ? t("Join call") : last.joinName;
 		const current = {
 			mode,
-			selection: last.rejoin ?? pressedSwitches(last.switches),
+			selection: requested ?? last.rejoin ?? pressedSwitches(last.switches),
 		};
 		choice = current;
-		dialog.dataset.testid = invited ? "call-invite" : "call-confirm";
+		dialog.dataset.testid = requested
+			? "call-request"
+			: invited
+				? "call-invite"
+				: "call-confirm";
 		dialog.classList.toggle("call-invite", invited);
 		dialogTitle.textContent = name;
 		question.hidden = !invited;
-		question.textContent = invited ? t("A player started a room call.") : "";
+		question.textContent = requested
+			? t("The host asks you to join the call with these settings.")
+			: invited
+				? t("A player started a room call.")
+				: "";
 		confirmButton.classList.toggle("approval-accept", !leaving);
 		confirmButton.classList.toggle("approval-reject", leaving);
 		confirmButton.dataset.inCall = String(leaving);
@@ -494,12 +512,24 @@ export function callControls(
 			choice &&
 			(!last.joinEnabled ||
 				last.inCall !== (choice.mode === "leave") ||
-				(choice.mode === "invite" && !invite.due))
+				(choice.mode === "invite" && !invite.due) ||
+				(choice.mode !== "request" && request !== undefined))
 		)
 			closeChoice();
 		if (choice) renderChoice();
+		else if (request && last.joinEnabled && !last.inCall) openChoice("request");
 		else if (invite.due && last.joinEnabled && !last.inCall)
 			openChoice("invite");
+	}
+
+	function propose(switches: Switches): void {
+		request = switches;
+		if (choice?.mode === "request") {
+			choice.selection = switches;
+			renderChoice();
+			return;
+		}
+		updateDialog();
 	}
 
 	function renderJoins(): void {
@@ -631,7 +661,7 @@ export function callControls(
 		updateDialog();
 	}
 
-	return { panel, alert, row, invite: dialog, render };
+	return { panel, alert, row, invite: dialog, render, propose };
 }
 
 /**
