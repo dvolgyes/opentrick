@@ -28,6 +28,7 @@ import {
 	DEFAULT_BOT_SETUP,
 	isNonNegativeInteger,
 	isObject,
+	isPlayerName,
 	isSeat,
 	type JsonObject,
 	LOCAL_BIDDERS,
@@ -93,7 +94,8 @@ export function tableLegalActions(
  *   also gets the holder of the sender's seat (`ApplyContext.holder`).
  * - `{type: "system", system}`: the bidding system of the sender's seat, one of POINT_SYSTEMS.
  * - `{type: "bot-bidder", bidder}`: the host-selected bot bidding engine.
- * Events: `{fromName, text}` for chat, `{kind: "deal", board}` with the full new board,
+ * Events: `{fromName, text}` for chat, `{kind: "deal", board, finished?}` with the full new board and, when it
+ * replaces one, the replaced board with the names and robot seats at the table then (FinishedBoard),
  * `{kind: "call", board, call, origin}` and `{kind: "play", board, hand, card}`, where `hand` is the seat that
  * held the card (dummy when declarer plays from dummy), `{kind: "media", seat, version}` and
  * `{kind: "system", seat, system}`.
@@ -807,9 +809,38 @@ function applyBotBidder(state: BridgeState, payload: JsonObject): ApplyResult {
 	);
 }
 
+/** A board as the deal after it recorded it, with who sat at each seat then. */
+export interface FinishedBoard {
+	readonly board: Board;
+	readonly names: Readonly<Record<Seat, string>>;
+	readonly bots: readonly Seat[];
+}
+
+/** Restores a recorded board; undefined unless its play replays and each name and robot seat is valid. */
+export function parseFinishedBoard(
+	value: unknown,
+	startingDealer?: Seat,
+): FinishedBoard | undefined {
+	if (!isObject(value) || !isObject(value.names) || !Array.isArray(value.bots))
+		return undefined;
+	const { names, bots } = value;
+	const board = parseBoard(value.board, startingDealer);
+	if (!board || !SEATS.every((seat) => isPlayerName(names[seat])))
+		return undefined;
+	if (!bots.every(isSeat) || new Set(bots).size !== bots.length)
+		return undefined;
+	return {
+		board,
+		names: Object.fromEntries(
+			SEATS.map((seat) => [seat, names[seat]]),
+		) as Record<Seat, string>,
+		bots,
+	};
+}
+
 function applyDeal(
 	state: BridgeState,
-	present: readonly Seat[],
+	context: ApplyContext,
 	payload: JsonObject,
 	randomBelow: RandomBelow,
 ): ApplyResult {
@@ -826,11 +857,18 @@ function applyDeal(
 	)
 		return reject(`board ${current.number} is not over`);
 	if (requested !== next) return reject(`the next board is board ${next}`);
-	const waiting = absence(SEATS, present);
+	const waiting = absence(SEATS, context.present);
 	if (waiting) return waiting;
 	const board = createBoard(next, dealCards(randomBelow), state.startingDealer);
+	const finished: FinishedBoard | undefined = current
+		? {
+				board: current,
+				names: context.config.names,
+				bots: SEATS.filter((seat) => context.bots?.includes(seat)),
+			}
+		: undefined;
 	return accept(
-		{ kind: "deal", board },
+		{ kind: "deal", board, ...(finished ? { finished } : {}) },
 		{ ...state, board, claimResult: null, bidHistory: [] },
 	);
 }
@@ -1320,7 +1358,7 @@ export function createBridgeModule(randomBelow: RandomBelow): GameModule {
 				case "chat":
 					return applyChat(table, context, payload);
 				case "deal":
-					return applyDeal(table, context.present, payload, randomBelow);
+					return applyDeal(table, context, payload, randomBelow);
 				case "call":
 				case "play":
 					return applyTableAction(table, context, payload);

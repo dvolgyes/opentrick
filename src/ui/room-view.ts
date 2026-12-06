@@ -26,6 +26,7 @@ import { communityNextBoardReady } from "../community/replacement";
 import { type CommunityChannel, DISCOVERY_ROOM } from "../community/transport";
 import {
 	actionPayload,
+	type BridgeState,
 	botBidderPayload,
 	claimRequestPayload,
 	claimVotePayload,
@@ -55,6 +56,7 @@ import {
 } from "../protocol";
 import { AuctionPause } from "./auction-pause";
 import { watchBiddingViewport } from "./bidding-viewport";
+import { boardHistory } from "./board-history";
 import {
 	bidderQuery,
 	botSeatsQuery,
@@ -573,6 +575,10 @@ export function showRoom(
 	let persisted: boolean | undefined;
 	/** The board as last rendered: an action is sent for the position the player saw. */
 	let shownBoard: Board | null = null;
+	/** What the History dialog reads when it opens: the table, names and robot seats as last rendered. */
+	let historySource:
+		| { state: BridgeState; config: RoomConfig; bots: ReadonlySet<Seat> }
+		| undefined;
 	/** The view models as last rendered. The controller notifies every tick; equal models keep their nodes. */
 	let shownRoom: string | undefined;
 	let shownTable: string | undefined;
@@ -941,6 +947,15 @@ export function showRoom(
 				render();
 			},
 			voiceMeters: voices,
+			history: () =>
+				historySource
+					? boardHistory(
+							controller.entries(),
+							historySource.state,
+							historySource.config,
+							historySource.bots,
+						)
+					: [],
 		},
 	);
 	/** A separate local bidder: the bot runner asks its own, and one bidder answers one request at a time. */
@@ -1931,6 +1946,9 @@ export function showRoom(
 						0,
 						Math.ceil((scoringStartedAt + 10_000 - Date.now()) / 1000),
 					);
+		historySource = state
+			? { state, config, bots: new Set(activeBots) }
+			: undefined;
 		let tableModel = tableView({
 			config,
 			seat,

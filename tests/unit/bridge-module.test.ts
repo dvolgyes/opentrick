@@ -27,6 +27,7 @@ import {
 	isChatEvent,
 	isTableCommand,
 	parseBridgeState,
+	parseFinishedBoard,
 	seatSystems,
 	systemPayload,
 	totals,
@@ -533,6 +534,46 @@ describe("dealing", () => {
 			kind: "deal",
 			board: expected,
 		});
+	});
+
+	it("records the board that a deal replaces, with the names and robot seats at the table then", () => {
+		const table = new Table(7);
+		table.send("E", dealPayload(ROOM_ID, 1));
+		table.calls("P P P P");
+		const board = table.board();
+		const result = table.module.apply(
+			table.state,
+			{ ...context("N", 6), bots: ["W", "E"] },
+			dealPayload(ROOM_ID, 2),
+		);
+		const finished = { board, names: CONFIG.names, bots: ["E", "W"] };
+		expect(result.ok && result.event.finished).toEqual(finished);
+		const stored = JSON.parse(
+			JSON.stringify(result.ok && result.event.finished),
+		);
+		expect(parseFinishedBoard(stored)).toEqual(finished);
+	});
+
+	it("refuses a recorded board with a bad name, robot seat or play", () => {
+		const table = new Table(7);
+		table.send("E", dealPayload(ROOM_ID, 1));
+		table.calls("P P P P");
+		const valid = {
+			board: table.board(),
+			names: CONFIG.names,
+			bots: ["E"],
+		};
+		expect(parseFinishedBoard(valid)).toBeDefined();
+		for (const value of [
+			{ ...valid, names: { ...CONFIG.names, S: " padded" } },
+			{ ...valid, names: { ...CONFIG.names, S: "x".repeat(41) } },
+			{ ...valid, names: { N: "a", E: "b", S: "c" } },
+			{ ...valid, bots: ["E", "E"] },
+			{ ...valid, bots: ["X"] },
+			{ ...valid, bots: "E" },
+			{ ...valid, board: { ...valid.board, calls: ["P", "P", "P", "P", "P"] } },
+		])
+			expect(parseFinishedBoard(value), JSON.stringify(value)).toBeUndefined();
 	});
 
 	it("deals only the next board, and only after the current board is over", () => {

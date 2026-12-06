@@ -20,6 +20,7 @@ import { SEAT_NAMES, SEATS, type Seat } from "../protocol";
 import cardBackBlue from "./assets/bridge-call-card-back-blue.svg?inline";
 import cardBackRed from "./assets/bridge-call-card-back-red.svg?inline";
 import { guideDialog, guidePanel } from "./bidding-guide";
+import type { HistoryBoard } from "./board-history";
 import { type BotAnimation, botAnimation } from "./bot-animation";
 import {
 	type CallDisplay,
@@ -51,8 +52,12 @@ import type {
 import {
 	blackwoodHint,
 	callText,
+	cardText,
 	comeBackText,
+	contractText,
 	meaningText,
+	outcomeText,
+	rankText,
 } from "./table-model";
 import {
 	litSegments,
@@ -158,6 +163,8 @@ export interface TableOptions {
 	readonly marks?: () => TableMarks;
 	/** Measures the voices for the voice box; the owner stops it. A table without one makes its own. */
 	readonly voiceMeters?: VoiceMeters;
+	/** The finished boards, newest first; the table reads them when the History dialog opens and while it is open. */
+	readonly history?: () => readonly HistoryBoard[];
 }
 
 export type TableMarks = Pick<
@@ -1034,6 +1041,170 @@ export function tableSection(
 		className: "scores",
 		attrs: { "data-testid": "mobile-scores" },
 	});
+	const historyList = el("ol", {
+		className: "board-history-list",
+		attrs: { "data-testid": "board-history-list" },
+	});
+	const historyDialog: HTMLDialogElement = el(
+		"dialog",
+		{
+			className: "board-history-dialog",
+			attrs: {
+				"aria-labelledby": "board-history-title",
+				"data-testid": "board-history-dialog",
+			},
+		},
+		el(
+			"div",
+			{ className: "board-history-head" },
+			el("h2", { attrs: { id: "board-history-title" } }, t("History")),
+			button(t("Close"), () => historyDialog.close(), {
+				attrs: { "data-testid": "board-history-close" },
+			}),
+		),
+		historyList,
+	);
+	/** The board number and result count of the last view; a new history row comes only when one changes. */
+	let historyKey = "";
+	/** The key of the view that the History dialog shows. */
+	let historyShown = "";
+	const showHistory = (): void => {
+		historyShown = historyKey;
+		renderHistory(options.history?.() ?? []);
+	};
+	const historyButton = (): HTMLButtonElement =>
+		button(
+			t("History"),
+			() => {
+				showHistory();
+				historyDialog.showModal();
+			},
+			{
+				className: "board-history-open",
+				attrs: {
+					"aria-haspopup": "dialog",
+					"data-testid": "board-history-open",
+				},
+			},
+		);
+	const sideHistory = historyButton();
+	const mobileHistory = historyButton();
+
+	/** One line: the board, its contract and result, the score, and who sat where. */
+	function historySummary(row: HistoryBoard): HTMLElement {
+		const { result } = row;
+		const contract = result?.contract;
+		const score = result?.scoreNS ?? 0;
+		return el(
+			"summary",
+			{ attrs: { "data-testid": "board-history-summary" } },
+			el("strong", {}, `${t("Round")} ${row.number}`),
+			el(
+				"span",
+				{ className: "board-history-contract" },
+				...(contract && result
+					? cardNotation(
+							`${contractText(contract)} ${t(contract.declarer)} ${outcomeText(result)}`,
+						)
+					: [result ? t("Passed out") : ""]),
+				...(row.claimed ? [` (${t("Claimed")})`] : []),
+			),
+			el(
+				"span",
+				{ className: "board-history-score" },
+				score === 0
+					? ""
+					: `${score > 0 ? t("N-S") : t("E-W")} +${Math.abs(score)}`,
+			),
+			el(
+				"span",
+				{ className: "board-history-players" },
+				row.players
+					.map(
+						(player) =>
+							`${t(player.seat)} ${player.name}${player.bot ? " 🤖" : ""}`,
+					)
+					.join(" · "),
+			),
+		);
+	}
+
+	/** The four hands as dealt, and the play trick by trick with each winner in bold. */
+	function historyDetail(row: HistoryBoard): HTMLElement {
+		return el(
+			"div",
+			{ className: "board-history-detail" },
+			el(
+				"ul",
+				{ className: "board-history-hands" },
+				...row.hands.map((hand) =>
+					el(
+						"li",
+						{ attrs: { "data-seat": hand.seat } },
+						el("strong", {}, t(hand.seat)),
+						...hand.suits.flatMap((suit) => [
+							" ",
+							el(
+								"span",
+								{ className: `card-notation strain-${suit.suit}` },
+								SUIT_SYMBOLS[suit.suit],
+							),
+							suit.cards.length === 0 ? "—" : suit.cards.map(rankText).join(""),
+						]),
+					),
+				),
+			),
+			el(
+				"ol",
+				{ className: "board-history-tricks" },
+				...row.tricks.map((trick) =>
+					el(
+						"li",
+						{},
+						...trick.cards.flatMap((play, index) => [
+							...(index === 0 ? [] : [" "]),
+							el(
+								trick.winner === play.seat ? "strong" : "span",
+								{},
+								`${t(play.seat)} `,
+								...cardNotation(cardText(play.card)),
+							),
+						]),
+					),
+				),
+			),
+		);
+	}
+
+	/** Shows the rows, and keeps open the boards that were open. */
+	function renderHistory(rows: readonly HistoryBoard[]): void {
+		const open = new Set(
+			[
+				...historyList.querySelectorAll<HTMLDetailsElement>("details[open]"),
+			].map((node) => node.dataset.board),
+		);
+		historyList.replaceChildren(
+			...(rows.length === 0
+				? [
+						el(
+							"li",
+							{ className: "board-history-empty" },
+							t("No finished boards yet"),
+						),
+					]
+				: rows.map((row) => {
+						const details = el(
+							"details",
+							{ attrs: { "data-board": String(row.number) } },
+							historySummary(row),
+							historyDetail(row),
+						);
+						details.open = open.has(String(row.number));
+						return el("li", {}, details);
+					})),
+		);
+	}
+
 	const mobileRoundStatus = el(
 		"details",
 		{
@@ -1042,6 +1213,7 @@ export function tableSection(
 		},
 		mobileRoundLine,
 		mobileScores,
+		mobileHistory,
 	);
 	// On a phone the history folds away when play starts; its title opens and folds it again.
 	const mobileBidsTitle = el("summary", {}, t("Bidding history"));
@@ -1329,6 +1501,7 @@ export function tableSection(
 		autoplayDialog,
 		undoConfirmDialog,
 		claimDialog,
+		historyDialog,
 		call.invite,
 		guide.element,
 	);
@@ -3730,6 +3903,8 @@ export function tableSection(
 
 	function render(view: TableView): void {
 		incomingView = view;
+		historyKey = `${view.board}|${view.scores.length}`;
+		if (historyDialog.open && historyShown !== historyKey) showHistory();
 		const nextMarks = marks();
 		const previous = latestView;
 		if (
@@ -4164,6 +4339,7 @@ export function tableSection(
 			undoPanel,
 			...(mobileGameActive ? [] : [claimPanel, playControls]),
 			scores,
+			sideHistory,
 			sidebarEnd,
 		];
 		if (

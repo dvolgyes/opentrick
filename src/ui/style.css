@@ -3677,6 +3677,85 @@ button.call-join[data-in-call="true"] {
 	border-top: 2px solid var(--line);
 }
 
+/* The History dialog: one line for each board, which opens to the four hands and the play. */
+.board-history-dialog {
+	box-sizing: border-box;
+	width: min(52rem, calc(100vw - 1rem));
+	max-height: calc(100dvh - 2rem);
+	padding: 1rem;
+	border: 1px solid var(--line);
+	border-radius: 0.75rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	box-shadow: 0 0.5rem 2rem var(--shadow);
+}
+
+.board-history-dialog::backdrop {
+	background: var(--scrim);
+}
+
+.board-history-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.board-history-head h2 {
+	margin: 0;
+}
+
+.board-history-list {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.board-history-list > li + li {
+	border-top: 1px solid var(--line);
+}
+
+.board-history-list summary {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	padding: 0.35rem 0;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.board-history-players {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.board-history-detail {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2rem;
+	padding: 0 0 0.75rem 1rem;
+}
+
+.board-history-hands,
+.board-history-tricks {
+	margin: 0;
+	padding-left: 1.5rem;
+}
+
+.board-history-hands {
+	padding-left: 0;
+	list-style: none;
+}
+
+.board-history-open {
+	align-self: flex-start;
+}
+
+.mobile-round-status .board-history-open {
+	margin: 0.25rem 0;
+}
+
 /* Right column on wide screens: the stage on the left, the sidebar on the right; stacked on narrow screens. */
 .table-sidebar {
 	display: flex;
