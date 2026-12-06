@@ -6,6 +6,7 @@ import {
 	BROWSER_PREFIX,
 	HOST_PREFIX,
 	type MaybeStorage,
+	RELOAD_PREFIX,
 	TAB_PREFIX,
 } from "./session";
 
@@ -18,6 +19,7 @@ const GAME_PREFIXES = [
 	BROWSER_PREFIX,
 	HOST_PREFIX,
 	TAB_PREFIX,
+	RELOAD_PREFIX,
 	ROOM_PREFIX,
 	TRANSFERS_PREFIX,
 ];

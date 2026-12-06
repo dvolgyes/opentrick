@@ -40,7 +40,9 @@ If access is denied, you can join without that device or allow it in this site's
 **Tap to hear the call** cannot grant microphone or camera access.
 If the browser blocks incoming sound, select **Tap to hear the call** once for all callers.
 To disconnect, confirm **Leave call**; **Stay in call** leaves the call unchanged.
-Muting your last device does not hang up, and reloading the game does not restart capture without confirmation.
+Muting your last device does not hang up, and reloading the game yourself does not restart capture without confirmation.
+When the page reloads for an update, or the host selects **Reload players**, you return to the call if the browser already allows your microphone.
+The camera stays off until you turn it on again.
 If you reload with all four switches off, **Rejoin the call** lets you choose which media to enable.
 The camera preview and player tiles fit the whole video frame without stretching it.
 Use **Settings → Network → Outgoing video quality** to save a quality level for this browser.

@@ -122,7 +122,9 @@ State:
 - Each seat's call status (in the call, the four switches, the device form) is a versioned record in the replicated state.
   The page sends it as a command through the outbox, like a move; the host keeps it only when its version is higher than the stored one, and stores the seat holder with it.
   After a reload or a crash, a page restores only a record of its own holder, once.
-  It joins the call on its own only when the browser already allows every device that the record sends; otherwise it offers "Rejoin the call".
+  After a reload that the user made or a crash, it offers "Rejoin the call" and never captures on its own.
+  After a reload that the page forced (a newer build, or the host's "Reload players"), it joins the call on its own when the browser already allows the microphone that the record sends; otherwise it offers "Rejoin the call".
+  Outgoing video always returns through the camera preview, so it joins without the camera.
 - A table expires 8 hours after its last activity on each device; a tombstone keeps an expired link expired for 30 days.
   Until 2026-10-25 the limit was 24 hours; one session at a table is shorter than 8 hours.
 

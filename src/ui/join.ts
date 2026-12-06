@@ -178,6 +178,7 @@ export function showTable(
 				if (updating || disposed) return;
 				const target = updateUrl(deps.pageUrl(), deps.build.date, date);
 				updating = true;
+				if (identity) deps.memory.markReload(identity.tableId);
 				leaveRoom();
 				root.replaceChildren(
 					message(el("p", {}, deps.t("Updating this page…"))),

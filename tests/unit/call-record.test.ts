@@ -255,6 +255,7 @@ it("replicates outside on reload while preserving saved choices without capturin
 		records = { E: applied.records.E };
 		return true;
 	});
+	const granted = vi.fn(async () => true);
 	const reloaded = () => {
 		const call = new CallController(
 			{
@@ -281,6 +282,8 @@ it("replicates outside on reload while preserving saved choices without capturin
 			tableId: TABLE,
 			seat: "E" as const,
 			holder: ME,
+			resume: false,
+			granted,
 			send,
 			changed: vi.fn(),
 		};
@@ -308,4 +311,120 @@ it("replicates outside on reload while preserving saved choices without capturin
 	expect(send).toHaveBeenCalledOnce();
 	second.memory.stop();
 	second.call.dispose();
+	expect(granted).not.toHaveBeenCalled();
+});
+
+describe("the restore after a forced reload", () => {
+	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	function reloaded(saved: StoredCallRecord, granted: () => Promise<boolean>) {
+		let records = { E: saved };
+		const send = vi.fn(async (payload: JsonObject) => {
+			const applied = applyCallRecord(records, "E", ME, payload);
+			if (!applied.ok || !applied.records.E)
+				throw new Error("Call record not applied");
+			records = { E: applied.records.E };
+			return true;
+		});
+		const capture = vi.fn(() => new Promise<MediaStream>(() => {}));
+		const call = new CallController(
+			{
+				openSignaling: () => ({ send: () => {}, close: async () => {} }),
+				getUserMedia: capture,
+				connection: () => undefined,
+				newSession: () => "test-session",
+			},
+			"compact",
+		);
+		call.update({
+			roomId: TABLE,
+			self: { seat: "E", generation: 1 },
+			holders: { E: 1 },
+			online: new Set(["E"]),
+			expected: new Set(),
+		});
+		const ask = vi.fn(granted);
+		const memory = new CallMemory({
+			call,
+			tableId: TABLE,
+			seat: "E",
+			holder: ME,
+			resume: true,
+			granted: ask,
+			send,
+			changed: vi.fn(),
+		});
+		memory.update({ records, outbox: [] });
+		return { call, memory, capture, ask, stored: () => records.E };
+	}
+
+	it("joins with the saved switches when the browser allows the microphone, and leaves the camera off", async () => {
+		const page = reloaded(stored(1, ME, true), async () => true);
+		await flush();
+		expect(page.ask).toHaveBeenCalledExactlyOnceWith("audio");
+		expect(page.call.view.requested).toEqual({
+			inCall: true,
+			send: { audio: true, video: false },
+			receive: { audio: true, video: false },
+		});
+		expect(page.memory.rejoin).toBeUndefined();
+		expect(page.capture).toHaveBeenCalledOnce();
+		expect(page.stored()).toMatchObject({
+			version: 2,
+			prefs: { inCall: true, send: { audio: true, video: false } },
+		});
+		page.memory.stop();
+		page.call.dispose();
+	});
+
+	it("offers Rejoin without capture when the microphone needs a question", async () => {
+		const page = reloaded(stored(1), async () => false);
+		await flush();
+		expect(page.call.view.requested.inCall).toBe(false);
+		expect(page.memory.rejoin).toEqual({
+			send: { audio: true, video: false },
+			receive: { audio: true, video: false },
+		});
+		expect(page.capture).not.toHaveBeenCalled();
+		expect(page.stored()).toMatchObject({
+			version: 2,
+			prefs: { inCall: false },
+		});
+		page.memory.stop();
+		page.call.dispose();
+	});
+
+	it("joins a listener without asking for a device", async () => {
+		const listener: StoredCallRecord = {
+			...stored(1),
+			prefs: {
+				inCall: true,
+				send: { audio: false, video: false },
+				receive: { audio: true, video: true },
+			},
+		};
+		const page = reloaded(listener, async () => false);
+		await flush();
+		expect(page.ask).not.toHaveBeenCalled();
+		expect(page.call.view.requested).toEqual(listener.prefs);
+		expect(page.capture).not.toHaveBeenCalled();
+		page.memory.stop();
+		page.call.dispose();
+	});
+
+	it("keeps an action that the user took while the browser answered", async () => {
+		let answer: (granted: boolean) => void = () => {};
+		const page = reloaded(
+			stored(1),
+			() => new Promise<boolean>((resolve) => (answer = resolve)),
+		);
+		page.memory.acted();
+		answer(true);
+		await flush();
+		expect(page.call.view.requested.inCall).toBe(false);
+		expect(page.capture).not.toHaveBeenCalled();
+		expect(page.memory.rejoin).toBeUndefined();
+		page.memory.stop();
+		page.call.dispose();
+	});
 });

@@ -10,6 +10,9 @@ export const HOST_MEMORY_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 export const TAB_PREFIX = "opentrick.tab.";
 export const BROWSER_PREFIX = "opentrick.seat.";
 export const HOST_PREFIX = "opentrick.host.";
+export const RELOAD_PREFIX = "opentrick.forced-reload.";
+/** How long the mark of a forced reload stays valid: the reload follows at once, unless the update waits. */
+export const RELOAD_MARK_TTL_MS = 2 * 60 * 1000;
 
 /** Storage that may be missing, for example when the browser blocks site data. */
 export type MaybeStorage =
@@ -87,6 +90,21 @@ export class SeatMemory {
 			BROWSER_PREFIX + roomId,
 			JSON.stringify({ seat, savedAt: this.#now() }),
 		);
+	}
+
+	/** Marks that the page reloads this tab for the room on its own, for example to take a newer build. */
+	markReload(roomId: string): void {
+		this.#tab?.setItem(RELOAD_PREFIX + roomId, String(this.#now()));
+	}
+
+	/** True when this tab has a recent reload mark of the room. Each read removes the mark. */
+	takeReload(roomId: string): boolean {
+		const key = RELOAD_PREFIX + roomId;
+		const text = this.#tab?.getItem(key);
+		if (text === null || text === undefined) return false;
+		this.#tab?.removeItem(key);
+		const age = this.#now() - Number(text);
+		return age >= 0 && age < RELOAD_MARK_TTL_MS;
 	}
 
 	/** Forgets both seats of the room: an expired room starts again without seat claims (ADR 0005). */

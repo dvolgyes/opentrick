@@ -1,5 +1,5 @@
 import type { CallController } from "../call/call";
-import type { Switches } from "../call/policy";
+import type { Medium, Switches } from "../call/policy";
 import {
 	type CallRecords,
 	callRecordFor,
@@ -10,7 +10,11 @@ import {
 } from "../call/record";
 import type { JsonObject, Seat } from "../protocol";
 
-/** Restores the holder's media choices, never capture or call membership. */
+/**
+ * Restores the holder's media choices. It restores call membership only after a reload that the page forced, and only
+ * when the browser already allows the microphone that the record sends; otherwise it offers "Rejoin the call".
+ * Outgoing video always returns through the camera preview.
+ */
 
 export interface CallMemoryDeps {
 	readonly call: CallController;
@@ -18,6 +22,10 @@ export interface CallMemoryDeps {
 	readonly seat: Seat;
 	/** This browser's holder; only a record of this holder is restored. */
 	readonly holder: string;
+	/** The page reloaded on its own, for example for a newer build, and the call was not left by choice. */
+	readonly resume: boolean;
+	/** True when the browser gives the device without asking the user. */
+	readonly granted: (medium: Medium) => Promise<boolean>;
 	/** Stores an own command for sending; true when the outbox has it. */
 	readonly send: (payload: JsonObject) => Promise<boolean>;
 	/** The rejoin offer changed. */
@@ -41,6 +49,8 @@ export class CallMemory {
 	#storing = false;
 	/** The restore ran, or the user acted first. */
 	#decided = false;
+	/** Counts the user's call actions, so a late permission answer never overrides one. */
+	#actions = 0;
 	#rejoin: Switches | undefined;
 	#stopped = false;
 
@@ -55,6 +65,7 @@ export class CallMemory {
 
 	/** Call after the user joined, left or changed a switch, once the call controller has the new status. */
 	acted(): void {
+		this.#actions += 1;
 		this.#decided = true;
 		this.#dirty = true;
 		if (this.#rejoin !== undefined) {
@@ -70,6 +81,7 @@ export class CallMemory {
 	 * A reload then does not join again either.
 	 */
 	seatReturned(): void {
+		this.#actions += 1;
 		this.#decided = true;
 		this.#dirty = true;
 		if (this.#rejoin !== undefined) {
@@ -127,12 +139,27 @@ export class CallMemory {
 			pendingCallRecords(outbox),
 		);
 		if (own === undefined) return;
-		this.#rejoin = callRestore(own);
 		call.restoreSwitches(own.prefs);
-		if (own.prefs.inCall) {
-			this.#dirty = true;
-			this.#store();
+		const selection = callRestore(own);
+		if (selection !== undefined && this.#deps.resume) {
+			const actions = this.#actions;
+			const asked = selection.send.audio ? [this.#deps.granted("audio")] : [];
+			void Promise.all(asked).then((answers) => {
+				if (this.#stopped || actions !== this.#actions) return;
+				if (answers.every(Boolean) && call.view.canJoin) call.join(selection);
+				if (call.view.requested.inCall) this.acted();
+				else this.#offer(selection);
+			});
+			return;
 		}
-		if (this.#rejoin !== undefined) this.#deps.changed();
+		if (selection !== undefined) this.#offer(selection);
+	}
+
+	/** Offers "Rejoin the call", and stores that the page is outside the call. */
+	#offer(selection: Switches): void {
+		this.#rejoin = selection;
+		this.#dirty = true;
+		this.#store();
+		this.#deps.changed();
 	}
 }

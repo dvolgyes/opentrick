@@ -4,6 +4,7 @@ import {
 	guardedStorage,
 	HOST_MEMORY_TTL_MS,
 	type HoldOptions,
+	RELOAD_MARK_TTL_MS,
 	SEAT_MEMORY_TTL_MS,
 	SeatMemory,
 	webSeatLocks,
@@ -163,6 +164,23 @@ describe("SeatMemory on the page's sessionStorage and localStorage", () => {
 		none.remember(ROOM_ID, "N");
 		none.prune();
 		expect(none.tabSeat(ROOM_ID)).toBeUndefined();
+	});
+
+	it("reports a recent forced reload of one room once per tab", () => {
+		let now = 1_000_000;
+		const tab = () => new SeatMemory(sessionStorage, localStorage, () => now);
+		tab().markReload(ROOM_ID);
+		expect(tab().takeReload(OTHER_ROOM_ID)).toBe(false);
+		expect(tab().takeReload(ROOM_ID)).toBe(true);
+		expect(tab().takeReload(ROOM_ID)).toBe(false);
+		tab().markReload(ROOM_ID);
+		now += RELOAD_MARK_TTL_MS;
+		expect(tab().takeReload(ROOM_ID)).toBe(false);
+		sessionStorage.setItem(`opentrick.forced-reload.${ROOM_ID}`, "soon");
+		expect(tab().takeReload(ROOM_ID)).toBe(false);
+		const none = new SeatMemory(undefined, undefined, () => now);
+		none.markReload(ROOM_ID);
+		expect(none.takeReload(ROOM_ID)).toBe(false);
 	});
 });
 

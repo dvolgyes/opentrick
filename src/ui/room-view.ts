@@ -236,6 +236,9 @@ export function showRoom(
 					tableId,
 					seat,
 					holder: controller.holder,
+					resume: deps.memory.takeReload(tableId),
+					granted: (medium) =>
+						support.permission(medium).then((state) => state === "granted"),
 					send: (payload) => controller.send(payload).then((sent) => sent.ok),
 					changed: () => renderCall(),
 				})
@@ -366,6 +369,7 @@ export function showRoom(
 	// The page fetches itself past the HTTP cache first, so the reload gets the site's latest build.
 	controller.setReloadHandler(() => {
 		if (disposed) return;
+		deps.memory.markReload(tableId);
 		void fetch(location.href, { cache: "reload" })
 			.catch(() => undefined)
 			.finally(() => location.reload());
