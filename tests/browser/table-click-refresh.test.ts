@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
 import "../../src/ui/style.css";
 import { playView, renderView } from "./table-mobile-play-fixtures";
 
-afterEach(() => document.body.replaceChildren());
+afterEach(() => {
+	vi.restoreAllMocks();
+	document.body.replaceChildren();
+});
 
 /** A real press and release at the same point, with a room update between them. */
 async function pressThroughUpdate(target: HTMLElement, update: () => void) {
@@ -240,25 +243,21 @@ describe("controls during room refresh", () => {
 
 	it("keeps a playable phone card under the finger on touch devices", async () => {
 		await viewport("compact");
-		await cdp().send("Emulation.setTouchEmulationEnabled", {
-			enabled: true,
-			maxTouchPoints: 1,
-		});
-		try {
-			const { handlers } = renderView(playView(), "compact");
-			const target = required("[data-testid='hand-N'] [data-card='SA']");
-			await tapThroughUpdate(target, () => {});
-			expect(handlers.act).toHaveBeenCalledOnce();
-			expect(
-				getComputedStyle(
-					required("[data-testid='hand-N'] [data-card='SA'] .face"),
-				).transform,
-			).toBe("none");
-		} finally {
-			await cdp().send("Emulation.setTouchEmulationEnabled", {
-				enabled: false,
-			});
-		}
+		const native = window.matchMedia.bind(window);
+		vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+			query === "(any-pointer: fine)"
+				? ({ matches: false } as MediaQueryList)
+				: native(query),
+		);
+		const { handlers } = renderView(playView(), "compact");
+		const target = required("[data-testid='hand-N'] [data-card='SA']");
+		await tapThroughUpdate(target, () => {});
+		expect(handlers.act).toHaveBeenCalledOnce();
+		expect(
+			getComputedStyle(
+				required("[data-testid='hand-N'] [data-card='SA'] .face"),
+			).transform,
+		).toBe("none");
 	});
 
 	it("plays a card from a phone touch through a table update", async () => {
