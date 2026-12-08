@@ -118,7 +118,11 @@ export function lineItem(
 				];
 	const id = line.whisper;
 	const again =
-		id !== undefined && line.state === "not-delivered" && line.from === seat
+		id !== undefined &&
+		line.state === "not-delivered" &&
+		line.from === seat &&
+		line.to !== null &&
+		actions.pickable.has(line.to)
 			? [
 					button(t("Send again"), () => actions.again(id), {
 						className: "chat-again",

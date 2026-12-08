@@ -146,6 +146,18 @@ describe("a whisper between two pages", () => {
 		expect(n.whispers.list()[0]?.state).toBe("delivered");
 	});
 
+	it("does not send again a whisper that the rule forbids now, so a deal that started meanwhile stays private", () => {
+		const n = page("N");
+		n.whispers.send("E", "psst");
+		n.sent.splice(0);
+		n.state.now = WHISPER_ACK_MS;
+		n.whispers.tick();
+		n.state.allowed = false;
+		n.whispers.again(1);
+		expect(n.sent).toEqual([]);
+		expect(n.whispers.list()[0]?.state).toBe("not-delivered");
+	});
+
 	it("does not treat the first whisper of a page that loaded again as a repeat", () => {
 		const e = page("E");
 		const before = page("N", { start: 1000 });

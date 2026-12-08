@@ -269,6 +269,29 @@ it("offers to send an own whisper again when it was not delivered", async () => 
 	expect(again).toHaveBeenCalledWith(7);
 });
 
+it("does not offer Send again while the rule forbids the receiver or the receiver is not connected", async () => {
+	const { panel, thread } = await mount(400);
+	const lines = [whispered("S", "E", "not-delivered")];
+	panel.render({
+		seat: "S",
+		lines,
+		mark: NOTHING_READ,
+		recipients: TO.map((item) => ({ ...item, allowed: item.seat !== "E" })),
+	});
+	expect(thread.querySelector(".chat-status")?.textContent).toContain(
+		"Not delivered",
+	);
+	expect(thread.querySelector(".chat-again")).toBeNull();
+
+	panel.render({
+		seat: "S",
+		lines,
+		mark: NOTHING_READ,
+		recipients: TO.filter((item) => item.seat !== "E"),
+	});
+	expect(thread.querySelector(".chat-again")).toBeNull();
+});
+
 /** The conversation is the bottom quarter of the 1080px column. */
 function quarter(panel: { element: HTMLElement }): void {
 	const box = panel.element.getBoundingClientRect();

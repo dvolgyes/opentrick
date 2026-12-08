@@ -107,11 +107,16 @@ export class Whispers {
 		return { ok: true };
 	}
 
-	/** Sends a whisper that was not delivered once more; the receiver knows a repeat by its number. */
+	/**
+	 * Sends a whisper that was not delivered once more; the receiver knows a repeat by its number. The rule is
+	 * checked again, because a deal can have started since the first send.
+	 */
 	again(id: number): void {
+		const self = this.#route.self();
 		const own = this.#own.get(id);
 		const whisper = this.#list.find((item) => item.id === id);
-		if (!own || whisper?.state !== "not-delivered") return;
+		if (!self || !own || whisper?.state !== "not-delivered") return;
+		if (!this.#route.allowed(self.seat, whisper.to)) return;
 		own.sentAt = this.#route.now();
 		this.#set(id, "sending");
 		this.#transmit(id);
