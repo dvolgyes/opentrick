@@ -66,6 +66,8 @@ The call has no connection, ICE, offers, answers or candidates of its own; the c
 - A failed or lost connection shows "reconnecting", not "unavailable", because the table reconnects.
   The call has no ICE restart and no relay-only failure of its own.
 - After a leave, an inactive section still has a negotiated direction, so the remote link of a lost `leave` message stays "connected" until the seat's call record or presence ends.
+  When the call record leaves the call while the seat is online, the mesh sends one addressed `resync` to the seat and ends the link if the seat does not answer in 3 s.
+  A seat that is in the call answers, so a call record that is older than a new join does not end the link.
   Before, the closed connection made the remote link fail.
 - A new link on a connection that already has an audio section is "connected" at once.
 - The sections stay on a connection for its lifetime: at most one audio and one video section per pair.

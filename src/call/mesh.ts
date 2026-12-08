@@ -137,6 +137,8 @@ export class CallMesh {
 	readonly #vanishing = new Map<Seat, ReturnType<typeof setTimeout>>();
 	/** Returned seats that were greeted and have not answered yet. */
 	readonly #greeted = new Map<Seat, ReturnType<typeof setTimeout>>();
+	/** Seats in this call whose call record left the call, and that have not answered since. */
+	readonly #recordedOut = new Set<Seat>();
 	#silence: ReturnType<typeof setTimeout> | undefined;
 	/** Seats in the call record that are online and not connected → their next greeting. */
 	readonly #greetings = new Map<Seat, ReturnType<typeof setTimeout>>();
@@ -188,6 +190,7 @@ export class CallMesh {
 		this.#watchVanished();
 		this.#recheckWaiting();
 		this.#greetReturned(previous, snapshot);
+		this.#askRecordedOut(previous, snapshot);
 		this.#emit();
 	}
 
@@ -347,9 +350,31 @@ export class CallMesh {
 	}
 
 	/**
+	 * The call record of a seat in this call left the call. Either its `leave` was lost, or the record is older
+	 * than a new join of the seat, or the table lost the seat's page for a moment. One addressed `resync` tells them
+	 * apart: a seat in the call answers, and a silent seat is out of the call, also while its link still counts as
+	 * connected (an inactive section does, ADR 0009). A seat that is offline cannot answer: it is asked when it
+	 * returns, and until then the VANISHED_MS rule owns it.
+	 */
+	#askRecordedOut(
+		previous: CallRoomSnapshot | undefined,
+		snapshot: CallRoomSnapshot,
+	): void {
+		if (previous === undefined || !this.#joined?.announced) return;
+		for (const { seat } of this.#peers.values()) {
+			if (!previous.expected.has(seat) || snapshot.expected.has(seat)) continue;
+			this.#recordedOut.add(seat);
+			if (!snapshot.online.has(seat)) continue;
+			this.#announce("resync", seat);
+			this.#awaitAnswer(seat);
+		}
+	}
+
+	/**
 	 * A seat that comes back at the same generation can be a reloaded page that is not in the call: its old link
 	 * is dead, and it does not answer. Without an answer, the link ends once it is not connected; it is checked
-	 * every SILENCE_MS, because WebRTC can take longer than the reload to see the old page go.
+	 * every SILENCE_MS, because WebRTC can take longer than the reload to see the old page go. A seat that is online
+	 * and whose call record is out of the call ends without that wait.
 	 */
 	#awaitAnswer(seat: Seat): void {
 		const peer = this.#peers.get(seat);
@@ -360,7 +385,12 @@ export class CallMesh {
 			setTimeout(() => {
 				this.#greeted.delete(seat);
 				if (this.#peers.get(seat) !== peer) return;
-				if (peer.link?.connected) {
+				const snapshot = this.#snapshot;
+				const out =
+					this.#recordedOut.has(seat) &&
+					snapshot?.online.has(seat) === true &&
+					!snapshot.expected.has(seat);
+				if (peer.link?.connected && !out) {
 					this.#awaitAnswer(seat);
 					return;
 				}
@@ -474,6 +504,7 @@ export class CallMesh {
 		this.#heard.add(from);
 		clearTimeout(this.#greeted.get(from));
 		this.#greeted.delete(from);
+		this.#recordedOut.delete(from);
 		const known = this.#peers.get(from);
 		const current = known?.session === message.session ? known : undefined;
 		switch (message.type) {
@@ -583,6 +614,7 @@ export class CallMesh {
 		this.#vanishing.delete(seat);
 		clearTimeout(this.#greeted.get(seat));
 		this.#greeted.delete(seat);
+		this.#recordedOut.delete(seat);
 	}
 
 	/** A peer that stays offline at its generation leaves the call (ADR 0004), whatever the call record shows. */

@@ -790,6 +790,101 @@ describe("CallMesh membership and lifecycle", () => {
 		).toHaveLength(2);
 	});
 
+	it("ends the link to a seat that is silent after its call record left the call, when its leave was lost", async () => {
+		const north = table.take("N");
+		const east = table.take("E");
+		table.broker.expected.add("N").add("E");
+		north.mesh.join(AUDIO);
+		east.mesh.join(AUDIO);
+		table.publish();
+		await settle();
+		table.broker.drop = (traffic) => traffic.message.type === "leave";
+		east.mesh.leave();
+		await settle();
+		expect(north.live("E").map((link) => link.connected)).toEqual([true]);
+		const asked = table.broker.count("resync", { to: "E", addressed: true });
+		table.broker.expected.delete("E");
+		table.publish(north);
+		await settle(SILENCE_MS - 1);
+		expect(table.broker.count("resync", { to: "E", addressed: true })).toBe(
+			asked + 1,
+		);
+		expect(north.live("E")).toHaveLength(1);
+		await settle(1);
+		expect(north.live("E")).toEqual([]);
+		expect(north.mesh.peer("E")).toBeUndefined();
+	});
+
+	it("ends the link to a seat that left the call while it was offline, when it returns with a link that still counts as connected", async () => {
+		const north = table.take("N");
+		const east = table.take("E");
+		table.broker.expected.add("N").add("E");
+		north.mesh.join(AUDIO);
+		east.mesh.join(AUDIO);
+		table.publish();
+		await settle();
+		table.broker.drop = (traffic) => traffic.message.type === "leave";
+		table.broker.online.delete("E");
+		table.publish(north);
+		east.mesh.leave();
+		table.broker.expected.delete("E");
+		table.publish(north);
+		await settle(SILENCE_MS * 2);
+		expect(north.live("E")).toHaveLength(1);
+		table.broker.online.add("E");
+		table.publish(north);
+		await settle(SILENCE_MS - 1);
+		expect(north.live("E").map((link) => link.connected)).toEqual([true]);
+		await settle(1);
+		expect(north.live("E")).toEqual([]);
+		expect(north.mesh.peer("E")).toBeUndefined();
+	});
+
+	it("keeps the link for 10 s to an offline seat that the table no longer lists in the call", async () => {
+		const north = table.take("N");
+		const east = table.take("E");
+		table.broker.expected.add("N").add("E");
+		north.mesh.join(AUDIO);
+		east.mesh.join(AUDIO);
+		table.publish();
+		await settle();
+		table.broker.online.delete("E");
+		table.broker.expected.delete("E");
+		north.live("E")[0]?.fail();
+		table.publish(north);
+		await settle(VANISHED_MS - 1);
+		expect(north.live("E")).toHaveLength(1);
+		table.broker.online.add("E");
+		table.broker.expected.add("E");
+		north.live("E")[0]?.recover();
+		table.publish(north);
+		await settle(VANISHED_MS);
+		expectConnected(north, east);
+	});
+
+	it("keeps the link to a seat that answers after an older call record left the call", async () => {
+		const north = table.take("N");
+		const east = table.take("E");
+		table.broker.expected.add("N").add("E");
+		north.mesh.join(AUDIO);
+		east.mesh.join(AUDIO);
+		table.publish();
+		await settle();
+		// East leaves and joins again at once. Its messages arrive first, and then the record of the leave.
+		east.mesh.leave();
+		east.mesh.join(AUDIO);
+		await settle();
+		const links = north.links.length;
+		table.broker.expected.delete("E");
+		table.publish(north);
+		await settle();
+		table.broker.expected.add("E");
+		table.publish(north);
+		await settle();
+		expectConnected(north, east);
+		expect(north.links).toHaveLength(links);
+	});
+
 	it("ends the call when the database answers superseded", async () => {
 		const north = table.take("N");
 		const east = table.take("E");
