@@ -31,6 +31,17 @@ Select **Confirm** if your bidding settings require it.
 
 <img src="docs/images/gameplay-mobile.png" width="320" alt="The compact phone table during an auction, showing the bidding history, bid box, and player's hand.">
 
+Text chat works without a call.
+On a desktop, type in the conversation field at the bottom of the side panel; the thread grows while the field has focus.
+On a phone, tap the chat button in the top bar to open the conversation sheet.
+A message goes to everyone by default.
+To whisper to one player, select the player under **To**, or select a sender's name in the conversation.
+A whisper has a dashed outline and the label "to you" or "to" the player's name.
+During a deal, partners cannot whisper to each other; the dummy can whisper to any player once the dummy's cards are face up.
+An arriving message replaces the sender's video picture on a desktop, or appears as a bubble over the phone top bar.
+The bubble disappears after the time set in **Settings → Gameplay → Show an arriving message (seconds)** (3 seconds by default), or at your next tap or key.
+A player whose seat is on autoplay can still chat.
+
 Private games support optional audio and video calls.
 Select **Join call** to review what you send and receive, then confirm.
 The same dialog opens when another player invites you.
@@ -84,6 +95,8 @@ Game state is stored in the players' browsers, and reopening a link in the same 
 Clearing site data removes locally saved recovery information.
 
 Each seated browser receives the full bridge state, so the game is not cheat-resistant.
+Table messages are part of the game record and are restored after a reload.
+A whisper goes directly to the receiving browser, is not stored, and is lost when the page reloads.
 
 ## Star history
 
