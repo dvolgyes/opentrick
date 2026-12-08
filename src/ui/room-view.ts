@@ -73,8 +73,15 @@ import { CallPresenceTimeout } from "./call-presence";
 import { callRequestDialog } from "./call-request";
 import { cameraSetup } from "./camera-setup";
 import { announcer } from "./chat-bubble";
-import { arrivals, chatLines, NOTHING_READ, readMark } from "./chat-model";
-import { chatPanel } from "./chat-panel";
+import {
+	arrivals,
+	chatLines,
+	NOTHING_READ,
+	readMark,
+	unread,
+} from "./chat-model";
+import { type ChatHandlers, chatPanel } from "./chat-panel";
+import { chatSheet } from "./chat-sheet";
 // The Debug button is hidden for now; uncomment every "Debug button" block to restore it.
 // import { debugExport, pageAddress } from "./debug-export";
 import type { AppDeps, Dispose, Navigation } from "./deps";
@@ -799,6 +806,10 @@ export function showRoom(
 		{
 			exit: confirmExit,
 			settings: () => settings.open(),
+			chat() {
+				sheet.open();
+				render();
+			},
 			async shareUrl() {
 				if (navigator.share === undefined)
 					throw new Error("Web Share API is unavailable");
@@ -1002,7 +1013,7 @@ export function showRoom(
 
 	let chatError: string | undefined;
 	let chatRead = NOTHING_READ;
-	const chat = chatPanel(deps.t, {
+	const chatHandlers: ChatHandlers = {
 		send(text) {
 			const check = checkMessageText(text);
 			if (!check.ok) {
@@ -1020,7 +1031,9 @@ export function showRoom(
 		read(mark) {
 			chatRead = mark;
 		},
-	});
+	};
+	const chat = chatPanel(deps.t, chatHandlers);
+	const sheet = chatSheet(deps.t, window, chatHandlers);
 	/** The slash key moves the keyboard to the composer, unless the player types in a field or a dialog is open. */
 	let chatNames: Readonly<Record<Seat, string>> | undefined;
 	let announced = NOTHING_READ;
@@ -1433,6 +1446,7 @@ export function showRoom(
 		audio.element,
 		el("div", { className: "table-side" }, table.sidebar, chat.element),
 		said.bubble,
+		sheet.element,
 		// A diagnostic and test probe, not a player feature: the CSS keeps it off screen (`.room-extra`), and the
 		// e2e tests use its chat and seat release controls through the DOM (tests/e2e/room.ts).
 		el(
@@ -1995,19 +2009,20 @@ export function showRoom(
 			view.ready &&
 			wasReady &&
 			chat.element.dataset.expanded !== "true" &&
+			!sheet.element.open &&
 			!document.hidden
 		)
 			said.announce(arrivals(lines, seat, announced));
 		wasReady = view.ready;
 		announced = readMark(lines);
-		chat.render({
-			seat,
-			lines,
-			mark: chatRead,
-			...(chatError === undefined && model.send.hint === undefined
+		const note =
+			chatError === undefined && model.send.hint === undefined
 				? {}
-				: { note: chatError ?? deps.t(model.send.hint ?? "") }),
-		});
+				: { note: chatError ?? deps.t(model.send.hint ?? "") };
+		chat.render({ seat, lines, mark: chatRead, ...note });
+		sheet.render({ seat, lines, mark: chatRead, ...note });
+		const fresh = unread(lines, seat, chatRead);
+		table.unread(fresh.count, (fresh.latest?.to ?? null) !== null);
 		memory?.update({
 			records: state?.media,
 			outbox: view.outbox.map((item) => item.payload),

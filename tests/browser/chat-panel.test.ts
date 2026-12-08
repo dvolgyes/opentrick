@@ -144,3 +144,15 @@ it("shows message text as text and names the own lines You", async () => {
 	);
 	expect(thread.querySelector(".chat-from")?.textContent).toBe("You");
 });
+
+it("does not mark messages as read while the panel is not displayed, as on a phone", async () => {
+	const { panel, read } = await mount(400);
+	panel.element
+		.closest<HTMLElement>(".room")
+		?.setAttribute("data-layout", "compact");
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+
+	expect(panel.element.getClientRects()).toHaveLength(0);
+	expect(read).not.toHaveBeenCalled();
+	expect(panel.element.dataset.unread).toBe("2");
+});

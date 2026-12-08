@@ -84,6 +84,8 @@ export interface TableHandlers {
 	requestAutoplay?(enabled: boolean): void;
 	/** Opens the host's player name editor. */
 	editPlayerNames?(): void;
+	/** Opens the conversation of a phone. */
+	chat?(): void;
 	readonly call: CallHandlers;
 }
 
@@ -112,6 +114,8 @@ export interface TableSection {
 	dispose(): void;
 	/** Turns the picture area of that seat's tile into the message, or gives the picture back. */
 	say(seat: Seat, said: Said | undefined): void;
+	/** Shows on the phone's chat button how many messages are new; `whisper` when the newest is a whisper. */
+	unread(count: number, whisper: boolean): void;
 	setCountdown(seconds: number | undefined): void;
 	/** Update the local controls and the call status of the other seats. */
 	renderCall(
@@ -1029,10 +1033,21 @@ export function tableSection(
 		},
 	);
 	mobileShare.append(icon("share"));
+	const chatBadge = el("span", { className: "chat-badge" });
+	const mobileChat = button("", () => handlers.chat?.(), {
+		className: "icon-button mobile-chat",
+		attrs: {
+			"aria-label": t("Conversation"),
+			title: t("Conversation"),
+			"data-testid": "chat-open",
+		},
+	});
+	mobileChat.append(icon("chat"), chatBadge);
 	const mobileTopbar = el(
 		"div",
 		{ className: "mobile-auction-topbar" },
 		audioGroup,
+		mobileChat,
 		mobileShare,
 		mobileSettings,
 		mobileExit,
@@ -4312,10 +4327,14 @@ export function tableSection(
 		// A phone held sideways has no call box and no video tiles, so the call buttons and the bot switches go to the
 		// top of the sidebar.
 		if (sideways) {
-			placeChildren(sidewaysControls, audioGroup, mobilePlayers);
+			placeChildren(sidewaysControls, audioGroup, mobileChat, mobilePlayers);
 			if (sidebar.firstElementChild !== sidewaysControls)
 				sidebar.prepend(sidewaysControls);
-		} else sidewaysControls.remove();
+		} else {
+			if (mobileChat.parentElement !== mobileTopbar)
+				mobileShare.before(mobileChat);
+			sidewaysControls.remove();
+		}
 		renderMobilePlayers(view);
 		// A compact screen shows these below its board, or below the felt between the boards.
 		const below = compact
@@ -4596,6 +4615,16 @@ export function tableSection(
 				? t("Whisper to you")
 				: "";
 			spot.messageText.textContent = said.text;
+		},
+		unread(count, whisper) {
+			chatBadge.textContent = count > 0 ? String(Math.min(count, 99)) : "";
+			chatBadge.dataset.audience = whisper ? "whisper" : "room";
+			mobileChat.setAttribute(
+				"aria-label",
+				count > 0
+					? t("Conversation, {count} new", { count })
+					: t("Conversation"),
+			);
 		},
 		setCountdown,
 		showBotBid(call) {

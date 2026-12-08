@@ -6,8 +6,6 @@ import {
 	expectAllConnected,
 	lines,
 	pick,
-	sendDraft,
-	typeOffScreen,
 } from "./room";
 
 /**
@@ -62,8 +60,19 @@ test("a table message shows on the sender's tile and in the phone bubble, then s
 		await w.getByTestId("chat-draft").press("Escape");
 		const tile = w.getByTestId("tile-message-N");
 		await expect(tile).toBeHidden();
-		await typeOffScreen(n, "Thanks, partner");
-		await sendDraft(n);
+		const open = n.getByTestId("chat-open");
+		await expect(open).toHaveAccessibleName("Conversation, 1 new");
+		await open.tap();
+		const sheet = n.getByTestId("chat-sheet");
+		await expect(sheet).toBeVisible();
+		await expect(open).toHaveAccessibleName("Conversation");
+		await expect(n.getByTestId("chat-sheet-thread")).toContainText(
+			"Nicely played!",
+		);
+		await expect(n.getByTestId("chat-sheet-draft")).toBeFocused();
+		await n.getByTestId("chat-sheet-draft").fill("Thanks, partner");
+		await n.getByTestId("chat-sheet-send").tap();
+		await expect(sheet).toBeHidden();
 		await expect(tile).toBeVisible({ timeout: CONNECT_MS });
 		await expect(tile).toHaveText("Thanks, partner");
 		await expect(tile).toBeHidden({ timeout: 5_000 });

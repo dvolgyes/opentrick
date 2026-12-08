@@ -230,6 +230,7 @@ export function renderView(
 		claimVote: vi.fn(),
 		setBotSeat: vi.fn(),
 		requestAutoplay: vi.fn(),
+		chat: vi.fn(),
 		call: {
 			join: vi.fn(),
 			leave: vi.fn(),

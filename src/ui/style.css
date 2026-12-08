@@ -4375,6 +4375,131 @@ main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > 
 	line-clamp: 3;
 }
 
+/*
+ * The phone conversation. The chat button joins the call icons; its badge counts the new messages and is dashed
+ * when the newest is a whisper. The sheet lies on the on-screen keyboard: `--keyboard-inset` and `--sheet-room`
+ * follow the visual viewport.
+ */
+.mobile-chat {
+	position: relative;
+	display: none;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-width: 2.6rem;
+	min-height: 2.5rem;
+	margin: 0;
+}
+
+.room:is([data-layout="compact"], [data-layout="sideways"]) .mobile-chat {
+	display: inline-flex;
+}
+
+.room[data-layout="sideways"] .sideways-controls .mobile-chat {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.chat-badge {
+	position: absolute;
+	top: -0.3rem;
+	right: -0.3rem;
+	box-sizing: border-box;
+	min-width: 1.2rem;
+	padding: 0 0.25rem;
+	border-radius: 0.6rem;
+	background: var(--sheet-fg);
+	color: var(--sheet-bg);
+	font-size: 0.7rem;
+	font-weight: 700;
+	line-height: 1.2rem;
+	text-align: center;
+}
+
+.chat-badge:empty {
+	display: none;
+}
+
+.chat-badge[data-audience="whisper"] {
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	outline: 2px dashed var(--sheet-fg);
+	outline-offset: -2px;
+}
+
+.chat-sheet {
+	position: fixed;
+	inset: auto 0 var(--keyboard-inset, 0px);
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	max-height: min(26rem, calc(var(--sheet-room, 100dvh) * 0.7));
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-top: 1px solid var(--sheet-line);
+	border-radius: 0.75rem 0.75rem 0 0;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	box-shadow: 0 -0.25rem 1.5rem var(--shadow);
+	font-size: 0.95rem;
+	line-height: 1.4;
+}
+
+.chat-sheet[open] {
+	display: flex;
+}
+
+.chat-sheet::backdrop {
+	background: transparent;
+}
+
+.chat-sheet-body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 0.4rem;
+	min-width: 0;
+	min-height: 0;
+	padding: 0.6rem 0.6rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.chat-sheet .chat-thread {
+	flex: 0 1 auto;
+	max-height: 9.8em;
+}
+
+.chat-phrases,
+.chat-sheet-compose {
+	display: flex;
+	flex: none;
+	gap: 0.4rem;
+}
+
+.chat-phrases[hidden] {
+	display: none;
+}
+
+.chat-phrases button,
+.chat-sheet-send {
+	flex: none;
+	min-width: max(2.75rem, 44px);
+	min-height: max(2.75rem, 44px);
+	margin: 0;
+	padding: 0 0.8rem;
+}
+
+.chat-sheet-compose {
+	align-items: flex-end;
+}
+
+.chat-sheet .chat-draft {
+	flex: 1 1 0;
+	width: auto;
+	min-height: max(2.75rem, 44px);
+	font-size: max(1rem, 16px);
+}
+
 /* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
 main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
 	grid-column: 2;

@@ -45,7 +45,12 @@ export function stateText(line: ChatLine, t: Translate): string {
 	}
 }
 
-function lineItem(line: ChatLine, seat: Seat, t: Translate): HTMLElement {
+/** One line of a thread: who, what, and the delivery state when it is not delivered. */
+export function lineItem(
+	line: ChatLine,
+	seat: Seat,
+	t: Translate,
+): HTMLElement {
 	const status = stateText(line, t);
 	const text = el(
 		"span",
@@ -134,7 +139,9 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		const last = thread.lastElementChild;
 		const name = last?.firstElementChild;
 		return (
-			name instanceof HTMLElement && thread.clientHeight >= name.offsetHeight
+			name instanceof HTMLElement &&
+			name.offsetHeight > 0 &&
+			thread.clientHeight >= name.offsetHeight
 		);
 	};
 
