@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mockBotBidding } from "./bot-mock";
-import { joinCall } from "./call-probe";
+import { controlIdleTimer, joinCall, reachIdleDeadline } from "./call-probe";
 import { Player } from "./player";
 import { createRoom, pick } from "./room";
 
@@ -78,6 +78,7 @@ for (const layout of ["desktop", "compact"] as const) {
 		});
 		const guest = await Player.open(browser, baseURL, `call-guest-${layout}`);
 		try {
+			await host.addInitScript(controlIdleTimer);
 			const page = await host.page("./");
 			await mockBotBidding(page, () => "P");
 			const link = await createRoom(page, ["E", "S"]);
@@ -104,6 +105,8 @@ for (const layout of ["desktop", "compact"] as const) {
 					controls.getByRole("button", { name: "Leave call" }),
 				).toBeEnabled();
 				await expect(controls).toHaveAttribute("data-bots-only", "false");
+				// The call ends after five minutes without another participant.
+				await reachIdleDeadline(page);
 			} else {
 				// On a phone the seat switches are in the Host controls.
 				await page

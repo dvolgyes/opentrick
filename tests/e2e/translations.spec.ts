@@ -120,7 +120,7 @@ async function englishOn(page: Page, stage: string): Promise<string[]> {
 /** The first call of a board is 1NT; every later bot call is a pass, and every bot card is its first legal card. */
 async function mockBots(page: Page): Promise<void> {
 	await mockBotBidding(page, (position) => {
-		return position.calls.length === 0 ? "1NT" : "P";
+		return position.calls.length === 1 ? "1NT" : "P";
 	});
 }
 
@@ -162,15 +162,20 @@ for (const form of FORMS) {
 			await page.getByTestId("create").click();
 			await expect.poll(() => phase(page)).toBe("auction");
 
-			// North opens 1NT; East and South pass. The bots' turns show their names.
+			// West deals and passes; North opens 1NT, East and South pass, and West passes again. The bots' turns show
+			// their names.
 			const pass = page.locator("button.pass:visible:not([disabled])");
+			await expect(pass).toHaveCount(1);
+			await check(page, "auction, West to bid");
+			await pass.click();
+			await check(page, "auction, Pass chosen");
+			await page.locator("button.confirm:visible").click();
+			await expect(pass).toHaveCount(0);
 			while ((await pass.count()) === 0) {
 				await check(page, "auction, a bot to bid");
 				await page.waitForTimeout(200);
 			}
-			await check(page, "auction, West to bid");
 			await pass.click();
-			await check(page, "auction, Pass chosen");
 			await page.locator("button.confirm:visible").click();
 			await expect.poll(() => phase(page), { timeout: 30_000 }).toBe("play");
 
@@ -194,7 +199,12 @@ for (const form of FORMS) {
 				"complete",
 			);
 			await check(page, "board complete");
-			await page.locator("button.settings-button:visible").first().click();
+			await page
+				.locator(
+					"button:is(.settings-button, .mobile-auction-settings):visible",
+				)
+				.first()
+				.click();
 			await check(page, "settings");
 		} finally {
 			await context.close();

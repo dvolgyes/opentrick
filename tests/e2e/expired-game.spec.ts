@@ -24,7 +24,7 @@ for (const solo of [true, false]) {
 		await page.getByTestId("create").click();
 		const table = page.getByTestId("table");
 		await expect(hostRows(page)).toHaveAttribute("data-seat", "S");
-		if (solo) await expect(table).toHaveAttribute("data-at", "2");
+		if (solo) await expect(table).toHaveAttribute("data-phase", "auction");
 		const bookmark = page.url();
 		await page.clock.setFixedTime(Date.now() + 9 * 60 * 60 * 1000);
 		await expect(page.getByTestId("banner")).toHaveAttribute(
@@ -44,7 +44,7 @@ for (const solo of [true, false]) {
 			timeout: CONNECT_MS,
 		});
 		if (solo)
-			await expect(table).toHaveAttribute("data-at", "2", {
+			await expect(table).toHaveAttribute("data-phase", "auction", {
 				timeout: CONNECT_MS,
 			});
 		await expect(page).toHaveURL(bookmark);
@@ -72,7 +72,7 @@ test("a solo bookmark starts a game without saved state and still works after ex
 	const key = randomBytes(16).toString("base64url");
 	await page.goto(`/?n=bot&e=bot&s=test&w=bot&h=S&b=NEW&pl=S#k=${key}`);
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "2", {
+	await expect(table).toHaveAttribute("data-phase", "auction", {
 		timeout: SOLO_START_MS,
 	});
 	const bookmark = page.url();
@@ -82,7 +82,7 @@ test("a solo bookmark starts a game without saved state and still works after ex
 		"expired",
 	);
 	await page.reload();
-	await expect(table).toHaveAttribute("data-at", "2", {
+	await expect(table).toHaveAttribute("data-phase", "auction", {
 		timeout: SOLO_START_MS,
 	});
 	await expect(page).toHaveURL(bookmark);
@@ -98,7 +98,7 @@ test("a solo link without a seat seats its only player and starts at once, also 
 	// A shared link names no seat, and expiry makes the browser forget the seat that it had.
 	await page.goto(`/?n=bot&e=bot&s=test&w=bot&h=S&b=NEW#k=${key}`);
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "2", {
+	await expect(table).toHaveAttribute("data-phase", "auction", {
 		timeout: SOLO_START_MS,
 	});
 	await page.clock.setFixedTime(Date.now() + 9 * 60 * 60 * 1000);
@@ -108,7 +108,7 @@ test("a solo link without a seat seats its only player and starts at once, also 
 	);
 	// The page wrote its seat into the address, so this opens the seatless link again.
 	await page.goto(`/?n=bot&e=bot&s=test&w=bot&h=S&b=NEW#k=${key}`);
-	await expect(table).toHaveAttribute("data-at", "2", {
+	await expect(table).toHaveAttribute("data-phase", "auction", {
 		timeout: SOLO_START_MS,
 	});
 	await expect(page.getByTestId("waiting")).toBeHidden();

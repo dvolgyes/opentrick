@@ -44,19 +44,26 @@ const refusals = (page: Page): Locator =>
 
 /**
  * The rendered table without this tab's action notes. A refused command is not stored (plan §4.5), so its note
- * lives only in the page and a reload clears it; everything else comes from the replicated table.
+ * lives only in the page and a reload clears it; everything else comes from the replicated table. The text also leaves
+ * out the screen-reader announcement of the last trick, which only a page that saw the trick end can make.
  */
 const tableText = (page: Page): Promise<string> =>
-	table(page).evaluate((node) =>
-		Array.from(
+	table(page).evaluate((node) => {
+		const notes = Array.from(
+			node.querySelectorAll<HTMLElement>(".trick-announcement"),
+		);
+		for (const note of notes) note.hidden = true;
+		const text = Array.from(
 			node.querySelectorAll<HTMLElement>(
 				":scope > .table-status > *, :scope > :not(.table-status)",
 			),
 		)
 			.filter((part) => part.dataset.testid !== "table-actions")
 			.map((part) => part.innerText)
-			.join("\n"),
-	);
+			.join("\n");
+		for (const note of notes) note.hidden = false;
+		return text;
+	});
 
 async function cardOf(button: Locator): Promise<Card> {
 	const card = await button.getAttribute("data-card");
@@ -389,9 +396,10 @@ test("4: play to the end of trick 4; the host and declarer reload mid-play", asy
 		const counts = tab[seat]
 			.getByTestId("tricks-panel")
 			.locator(".tricks-counts strong");
-		await expect(counts).toHaveCount(3);
-		const [ours, , theirs] = (await counts.allInnerTexts()).map(Number);
-		expect(Number(ours) + Number(theirs), seat).toBe(4);
+		await expect(counts).toHaveCount(2);
+		const [ours, theirs] = await counts.allInnerTexts();
+		expect(ours, seat).toMatch(/^\d+ \/ \d+$/);
+		expect(Number(ours?.split(" / ")[0]) + Number(theirs), seat).toBe(4);
 	}
 	await reloadKeepsTable(["W", "N"], 1, 20);
 });
@@ -430,13 +438,13 @@ test("5: the board is played out; the result and the duplicate score agree in ev
 		// The finished board shows the whole deal, and nothing can be played.
 		for (const other of SEATS)
 			await expect(cards(hand(page, other))).toHaveCount(13);
-		// The default point system shows standard HCP for every hand; the whole deal adds up to 40.
+		// The default point system shows corrected HCP for every hand; the raw HCP of the whole deal add up to 40.
 		const pills = await page.locator(".hcp-pill").allInnerTexts();
 		expect(pills).toHaveLength(4);
 		const hcp = pills.map((pill) => {
-			const match = /^HCP: (\d+)$/.exec(pill);
+			const match = /^corrected HCP: (\d+)(?: \((\d+) [+-]\d+\))?$/.exec(pill);
 			if (!match) throw new Error(`not a points pill: ${pill}`);
-			return Number(match[1]);
+			return Number(match[2] ?? match[1]);
 		});
 		expect(hcp.reduce((sum, points) => sum + points, 0)).toBe(40);
 		await expect(playable(page)).toHaveCount(0);

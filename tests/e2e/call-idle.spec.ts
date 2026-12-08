@@ -1,45 +1,17 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
+	controlIdleTimer,
 	counts,
 	installCallProbe,
 	joinWith,
 	leaveButton,
 	leaveCall,
 	note,
+	reachIdleDeadline,
 	SEAT_NAMES,
 } from "./call-probe";
 import { buildRelayHubs, Player } from "./player";
 import { CONNECT_MS, createRoom, pick } from "./room";
-
-/** Advances only the idle deadline without aging the live peer connection. */
-function controlIdleTimer(): void {
-	const timers: Window = window;
-	const schedule = timers.setTimeout.bind(window);
-	const cancel = timers.clearTimeout.bind(window);
-	const pending = new Map<number, () => void>();
-	timers.setTimeout = (handler, delay, ...args) => {
-		const id = schedule(handler, delay, ...args);
-		if (delay === 300_000 && typeof handler === "function")
-			pending.set(id, () => handler(...args));
-		return id;
-	};
-	timers.clearTimeout = (id) => {
-		if (id !== undefined) pending.delete(id);
-		cancel(id);
-	};
-	window.addEventListener("test-call-deadline", () => {
-		for (const [id, callback] of [...pending]) {
-			window.clearTimeout(id);
-			callback();
-		}
-	});
-}
-
-async function reachIdleDeadline(page: Page): Promise<void> {
-	await page.evaluate(() =>
-		window.dispatchEvent(new Event("test-call-deadline")),
-	);
-}
 
 test("only another call participant prevents a five-minute hangup", async ({
 	browser,

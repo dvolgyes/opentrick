@@ -124,14 +124,16 @@ test("Settings shows or hides the points and the turn text at once, also without
 	try {
 		const page = await host.page("./");
 		await passingBots(page);
+		await page.route("**/__test_bid__", () => {});
 		await createRoom(page, ["N", "E", "S"]);
 		await expect(page.getByTestId("table")).toHaveAttribute(
 			"data-phase",
 			"auction",
 			{ timeout: CONNECT_MS },
 		);
+		await makeCall(page, "P");
 		const pills = page.locator(".hcp-pill:visible");
-		const turn = page.getByTestId("turn-pill");
+		const turn = page.getByTestId("hand-N").getByTestId("turn-pill");
 		await expect(pills).toHaveCount(1);
 		await expect(turn).toHaveCount(1, { timeout: CONNECT_MS });
 
@@ -142,7 +144,7 @@ test("Settings shows or hides the points and the turn text at once, also without
 			await dialog.getByRole("button", { name: "Save settings" }).click();
 			await expect(dialog).toBeHidden();
 		}
-		// The bots pass and West is to bid, so the table state stays the same after each Save.
+		// West deals and passes; North's bot never gets its call, so North stays to bid after each Save.
 		await save("Show the points next to the cards", false);
 		await expect(pills).toHaveCount(0);
 		await save("Show as text whose turn it is to bid", false);

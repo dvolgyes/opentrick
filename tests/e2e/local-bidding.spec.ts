@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { makeCall } from "./room";
 
 test("new tables default to the local WBridge5 imitation with no remote model controls", async ({
 	page,
@@ -16,6 +17,10 @@ for (const policy of ["sl", "rl-fsp"] as const)
 	}) => {
 		test.setTimeout(150_000);
 		let apiRequests = 0;
+		await page.addInitScript(() => {
+			localStorage.setItem("opentrick.settings.card-play-animation", "0");
+			localStorage.setItem("opentrick.settings.trick-animation", "0");
+		});
 		await page.route("https://openrouter.ai/**", async (route) => {
 			apiRequests++;
 			await route.abort();
@@ -86,14 +91,15 @@ test("a local bidder works below a URL path and ignores a saved OpenRouter key",
 		await route.abort();
 	});
 	await page.goto("/opentrick/?r=sl");
-	// A solo game: the host plays South, and the North bot deals and bids first on board 1.
+	// A solo game: the host plays South and deals board 1, so the West bot bids after the host's pass.
 	await page.locator('input[name="solo-name"]').fill("Host");
 	await page.getByTestId("create-solo").click();
 	await expect(page.getByTestId("room-controls")).toBeVisible();
+	await makeCall(page, "P");
 	await expect
 		.poll(() =>
 			page.locator("[data-phase]").getAttribute("data-at").then(Number),
 		)
-		.toBeGreaterThan(0);
+		.toBeGreaterThan(1);
 	expect(apiRequests).toBe(0);
 });

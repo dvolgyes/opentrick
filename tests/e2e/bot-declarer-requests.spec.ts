@@ -36,11 +36,15 @@ for (const form of ["desktop", "mobile"] as const) {
 					childList: true,
 				});
 			});
-			// North passes, East opens, South and the human West pass; East declares and West is dummy.
+			// The human West deals and passes, North passes, East opens, South and West pass; East declares and West is dummy.
 			await mockBotBidding(page, (position) =>
-				position.calls.length === 1 ? "1C" : "P",
+				position.calls.length === 2 ? "1C" : "P",
 			);
 			await createRoom(page, ["N", "E", "S"]);
+			await makeCall(page, "P");
+			await expect(page.getByTestId("table")).toHaveAttribute("data-at", "4", {
+				timeout: CONNECT_MS,
+			});
 			await makeCall(page, "P");
 			const table = page.getByTestId("table");
 			await expect(table).toHaveAttribute("data-phase", "play", {
@@ -144,9 +148,13 @@ for (const form of ["desktop", "mobile"] as const) {
 				});
 			});
 			await mockBotBidding(page, (position) =>
-				position.calls.length === 1 ? "1C" : "P",
+				position.calls.length === 2 ? "1C" : "P",
 			);
 			await createRoom(page, ["N", "E", "S"]);
+			await makeCall(page, "P");
+			await expect(page.getByTestId("table")).toHaveAttribute("data-at", "4", {
+				timeout: CONNECT_MS,
+			});
 			await makeCall(page, "P");
 			const table = page.getByTestId("table");
 			await expect(table).toHaveAttribute("data-phase", "play", {

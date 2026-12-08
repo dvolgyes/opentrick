@@ -12,7 +12,7 @@ test("both card backs remain available when the app server goes away", async ({
 	await page.goto("/");
 	await createRoom(page, ["N", "E", "S"]);
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "3");
+	await expect(table).toHaveAttribute("data-phase", "auction");
 	const back = table.locator(".hand .back-art").first();
 	await expect
 		.poll(() => back.evaluate((image: HTMLImageElement) => image.naturalWidth))

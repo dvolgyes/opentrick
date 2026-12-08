@@ -626,3 +626,33 @@ export async function joinWith(page: Page, mode: string): Promise<void> {
 		await confirmCamera(page);
 	await expect(leaveButton(page)).toBeVisible();
 }
+
+/** Advances only the idle deadline without aging the live peer connection. */
+export function controlIdleTimer(): void {
+	const timers: Window = window;
+	const schedule = timers.setTimeout.bind(window);
+	const cancel = timers.clearTimeout.bind(window);
+	const pending = new Map<number, () => void>();
+	timers.setTimeout = (handler, delay, ...args) => {
+		const id = schedule(handler, delay, ...args);
+		if (delay === 300_000 && typeof handler === "function")
+			pending.set(id, () => handler(...args));
+		return id;
+	};
+	timers.clearTimeout = (id) => {
+		if (id !== undefined) pending.delete(id);
+		cancel(id);
+	};
+	window.addEventListener("test-call-deadline", () => {
+		for (const [id, callback] of [...pending]) {
+			window.clearTimeout(id);
+			callback();
+		}
+	});
+}
+
+export async function reachIdleDeadline(page: Page): Promise<void> {
+	await page.evaluate(() =>
+		window.dispatchEvent(new Event("test-call-deadline")),
+	);
+}

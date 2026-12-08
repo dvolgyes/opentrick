@@ -16,7 +16,7 @@ for (const automatic of [false, true]) {
 		await page.goto("/");
 		await page.getByTestId("create-solo").click();
 		const table = page.getByTestId("table");
-		await expect(table).toHaveAttribute("data-at", "2");
+		await expect(table).toHaveAttribute("data-phase", "auction");
 		await makeCall(page, "P");
 		await expect(table).toHaveAttribute("data-phase", "complete");
 		const scoring = page.getByTestId("scoring");
@@ -48,7 +48,7 @@ test("solo automatic advance deals one board when the countdown ends", async ({
 	await page.goto("/");
 	await page.getByTestId("create-solo").click();
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "2");
+	await expect(table).toHaveAttribute("data-phase", "auction");
 	await makeCall(page, "P");
 	await expect(table).toHaveAttribute("data-phase", "complete");
 	await expect(page.getByTestId("scoring-countdown")).toBeVisible();
@@ -68,7 +68,7 @@ test("a hidden Next board button reappears when the solo result is held for revi
 	await page.goto("/");
 	await page.getByTestId("create-solo").click();
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "2");
+	await expect(table).toHaveAttribute("data-phase", "auction");
 	await makeCall(page, "P");
 	await expect(table).toHaveAttribute("data-phase", "complete");
 	const scoring = page.getByTestId("scoring");

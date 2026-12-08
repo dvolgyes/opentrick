@@ -797,8 +797,8 @@ test("an invited replacement reserves the seat while temporary cover finishes th
 		});
 		await replacement.getByTestId("personal-name").fill("Carol");
 		await replacement.getByRole("button", { name: "Join game" }).click();
-		// The bot still plays South for this board, so the replacement's title names the bot at South.
-		await expect(replacement).toHaveTitle(/: bot \(S\)$/);
+		// The bot still plays South for this board; the title keeps the replacement's own name.
+		await expect(replacement).toHaveTitle(/: Carol \(S\)$/);
 		await expect(
 			host
 				.locator(".name[data-bot]")

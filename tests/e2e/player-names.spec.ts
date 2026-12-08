@@ -64,7 +64,7 @@ test("the creation presets and private seat picker fit a phone with their specif
 	await checkCross(page);
 	await page.locator('input[name="name-S"]').fill("Host");
 	await page.getByTestId("create").click();
-	await expect(page.getByTestId("room-controls")).toBeVisible();
+	await expect(page.getByTestId("table")).toBeVisible();
 	const url = new URL(page.url());
 	url.searchParams.delete("pl");
 	const guest = await Player.open(browser, baseURL, "phone-guest");

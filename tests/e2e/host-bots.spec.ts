@@ -64,6 +64,10 @@ test("host bots play two consecutive boards from auction through the final trick
 	// Two full boards now include 104 minimum one-second card turns, plus bids, auction pauses and scoring.
 	test.setTimeout(240_000);
 	let requests = 0;
+	await page.addInitScript(() => {
+		localStorage.setItem("opentrick.settings.card-play-animation", "0");
+		localStorage.setItem("opentrick.settings.trick-animation", "0");
+	});
 
 	await mockBotBidding(page, (position) => {
 		requests++;
@@ -365,7 +369,7 @@ test("switching the current bidder to a bot starts it immediately", async ({
 
 /** West, the host, declares 2NT against three host bots, which call and play their first legal choice. */
 async function westDeclaresAgainstBots(page: Page): Promise<Locator> {
-	// North opens 1NT and every other bot call is a pass; each bot card is its first legal card.
+	// A bot that opens bids 1NT and every other bot call is a pass; each bot card is its first legal card.
 
 	await mockBotBidding(page, (position) => {
 		return position.calls.length === 0 ? "1NT" : "P";
@@ -388,7 +392,7 @@ async function westDeclaresAgainstBots(page: Page): Promise<Locator> {
 	await page.getByTestId("create").click();
 	const phase = page.locator("[data-phase]").first();
 
-	// West overcalls 2NT and the bots pass, so West declares.
+	// West opens 2NT and the bots pass, so West declares.
 	const bidBox = page.getByTestId("bid-box");
 	await expect(bidBox.getByRole("button", { name: "Level 2" })).toBeEnabled({
 		timeout: 30_000,
@@ -424,8 +428,8 @@ test("the bots accept the host's claim, so the board ends at once", async ({
 		});
 	});
 	await westDeclaresAgainstBots(page);
-	// North dealer: 1NT, pass, pass, West 2NT, and three passes.
-	const calls = 7;
+	// West deals board 1: West 2NT and three passes.
+	const calls = 4;
 	const controls = page.locator(".play-controls");
 	const claim = controls.getByRole("button", { name: "Claim …" });
 	const claimReady = controls

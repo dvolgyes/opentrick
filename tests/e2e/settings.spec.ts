@@ -301,16 +301,20 @@ test("Settings shows the defaults, and Save keeps the choices in this browser af
 		"opentrick.settings.bot-bid-delay-ms",
 		"opentrick.settings.bot-bid-hint",
 		"opentrick.settings.bot-card-delay-ms",
+		"opentrick.settings.bot-chat",
+		"opentrick.settings.card-hover-duration-ms",
 		"opentrick.settings.card-play-animation",
 		"opentrick.settings.card-play-center-percent",
 		"opentrick.settings.card-play-duration-ms",
 		"opentrick.settings.card-play-rotation-degrees",
 		"opentrick.settings.card-points",
+		"opentrick.settings.chat-display-ms",
 		"opentrick.settings.guide-button",
 		"opentrick.settings.guide-panel",
 		"opentrick.settings.hide-bid-box-when-waiting",
 		"opentrick.settings.landscape-desktop",
 		"opentrick.settings.network-quality",
+		"opentrick.settings.override-reduced-motion",
 		"opentrick.settings.panel-texture",
 		"opentrick.settings.paper-strength",
 		"opentrick.settings.play-time-ms",
@@ -329,6 +333,7 @@ test("Settings shows the defaults, and Save keeps the choices in this browser af
 		"opentrick.settings.trick-animation",
 		"opentrick.settings.trick-display-ms",
 		"opentrick.settings.trick-winner-pause-ms",
+		"opentrick.settings.video-quality",
 		"opentrick.settings.voicebox",
 	]);
 
@@ -789,7 +794,7 @@ test("Settings switches language and restores the browser language", async ({
 	await page
 		.getByRole("button", { name: "Einstellungen", exact: true })
 		.click();
-	await dialog.getByRole("combobox").selectOption("auto");
+	await dialog.getByLabel("Sprache", { exact: true }).selectOption("auto");
 	await dialog.getByRole("button", { name: "Einstellungen speichern" }).click();
 	await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	await expect((await openSettings(page)).getByLabel("Language")).toHaveValue(

@@ -150,7 +150,7 @@ test("fast bots honor configured bid, card and final-auction delays and pass the
 	});
 	await mockBotBidding(
 		page,
-		(position) => (position.calls.length === 0 ? "1NT" : "P"),
+		(position) => (position.calls.length === 1 ? "1NT" : "P"),
 		0,
 	);
 	const budgets: number[] = [];
@@ -185,15 +185,17 @@ test("fast bots honor configured bid, card and final-auction delays and pass the
 	await dialog.getByLabel("Card thinking budget (seconds)").fill("2");
 	await dialog.getByRole("button", { name: "Save settings" }).click();
 	const table = page.getByTestId("table");
-	await expect(table).toHaveAttribute("data-at", "3");
+	await expect(dialog).toBeHidden();
 	await makeCall(page, "P");
 	await expect(table).toHaveAttribute("data-at", "4");
+	await makeCall(page, "P");
+	await expect(table).toHaveAttribute("data-at", "5");
 	await expect(table).toHaveAttribute("data-phase", "auction");
 	await expect(page.getByTestId("table-prompt")).toHaveText(
 		/Play starts in \d seconds\./,
 	);
 	await expect(table.locator("button.card:enabled")).toHaveCount(0);
-	await expect(table).toHaveAttribute("data-at", "6");
+	await expect(table).toHaveAttribute("data-at", "7");
 	const moments = await page.evaluate(
 		() => (window as unknown as { __botMoments: Moment[] }).__botMoments,
 	);
@@ -203,10 +205,10 @@ test("fast bots honor configured bid, card and final-auction delays and pass the
 		return moment.ms;
 	};
 	// Rendering can lag the commit slightly. Unit checks enforce the exact deadline; these check visible pacing.
-	for (const step of [1, 2, 3])
+	for (const step of [2, 3, 4])
 		expect(at(step) - at(step - 1)).toBeGreaterThanOrEqual(2950);
-	expect(at(5) - at(4)).toBeGreaterThanOrEqual(4950);
-	expect(at(6) - at(5)).toBeGreaterThanOrEqual(950);
+	expect(at(6) - at(5)).toBeGreaterThanOrEqual(4950);
+	expect(at(7) - at(6)).toBeGreaterThanOrEqual(950);
 	expect(budgets).toHaveLength(2);
 	for (const budget of budgets) {
 		expect(budget).toBeGreaterThanOrEqual(1000);

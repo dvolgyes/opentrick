@@ -6,11 +6,17 @@ test("a real auction shows a labeled common reference for a bot's fourth-suit bi
 	page,
 }) => {
 	await mockBotBidding(page, (position) => {
-		const call = ["1C", "P", "1H", "P", "1S", "P", "2D"][position.calls.length];
+		const call = ["P", "1C", "P", "1H", "P", "1S", "P", "2D"][
+			position.calls.length
+		];
 		return (call ?? "P") as "1C" | "1H" | "1S" | "2D" | "P";
 	});
 	await page.goto("/");
 	await createRoom(page, ["N", "E", "S"]);
+	await makeCall(page, "P");
+	await expect(page.getByTestId("table")).toHaveAttribute("data-at", "4", {
+		timeout: CONNECT_MS,
+	});
 	await makeCall(page, "P");
 	const bid = page
 		.getByTestId("auction")

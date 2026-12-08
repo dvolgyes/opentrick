@@ -365,8 +365,10 @@ test("two players who click at the same moment get exactly one host", async () =
 		await Promise.all([clickHostAt(north, at), clickHostAt(east, at)]),
 		"both clicks reached an enabled button",
 	).toEqual([true, true]);
-	const host = await commonHost([north, east]);
-	test.info().annotations.push({ type: "host", description: host });
+	// The link names West as its host seat, so North, closer clockwise to West than East, takes or keeps the role
+	// (rule 12).
+	const host = "N";
+	await expectHost([north, east], host);
 	await holdsUntil(
 		Date.now() + 8_000,
 		"both pages keep one and the same host",

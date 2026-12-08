@@ -18,7 +18,7 @@ test("the phone result keeps the game board and controls in place", async ({
 		await mockBotBidding(page, () => "P", 0);
 		await page.getByTestId("create-solo").click();
 		const table = page.getByTestId("table");
-		await expect(table).toHaveAttribute("data-at", "2");
+		await expect(table).toHaveAttribute("data-phase", "auction");
 		const topbar = page.locator(".mobile-auction-topbar");
 		const before = await topbar.boundingBox();
 		if (!before) throw new Error("mobile controls are missing");
@@ -183,7 +183,10 @@ test("a phone can hold an automatic result and start the next board", async ({
 		);
 		await mockBotBidding(page, () => "P", 0);
 		await page.getByTestId("create-solo").click();
-		await expect(page.getByTestId("table")).toHaveAttribute("data-at", "2");
+		await expect(page.getByTestId("table")).toHaveAttribute(
+			"data-phase",
+			"auction",
+		);
 		await makeCall(page, "P");
 		const scoring = page.getByTestId("scoring");
 		await expect(scoring.getByTestId("scoring-countdown")).toBeVisible();
