@@ -482,7 +482,9 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Audio + video": "Audio + Video",
 		"Audio only": "Nur Audio",
 		"Video reception off": "Videoempfang aus",
-		"Video reception off; {audio}": "Videoempfang aus; {audio}",
+		"Video reception off; audio reception off":
+			"Videoempfang aus; Audioempfang aus",
+		"Video reception off; mic off": "Videoempfang aus; Mikrofon aus",
 		"No working microphone: others cannot hear you.":
 			"Kein funktionierendes Mikrofon: Andere können dich nicht hören.",
 		"The browser blocks the microphone: others cannot hear you.":
@@ -1342,7 +1344,10 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Audio + video": "Hang + videó",
 		"Audio only": "Csak hang",
 		"Video reception off": "Videófogadás kikapcsolva",
-		"Video reception off; {audio}": "Videófogadás kikapcsolva; {audio}",
+		"Video reception off; audio reception off":
+			"Videófogadás kikapcsolva; hangfogadás kikapcsolva",
+		"Video reception off; mic off":
+			"Videófogadás kikapcsolva; mikrofon kikapcsolva",
 		"No working microphone: others cannot hear you.":
 			"Nem működik a mikrofon: a többiek nem hallanak.",
 		"The browser blocks the microphone: others cannot hear you.":
@@ -1991,7 +1996,8 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Audio + video": "Lyd + video",
 		"Audio only": "Bare lyd",
 		"Video reception off": "Video av",
-		"Video reception off; {audio}": "Video av; {audio}",
+		"Video reception off; audio reception off": "Video av; lyd av",
+		"Video reception off; mic off": "Video av; mikrofon av",
 		"Asking for the microphone…": "Ber om tilgang til mikrofonen…",
 		"Asking for the camera…": "Ber om tilgang til kameraet…",
 		"No working microphone: others cannot hear you.":

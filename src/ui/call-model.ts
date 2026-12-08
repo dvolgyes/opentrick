@@ -334,9 +334,11 @@ function connectedText(
 	view: CallView,
 	t: Translate,
 ): string {
-	const audio = !view.requested.receive.audio
+	const deaf = !view.requested.receive.audio;
+	const muted = !deaf && !remote.peerSendsAudio;
+	const audio = deaf
 		? t("Audio reception off")
-		: !remote.peerSendsAudio
+		: muted
 			? t("Mic off")
 			: undefined;
 	if (remote.video !== undefined) return audio ?? t("Audio + video");
@@ -345,9 +347,8 @@ function connectedText(
 		remote.peerSendsVideo &&
 		!view.requested.receive.video;
 	if (!videoOff) return audio ?? t("Audio only");
-	return audio === undefined
-		? t("Video reception off")
-		: t("Video reception off; {audio}", { audio: audio.toLowerCase() });
+	if (deaf) return t("Video reception off; audio reception off");
+	return muted ? t("Video reception off; mic off") : t("Video reception off");
 }
 
 export function remoteCallStatus(

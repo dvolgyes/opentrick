@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CallView, RemoteStatus, RemoteView } from "../../src/call/call";
 import { NOT_IN_CALL, type Prefs, presetById } from "../../src/call/policy";
+import { translator } from "../../src/i18n";
 import type { Seat } from "../../src/protocol";
 import {
 	type CallControlsView,
@@ -579,6 +580,30 @@ describe("remote call status (handover §7)", () => {
 		);
 		// A seat without a camera is audio only, whatever this side receives.
 		expect(status(remote("E", "connected"), blind).text).toBe("Audio only");
+	});
+
+	it("keeps the capitals of a German noun in the text of two reasons", () => {
+		const de = translator("de");
+		const blind = inCall({ requested: AUDIO_ONLY });
+		const deafAndBlind = inCall({
+			requested: {
+				inCall: true,
+				...presetById("camera").switches,
+				receive: { audio: false, video: false },
+			},
+		});
+		const sender = remote("E", "connected", { peerSendsVideo: true });
+		const muted = remote("E", "connected", {
+			peerSendsVideo: true,
+			peerSendsAudio: false,
+		});
+		expect(remoteCallStatus(sender, deafAndBlind, de).text).toBe(
+			"Videoempfang aus; Audioempfang aus",
+		);
+		expect(remoteCallStatus(muted, blind, de).text).toBe(
+			"Videoempfang aus; Mikrofon aus",
+		);
+		expect(status(muted, blind).text).toBe("Video reception off; mic off");
 	});
 
 	it("a compact viewer has no video choice, so a camera sender is audio only there", () => {
