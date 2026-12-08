@@ -30,7 +30,8 @@ import { CONFIG, commandId, DIAGNOSTICS, TABLE } from "./p2p-fixtures";
  * (b) the table binds each seat to the browser at that seat now, and every page is ready;
  * (c) every page has the host's log;
  * (d) when the links name one host seat, the table has at least as many entries as the largest stored log at the
- *     start of the quiet phase: a merge (rule 13) never gives a game away to a table with fewer entries.
+ *     start of the quiet phase: a merge (rule 13) never gives a game away to a table with fewer entries;
+ * (e) no page shows a command of its own log as undone (docs/tla/Table.tla, UndoneStaysTrue).
  */
 
 const SEEDS = 48;
@@ -489,7 +490,7 @@ function order(pref: Seat): Seat[] {
 	return SEATS.map((_, i) => SEATS[(start + i) % SEATS.length] as Seat);
 }
 
-/** Runs one seed; returns the violations of (a)–(d). */
+/** Runs one seed; returns the violations of (a)–(e). */
 async function simulate(seed: number): Promise<string[]> {
 	const sim = new Sim(seed);
 	const kind = seed % 3;
@@ -533,6 +534,18 @@ async function simulate(seed: number): Promise<string[]> {
 		violations.push(
 			`${name}: the table has ${rev} entries, a browser stored ${largest}`,
 		);
+	}
+	for (const browser of sim.browsers) {
+		const controller = browser.page?.controller;
+		if (!controller) continue;
+		const logged = new Set(controller.entries().map((entry) => entry.id));
+		const back = controller
+			.view()
+			.undone.filter((entry) => logged.has(entry.id));
+		if (back.length > 0)
+			violations.push(
+				`${name}: ${browser.seat} shows ${back.length} logged commands as undone`,
+			);
 	}
 	return violations;
 }
@@ -626,6 +639,45 @@ describe("four table controllers", () => {
 
 		expect(sim.hostSeats).toEqual(["W", "S"]);
 		expect(sim.hostTable()?.rev).toBeGreaterThanOrEqual(2);
+	});
+
+	it("drop the Undone mark of a command that a later merge brings back into the log", async () => {
+		// docs/tla/Table.tla, UndoneStaysTrue: North's chat is undone when North meets the longer table of East and
+		// West, and comes back when South, which kept it, meets them with a table longer still (rule 13).
+		const sim = new Sim(1);
+		for (const seat of SEATS) await sim.addBrowser(seat, "S");
+		const [north, east, south, west] = sim.browsers;
+		if (!north || !east || !south || !west) throw new Error("four browsers");
+		await sim.create(south);
+		for (const browser of sim.browsers) await sim.open(browser);
+		await sim.mesh.until(() => sim.unsettled() === null, 2 * SEED_WAIT_MS);
+		const say = async (browser: typeof north, text: string) => {
+			await browser.page?.controller.send(chatPayload(TABLE, text));
+			await sim.mesh.advance(2_000);
+		};
+		const logged = (browser: typeof north, text: string) =>
+			JSON.stringify(browser.page?.controller.entries() ?? []).includes(text);
+
+		sim.split(["E", "W"], 120_000);
+		await sim.mesh.until(
+			() => [east, west].some((item) => item.page?.controller.view().hosting),
+			2 * SEED_WAIT_MS,
+		);
+		await say(north, "north's chat");
+		expect(logged(north, "north's chat")).toBe(true);
+		for (const text of ["e1", "e2", "e3", "e4"]) await say(east, text);
+
+		sim.split(["S"], 150_000);
+		await sim.mesh.until(
+			() => (north.page?.controller.view().undone.length ?? 0) > 0,
+			4 * SEED_WAIT_MS,
+		);
+		for (const text of ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"])
+			await say(south, text);
+		await sim.mesh.until(() => sim.unsettled() === null, QUIET_LIMIT_MS);
+
+		expect(logged(north, "north's chat")).toBe(true);
+		expect(north.page?.controller.view().undone).toEqual([]);
 	});
 
 	it("keep the running table when the page that hosted it last seeds a fresh one before its links come", async () => {

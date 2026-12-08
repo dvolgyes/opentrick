@@ -1047,7 +1047,12 @@ export class TableController {
 
 	#watch(log: LocalLog): void {
 		this.#unwatch?.();
-		this.#unwatch = log.subscribe(() => queueMicrotask(() => this.#refresh()));
+		this.#unwatch = log.subscribe(() => {
+			this.#undone = this.#undone.filter(
+				(entry) => log.seqOf(entry.id) === undefined,
+			);
+			queueMicrotask(() => this.#refresh());
+		});
 		queueMicrotask(() => this.#refresh());
 	}
 
