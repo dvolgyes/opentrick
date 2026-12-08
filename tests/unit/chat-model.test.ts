@@ -66,6 +66,18 @@ describe("chatLines", () => {
 		expect(lines.every((line) => line.to === null)).toBe(true);
 	});
 
+	it("marks a line from a bot, so that a browser can hide bot lines", () => {
+		const bot = said(2, "E", "GG");
+		const lines = chatLines(
+			input([
+				said(1, "W", "hello"),
+				{ ...bot, event: { ...bot.event, bot: true } },
+			]),
+			[],
+		);
+		expect(lines.map((line) => line.bot)).toEqual([undefined, true]);
+	});
+
 	it("places a whisper after the room messages held when it came", () => {
 		const lines = chatLines(
 			input([said(1, "W", "one"), said(2, "E", "two"), said(3, "W", "three")]),

@@ -761,7 +761,11 @@ function applyChat(
 	const check = checkMessageText(payload.text);
 	if (!check.ok) return check;
 	return accept(
-		{ fromName: context.config.names[context.seat], text: check.text },
+		{
+			fromName: context.config.names[context.seat],
+			text: check.text,
+			...(context.isBot === true ? { bot: true } : {}),
+		},
 		{ ...state, messages: state.messages + 1 },
 	);
 }

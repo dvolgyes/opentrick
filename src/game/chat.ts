@@ -54,17 +54,26 @@ export interface ChatEvent {
 	readonly fromSeat: Seat;
 	readonly fromName: string;
 	readonly text: string;
+	/** The host's bot binding sent the message; the host sets this, never the payload. */
+	readonly bot?: true;
 }
 
 export function parseChatEvent(event: JsonObject): ChatEvent | undefined {
-	const { type, seq, commandId, fromSeat, fromName, text } = event;
+	const { type, seq, commandId, fromSeat, fromName, text, bot } = event;
 	if (type !== "event" || !isNonNegativeInteger(seq) || !isSeat(fromSeat)) {
 		return undefined;
 	}
 	if (typeof commandId !== "string" || typeof fromName !== "string")
 		return undefined;
 	if (typeof text !== "string") return undefined;
-	return { seq, commandId, fromSeat, fromName, text };
+	return {
+		seq,
+		commandId,
+		fromSeat,
+		fromName,
+		text,
+		...(bot === true ? { bot } : {}),
+	};
 }
 
 export const chatModule: GameModule = {

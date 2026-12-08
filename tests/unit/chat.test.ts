@@ -122,4 +122,14 @@ describe("parseChatEvent", () => {
 		});
 		expect(parseChatEvent({ ...event, text: undefined })).toBeUndefined();
 	});
+
+	it("reads the bot mark only as the value true", () => {
+		const event = envelopeEvent(
+			{ roomId: ROOM_ID, seq: 3, commandId: "cmd-3", fromSeat: "E" },
+			{ fromName: "Robot", text: "GG", bot: true },
+		);
+		expect(parseChatEvent(event)?.bot).toBe(true);
+		expect(parseChatEvent({ ...event, bot: "yes" })?.bot).toBeUndefined();
+		expect(parseChatEvent({ ...event, bot: "yes" })?.text).toBe("GG");
+	});
 });

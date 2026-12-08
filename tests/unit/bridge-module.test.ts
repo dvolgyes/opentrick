@@ -811,6 +811,28 @@ describe("chat at the table", () => {
 		);
 	});
 
+	it("marks a message as a bot's only when the host's bot binding sent it, never from the payload", () => {
+		const table = new Table();
+		const bot = table.module.apply(
+			table.state,
+			{ ...context("E", 1), isBot: true },
+			chatPayload(ROOM_ID, "WDP"),
+		);
+		expect(bot.ok && bot.event).toEqual({
+			fromName: "player3",
+			text: "WDP",
+			bot: true,
+		});
+		const forged = table.send("S", {
+			...chatPayload(ROOM_ID, "WDP"),
+			bot: true,
+		});
+		expect(forged.ok && forged.event).toEqual({
+			fromName: "player2",
+			text: "WDP",
+		});
+	});
+
 	it("tells table commands, call status and chat apart", () => {
 		const board = createBoard(1, DEAL);
 		const media = callRecordPayload(ROOM_ID, record(1));

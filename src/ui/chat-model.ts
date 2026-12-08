@@ -26,6 +26,8 @@ export interface ChatLine {
 	readonly seq?: number;
 	/** The id of a whisper. */
 	readonly whisper?: number;
+	/** A host bot sent the room message. */
+	readonly bot?: true;
 }
 
 export interface ChatInput {
@@ -75,6 +77,7 @@ export function chatLines(
 			to: null,
 			state: "delivered",
 			seq: entry.seq,
+			...(event?.bot ? { bot: true as const } : {}),
 		});
 	}
 	for (const whisper of private_.slice(next))
