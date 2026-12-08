@@ -9,7 +9,14 @@ import {
 	toggle,
 } from "./call-probe";
 import { buildRelayHubs, Player } from "./player";
-import { CONNECT_MS, createRoom, pick } from "./room";
+import {
+	CONNECT_MS,
+	createRoom,
+	expectAllConnected,
+	expectSeat,
+	hostRows,
+	pick,
+} from "./room";
 
 /** A non-host can start a real call, and a phone can opt in from its invitation. */
 
@@ -186,6 +193,63 @@ test("a non-host starts a room call and a compact touch guest joins it", async (
 		await expect(panel(s)).toHaveAttribute("data-status", "outside");
 		await expect(invite(w)).toBeHidden();
 		for (const player of players) expect(player.errors).toEqual([]);
+	} finally {
+		for (const player of players) await player.close();
+	}
+});
+
+test("a declined invitation stays closed while the host's page reloads", async ({
+	browser,
+	baseURL,
+}) => {
+	test.setTimeout(240_000);
+	if (!baseURL) throw new Error("baseURL is not configured");
+	const rig = { keepCallInvite: true, relayHubs: buildRelayHubs() };
+	const open = (seat: string) =>
+		Player.open(
+			browser,
+			baseURL,
+			`invite-reload-${seat}`,
+			{ permissions: ["microphone"] },
+			rig,
+		);
+	const host = await open("W");
+	const north = await open("N");
+	const south = await open("S");
+	const players = [host, north, south];
+	try {
+		for (const player of players) await player.addInitScript(installCallProbe);
+		const w = await host.page("./");
+		const link = await createRoom(w, ["E"]);
+		const n = await north.page(link);
+		await pick(n, "N");
+		const s = await south.page(link);
+		await pick(s, "S");
+		await joinButton(n).click();
+		await n
+			.getByTestId("call-confirm")
+			.getByRole("button", { name: "Join call", exact: true })
+			.click();
+		await expect(leaveButton(n)).toBeVisible();
+		for (const page of [w, s]) {
+			await expect(invite(page)).toBeVisible({ timeout: CONNECT_MS });
+			await inviteButton(page, "Don't join").click();
+			await expect(invite(page)).toBeHidden();
+		}
+		const inCall = s.getByTestId("call-presence-N");
+		await expect(inCall).toBeVisible();
+
+		await w.reload();
+		await expectSeat(w, "W", { timeout: CONNECT_MS });
+		await expect(invite(w)).toBeVisible({ timeout: CONNECT_MS });
+		await expect(hostRows(s)).toHaveAttribute("data-seat", "W", {
+			timeout: CONNECT_MS,
+		});
+		await expectAllConnected(s, true, { timeout: CONNECT_MS });
+		await expect(inCall).toBeVisible();
+		await expect(leaveButton(n)).toBeVisible();
+		await expect(invite(s)).toBeHidden();
+		expect(players.flatMap((player) => player.errors)).toEqual([]);
 	} finally {
 		for (const player of players) await player.close();
 	}

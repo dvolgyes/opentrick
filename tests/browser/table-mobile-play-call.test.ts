@@ -119,7 +119,10 @@ describe("compact call confirmation", () => {
 		};
 		const controls = callControls(handlers, []);
 		document.body.append(controls.row, controls.invite);
-		controls.render(outside, true);
+		controls.render(outside, {
+			present: new Set(["N"]),
+			recorded: new Set(["N"]),
+		});
 		expect(controls.invite.dataset.testid).toBe("call-invite");
 		expect(permission.mock.calls).toEqual([["audio"], ["video"]]);
 		await Promise.resolve();

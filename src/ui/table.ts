@@ -25,6 +25,7 @@ import type { HistoryBoard } from "./board-history";
 import { type BotAnimation, botAnimation } from "./bot-animation";
 import {
 	type CallDisplay,
+	type CallPeers,
 	type RemoteCallPresence,
 	remoteCallStatus,
 } from "./call-model";
@@ -121,7 +122,7 @@ export interface TableSection {
 	renderCall(
 		display: CallDisplay,
 		presence?: Readonly<Partial<Record<Seat, RemoteCallPresence>>>,
-		peerInCall?: boolean,
+		peers?: CallPeers,
 	): void;
 	/** The host asks this player to join the call with `switches`; the player still confirms. */
 	proposeCall(switches: Switches): void;
@@ -2363,11 +2364,11 @@ export function tableSection(
 	function renderCall(
 		display: CallDisplay,
 		presence: Readonly<Partial<Record<Seat, RemoteCallPresence>>> = {},
-		peerInCall = false,
+		peers?: CallPeers,
 	): void {
 		callDisplay = display;
 		remoteCallPresence = presence;
-		call.render(display, peerInCall);
+		call.render(display, peers);
 		renderCallStates();
 	}
 

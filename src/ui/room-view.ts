@@ -70,7 +70,11 @@ import {
 } from "./bookmark";
 import { botBidHint, viewerBidPosition } from "./bot-bid-hint";
 import { CallMemory } from "./call-memory";
-import type { CallDisplay, RemoteCallPresence } from "./call-model";
+import {
+	type CallDisplay,
+	NO_PEERS,
+	type RemoteCallPresence,
+} from "./call-model";
 import { CallPresenceTimeout } from "./call-presence";
 import { callRequestDialog } from "./call-request";
 import { cameraSetup } from "./camera-setup";
@@ -95,6 +99,7 @@ import {
 	bannerFor,
 	bannerText,
 	botPlays,
+	callRecorded,
 	callSeats,
 	connectionDetail,
 	draftFor,
@@ -289,6 +294,7 @@ export function showRoom(
 	let botRestorePending = false;
 	let botsPaused = readBotsPaused();
 	let remoteCallPresence: Partial<Record<Seat, RemoteCallPresence>> = {};
+	let callPeers = NO_PEERS;
 	const botSeatOverrides = new Map<Seat, boolean>();
 	let botSettings = initialBotSettings;
 	let announcedLegacyBidder = false;
@@ -1666,11 +1672,7 @@ export function showRoom(
 							rejoin: memory?.rejoin,
 							cameraAvailable: camera?.available,
 						};
-		table.renderCall(
-			display,
-			remoteCallPresence,
-			SEATS.some((other) => other !== seat && remoteCallPresence[other]),
-		);
+		table.renderCall(display, remoteCallPresence, callPeers);
 		audio.render(display.available ? display.view.remotes : []);
 	}
 
@@ -2088,6 +2090,15 @@ export function showRoom(
 				sendsVideo: record.prefs.send.video,
 			};
 		}
+		const others = (seats: Iterable<Seat>): ReadonlySet<Seat> =>
+			new Set([...seats].filter((other) => other !== seat));
+		callPeers = {
+			present: others(snapshot.expected),
+			recorded: others([
+				...snapshot.expected,
+				...callRecorded(state?.media ?? {}, view.roster),
+			]),
+		};
 		// The other players see this player's bidding system below the name.
 		const ownSystem = readSettings(deps.browser).pointSystem;
 		if (

@@ -22,6 +22,7 @@ import {
 	bannerFor,
 	bannerText,
 	botPlays,
+	callRecorded,
 	callSeats,
 	checkCreateFields,
 	connectionDetail,
@@ -863,6 +864,9 @@ describe("seats", () => {
 			Object.keys(recordedInCall(records, roster, new Set<Seat>(["N"]))),
 		).toEqual(["N"]);
 		expect(recordedInCall(records, null, new Set(SEATS))).toEqual({});
+		expect([...callRecorded(records, roster)]).toEqual(["N", "W"]);
+		// Without a roster the holder is unknown: each record with the call on counts.
+		expect([...callRecorded(records, null)]).toEqual(["N", "E", "W"]);
 	});
 });
 

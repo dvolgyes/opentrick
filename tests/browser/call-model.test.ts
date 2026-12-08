@@ -4,9 +4,11 @@ import { NOT_IN_CALL, type Prefs, presetById } from "../../src/call/policy";
 import type { Seat } from "../../src/protocol";
 import {
 	type CallControlsView,
+	type CallPeers,
 	callControlsView,
 	dismissInvite,
 	NO_INVITE,
+	NO_PEERS,
 	nextInvite,
 	remoteCallStatus,
 	selfPicture,
@@ -396,10 +398,20 @@ describe("the own tile of the desktop call box", () => {
 });
 
 describe("the invitation to the host's room call", () => {
+	/** `present`: the seats in the call now; `away`: seats with the call on in their record whose page is gone. */
+	const peers = (
+		present: readonly Seat[],
+		away: readonly Seat[] = [],
+	): CallPeers => ({
+		present: new Set(present),
+		recorded: new Set([...present, ...away]),
+	});
+	const HOST = peers(["N"]);
 	/** The invitation after each step, as [host in the call, this page in the call]. */
 	const inviteAfter = (steps: readonly (readonly [boolean, boolean])[]) =>
 		steps.reduce(
-			(invite, [hostInCall, inCall]) => nextInvite(invite, hostInCall, inCall),
+			(invite, [hostInCall, inCall]) =>
+				nextInvite(invite, hostInCall ? HOST : NO_PEERS, inCall),
 			NO_INVITE,
 		);
 
@@ -426,7 +438,7 @@ describe("the invitation to the host's room call", () => {
 	it("does not come back after Don't join or after a leave while the host stays in the call", () => {
 		const dismissed = dismissInvite(inviteAfter([[true, false]]));
 		expect(dismissed.due).toBe(false);
-		expect(nextInvite(dismissed, true, false).due).toBe(false);
+		expect(nextInvite(dismissed, HOST, false).due).toBe(false);
 		expect(
 			inviteAfter([
 				[true, false],
@@ -438,9 +450,37 @@ describe("the invitation to the host's room call", () => {
 
 	it("is due again when the host leaves and starts a new call", () => {
 		const dismissed = dismissInvite(inviteAfter([[true, false]]));
-		const left = nextInvite(dismissed, false, false);
+		const left = nextInvite(dismissed, NO_PEERS, false);
 		expect(left.due).toBe(false);
-		expect(nextInvite(left, true, false).due).toBe(true);
+		expect(nextInvite(left, HOST, false).due).toBe(true);
+	});
+
+	it("does not come back after Don't join when the table loses the caller's page for a moment", () => {
+		const dismissed = dismissInvite(inviteAfter([[true, false]]));
+		const away = nextInvite(dismissed, peers([], ["N"]), false);
+		expect(away.due).toBe(false);
+		expect(nextInvite(away, HOST, false).due).toBe(false);
+	});
+
+	it("closes while nobody is in the call now, and shows again when the caller is back and the player did not answer", () => {
+		const away = nextInvite(
+			inviteAfter([[true, false]]),
+			peers([], ["N"]),
+			false,
+		);
+		expect(away.due).toBe(false);
+		expect(nextInvite(away, HOST, false).due).toBe(true);
+	});
+
+	it("is due when another seat starts a call after the first caller vanished without a leave", () => {
+		const dismissed = dismissInvite(inviteAfter([[true, false]]));
+		const vanished = nextInvite(dismissed, peers([], ["N"]), false);
+		expect(nextInvite(vanished, peers(["E"], ["N"]), false).due).toBe(true);
+	});
+
+	it("is not due when a second seat joins the caller", () => {
+		const dismissed = dismissInvite(inviteAfter([[true, false]]));
+		expect(nextInvite(dismissed, peers(["N", "E"]), false).due).toBe(false);
 	});
 
 	it("is not due when this page is already in the call when the host joins", () => {

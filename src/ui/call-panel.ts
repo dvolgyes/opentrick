@@ -4,9 +4,11 @@ import { SEAT_NAMES, type Seat } from "../protocol";
 import {
 	type CallControlsView,
 	type CallDisplay,
+	type CallPeers,
 	callControlsView,
 	dismissInvite,
 	NO_INVITE,
+	NO_PEERS,
 	nextInvite,
 	remoteCallStatus,
 	type SwitchView,
@@ -43,8 +45,8 @@ export interface CallControls {
 	readonly row: HTMLElement;
 	/** Both forms: the shared dialog for local confirmations and incoming invitations. */
 	readonly invite: HTMLDialogElement;
-	/** `remoteInCall`: this page sees another player in the room call. */
-	render(display: CallDisplay, remoteInCall?: boolean): void;
+	/** `peers`: the other players in the room call. */
+	render(display: CallDisplay, peers?: CallPeers): void;
 	/**
 	 * The host asks this player to join the call with `switches`. Once this page is out of the call, the dialog
 	 * offers Join with these switches; nothing joins until the player presses Join.
@@ -638,11 +640,11 @@ export function callControls(
 		}
 	}
 
-	function render(next: CallDisplay, remoteInCall = false): void {
+	function render(next: CallDisplay, peers = NO_PEERS): void {
 		display = next;
 		const view = callControlsView(next, t);
 		last = view;
-		invite = nextInvite(invite, remoteInCall, view.inCall);
+		invite = nextInvite(invite, peers, view.inCall);
 		panel.dataset.status = next.available ? next.view.status : "unavailable";
 		panel.dataset.botsOnly = String(!next.available && next.botsOnly === true);
 		roomCallGroup.dataset.botsOnly = String(

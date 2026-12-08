@@ -269,31 +269,60 @@ export function selfPicture(
 	return mirror ? "camera" : "hidden";
 }
 
+/** The other seats of the room call. */
+export interface CallPeers {
+	/** The seats that this page sees in the call now. */
+	readonly present: ReadonlySet<Seat>;
+	/**
+	 * The seats whose call record has the call on. A seat is here and not in `present` while the table does not
+	 * list its page, for example while the host's page reloads, or after its tab closed without a leave.
+	 */
+	readonly recorded: ReadonlySet<Seat>;
+}
+
+export const NO_PEERS: CallPeers = { present: new Set(), recorded: new Set() };
+
 /**
  * The invitation is due when this page first sees another player in the call. Join, Don't join or a call of
- * this page settle it until there are no remote participants and someone starts a call again.
+ * this page settle it until a call starts again: a seat comes into the call while none of the seats that this
+ * page saw in it is there. A seat that this page saw stays known until its call record leaves the call, so a seat
+ * that the table lost for a moment starts no new invitation.
  */
 export interface CallInvite {
-	readonly hostInCall: boolean;
+	/** The seats that this page saw in the call and whose call record still has the call on. */
+	readonly seen: ReadonlySet<Seat>;
+	/** The player has not answered the invitation. */
+	readonly open: boolean;
+	/** The invitation shows: it is open and another player is in the call now. */
 	readonly due: boolean;
 }
 
-export const NO_INVITE: CallInvite = { hostInCall: false, due: false };
+export const NO_INVITE: CallInvite = {
+	seen: new Set(),
+	open: false,
+	due: false,
+};
 
 export function nextInvite(
 	previous: CallInvite,
-	hostInCall: boolean,
+	peers: CallPeers,
 	inCall: boolean,
 ): CallInvite {
-	if (!hostInCall) return NO_INVITE;
+	const present = [...peers.present];
+	const kept = [...previous.seen].filter((seat) => peers.recorded.has(seat));
+	if (present.length === 0 && kept.length === 0) return NO_INVITE;
+	const started =
+		present.length > 0 && !present.some((seat) => kept.includes(seat));
+	const open = !inCall && (started || previous.open);
 	return {
-		hostInCall,
-		due: !inCall && (previous.due || !previous.hostInCall),
+		seen: new Set([...kept, ...present]),
+		open,
+		due: open && present.length > 0,
 	};
 }
 
 export function dismissInvite(invite: CallInvite): CallInvite {
-	return { ...invite, due: false };
+	return { ...invite, open: false, due: false };
 }
 
 /**

@@ -3,6 +3,12 @@ import { cdp, page } from "vitest/browser";
 import "../../src/ui/style.css";
 import { playView, renderView } from "./table-mobile-play-fixtures";
 
+/** North is in the room call. */
+const CALLER = {
+	present: new Set(["N"] as const),
+	recorded: new Set(["N"] as const),
+};
+
 afterEach(() => {
 	vi.restoreAllMocks();
 	document.body.replaceChildren();
@@ -629,12 +635,12 @@ describe("controls during room refresh", () => {
 				requested: { ...display.view.requested, inCall: false },
 			},
 		};
-		section.renderCall(outside, {}, true);
+		section.renderCall(outside, {}, CALLER);
 		await pressThroughUpdate(
 			required(
 				".call-invite .call-toggle[data-way='send'][data-medium='audio']",
 			),
-			() => section.renderCall(outside, {}, true),
+			() => section.renderCall(outside, {}, CALLER),
 		);
 		expect(handlers.call.setSwitch).not.toHaveBeenCalled();
 		expect(
@@ -660,9 +666,9 @@ describe("controls during room refresh", () => {
 				requested: { ...display.view.requested, inCall: false },
 			},
 		};
-		section.renderCall(outside, {}, true);
+		section.renderCall(outside, {}, CALLER);
 		await pressThroughUpdate(required(".call-invite .call-join"), () =>
-			section.renderCall(outside, {}, true),
+			section.renderCall(outside, {}, CALLER),
 		);
 		expect(handlers.call.join).toHaveBeenCalledOnce();
 		expect(document.querySelector(".call-confirm[open]")).toBeNull();

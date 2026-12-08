@@ -874,6 +874,26 @@ export function recordedInCall(
 	return inCall;
 }
 
+/**
+ * The seats whose call record has the call on, whether or not the seat's page is at the table now. The record
+ * belongs to the seat's holder; without a roster the holder is unknown, and each record with the call on counts.
+ */
+export function callRecorded(
+	records: CallRecords,
+	roster: Roster | null,
+): ReadonlySet<Seat> {
+	return new Set(
+		SEATS.filter((seat) => {
+			const record = records[seat];
+			const row = roster?.seats.find((item) => item.seat === seat);
+			return (
+				record?.prefs.inCall === true &&
+				(roster === null || record.holder === row?.holder)
+			);
+		}),
+	);
+}
+
 export function roomView(input: RoomViewInput): RoomView {
 	return {
 		roster: SEATS.map((rowSeat) => rosterRow(input, rowSeat)),
