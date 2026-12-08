@@ -72,7 +72,8 @@ import type { CallDisplay, RemoteCallPresence } from "./call-model";
 import { CallPresenceTimeout } from "./call-presence";
 import { callRequestDialog } from "./call-request";
 import { cameraSetup } from "./camera-setup";
-import { chatLines, NOTHING_READ } from "./chat-model";
+import { announcer } from "./chat-bubble";
+import { arrivals, chatLines, NOTHING_READ, readMark } from "./chat-model";
 import { chatPanel } from "./chat-panel";
 // The Debug button is hidden for now; uncomment every "Debug button" block to restore it.
 // import { debugExport, pageAddress } from "./debug-export";
@@ -1021,6 +1022,14 @@ export function showRoom(
 		},
 	});
 	/** The slash key moves the keyboard to the composer, unless the player types in a field or a dialog is open. */
+	let chatNames: Readonly<Record<Seat, string>> | undefined;
+	let announced = NOTHING_READ;
+	let wasReady = false;
+	const said = announcer(deps.t, window, {
+		durationMs: () => readSettings(deps.browser).chatDisplayMs,
+		label: (from) => `${deps.t(from)} - ${chatNames?.[from] ?? ""}`,
+		tile: (from, message) => table.say(from, message),
+	});
 	const onChatKey = (event: KeyboardEvent): void => {
 		if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey)
 			return;
@@ -1423,6 +1432,7 @@ export function showRoom(
 		),
 		audio.element,
 		el("div", { className: "table-side" }, table.sidebar, chat.element),
+		said.bubble,
 		// A diagnostic and test probe, not a player feature: the CSS keeps it off screen (`.room-extra`), and the
 		// e2e tests use its chat and seat release controls through the DOM (tests/e2e/room.ts).
 		el(
@@ -1971,17 +1981,28 @@ export function showRoom(
 			transcript.replaceChildren(...model.transcript.map(transcriptItem));
 			pending.replaceChildren(...model.pending.map(pendingItem));
 		}
+		const lines = chatLines(
+			{
+				seat,
+				names: config.names,
+				entries: controller.entries(),
+				pending: model.pending,
+			},
+			[],
+		);
+		chatNames = config.names;
+		if (
+			view.ready &&
+			wasReady &&
+			chat.element.dataset.expanded !== "true" &&
+			!document.hidden
+		)
+			said.announce(arrivals(lines, seat, announced));
+		wasReady = view.ready;
+		announced = readMark(lines);
 		chat.render({
 			seat,
-			lines: chatLines(
-				{
-					seat,
-					names: config.names,
-					entries: controller.entries(),
-					pending: model.pending,
-				},
-				[],
-			),
+			lines,
 			mark: chatRead,
 			...(chatError === undefined && model.send.hint === undefined
 				? {}
@@ -2440,6 +2461,7 @@ export function showRoom(
 	return () => {
 		disposed = true;
 		document.removeEventListener("keydown", onChatKey);
+		said.dispose();
 		if (invitationTimer !== undefined) window.clearTimeout(invitationTimer);
 		if (replacementChannel) void replacementChannel.leave();
 		replacementChannel = undefined;

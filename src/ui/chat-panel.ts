@@ -124,7 +124,7 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 
 	const expanded = (): boolean => element.dataset.expanded === "true";
 
-	const fit = (): void => {
+	const resize = (): void => {
 		draft.style.height = "auto";
 		draft.style.height = `${draft.scrollHeight + 2}px`;
 	};
@@ -180,7 +180,7 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 			return;
 		delete element.dataset.expanded;
 	});
-	draft.addEventListener("input", fit);
+	draft.addEventListener("input", resize);
 	draft.addEventListener("keydown", (event) => {
 		if (event.key === "Escape") {
 			draft.blur();
@@ -191,7 +191,7 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		if (draft.value.trim() === "") return;
 		if (handlers.send(draft.value)) {
 			draft.value = "";
-			fit();
+			resize();
 		}
 	});
 

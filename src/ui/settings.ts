@@ -111,6 +111,8 @@ export interface Settings extends BotTiming {
 	readonly trickDisplayMs: number;
 	/** Time the winning card remains highlighted before collection starts. */
 	readonly trickWinnerPauseMs: number;
+	/** How long an arriving table message stays on the sender's tile or in the phone bubble. */
+	readonly chatDisplayMs: number;
 	/** Advance solo practice after its result countdown. */
 	readonly soloAutoAdvance: boolean;
 	/** Show the next-board action on solo results. */
@@ -160,6 +162,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	cardPlayCenterPercent: 25,
 	trickDisplayMs: 2000,
 	trickWinnerPauseMs: 1000,
+	chatDisplayMs: 3000,
 	soloAutoAdvance: false,
 	soloNextBoard: true,
 	hideBidBoxWhenWaiting: true,
@@ -228,6 +231,16 @@ function readInteger(
 		: fallback;
 }
 
+/** A message display time: whole seconds from 1 to 60. */
+function isChatDisplayMs(value: number): boolean {
+	return (
+		Number.isInteger(value) &&
+		value >= 1000 &&
+		value <= 60_000 &&
+		value % 1000 === 0
+	);
+}
+
 /** Existing preferences may contain fractions of a second; show and use the nearest allowed second. */
 function wholeSeconds(milliseconds: number, minimum: number): number {
 	return Math.max(minimum, Math.round(milliseconds / 1000) * 1000);
@@ -250,6 +263,10 @@ export function readSettings(storage: MaybeStorage): Settings {
 	const trickWinnerPauseText = read("trick-winner-pause-ms");
 	const storedTrickWinnerPause = trickWinnerPauseText?.trim()
 		? Number(trickWinnerPauseText)
+		: NaN;
+	const chatDisplayText = read("chat-display-ms");
+	const storedChatDisplay = chatDisplayText?.trim()
+		? Number(chatDisplayText)
 		: NaN;
 	const timing = Object.fromEntries(
 		Object.entries(TIMING_KEYS).map(([field, name]) => {
@@ -301,6 +318,9 @@ export function readSettings(storage: MaybeStorage): Settings {
 			storedTrickWinnerPause % 100 === 0
 				? storedTrickWinnerPause
 				: DEFAULT_SETTINGS.trickWinnerPauseMs,
+		chatDisplayMs: isChatDisplayMs(storedChatDisplay)
+			? storedChatDisplay
+			: DEFAULT_SETTINGS.chatDisplayMs,
 		pointSystem: readChoice(
 			storedPoints,
 			POINT_SYSTEMS,
@@ -404,6 +424,8 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 		throw new Error(
 			"winner highlight time must be from 0 to 5 seconds in tenths",
 		);
+	if (!isChatDisplayMs(settings.chatDisplayMs))
+		throw new Error("message display time must be whole seconds from 1 to 60");
 	if (budget < 1000 || budget % 1000 !== 0)
 		throw new Error("play time must be whole seconds from 1 to 60");
 	for (const value of Object.values(timing))
@@ -437,6 +459,7 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 	write("card-play-center-percent", String(settings.cardPlayCenterPercent));
 	write("trick-display-ms", String(settings.trickDisplayMs));
 	write("trick-winner-pause-ms", String(settings.trickWinnerPauseMs));
+	write("chat-display-ms", String(settings.chatDisplayMs));
 	for (const [field, name] of Object.entries(TIMING_KEYS))
 		write(name, String(timing[field as keyof BotTiming]));
 	write("points", settings.pointSystem);

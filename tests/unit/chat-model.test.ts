@@ -8,6 +8,7 @@ import {
 	NOTHING_READ,
 	readMark,
 	recipients,
+	textSize,
 	unread,
 	type Whisper,
 } from "../../src/ui/chat-model";
@@ -156,4 +157,12 @@ describe("recipients", () => {
 			{ seat: "W", name: "Anna", allowed: true },
 		]);
 	});
+});
+
+it("steps the tile text size down with the length in code points", () => {
+	expect(textSize("GG")).toBe("short");
+	expect(textSize("😀".repeat(40))).toBe("short");
+	expect(textSize("a".repeat(41))).toBe("medium");
+	expect(textSize("a".repeat(110))).toBe("medium");
+	expect(textSize("a".repeat(111))).toBe("long");
 });

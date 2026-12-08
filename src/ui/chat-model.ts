@@ -176,3 +176,22 @@ export function recipients(
 		.filter(reachable)
 		.map((to) => ({ seat: to, name: names[to], allowed: allowed(to) }));
 }
+
+/** What a player said, as the sender's tile or the phone bubble shows it for a short time. */
+export interface Said {
+	readonly from: Seat;
+	/** The sender as the table names the seat, for example "W - Anna". */
+	readonly label: string;
+	readonly text: string;
+	/** True for a message that only this player received; it comes from the transport, never from the text. */
+	readonly whisper: boolean;
+}
+
+export type TextSize = "short" | "medium" | "long";
+
+/** The type size step of a message on a tile: short text is set large. */
+export function textSize(text: string): TextSize {
+	const length = [...text].length;
+	if (length <= 40) return "short";
+	return length <= 110 ? "medium" : "long";
+}

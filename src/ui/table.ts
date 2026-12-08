@@ -30,6 +30,7 @@ import {
 } from "./call-model";
 import { type CallHandlers, callControls, retryButton } from "./call-panel";
 import { cardNotation } from "./card-notation";
+import { type Said, textSize } from "./chat-model";
 import { button, el, placeChildren } from "./dom";
 import { icon } from "./icons";
 import { cropPaper } from "./paper-crop";
@@ -109,6 +110,8 @@ export interface TableSection {
 	/** Whether bot card play must wait for a card flight or trick collection. */
 	playPresentationActive(): boolean;
 	dispose(): void;
+	/** Turns the picture area of that seat's tile into the message, or gives the picture back. */
+	say(seat: Seat, said: Said | undefined): void;
 	setCountdown(seconds: number | undefined): void;
 	/** Update the local controls and the call status of the other seats. */
 	renderCall(
@@ -229,6 +232,10 @@ interface CallSpot {
 	/** The level that the voice box shows now, from 0 to 1. */
 	voiceLevel: number;
 	readonly botControl: HTMLButtonElement;
+	/** What the seat just said, over the picture area; a duplicate of the conversation. */
+	readonly message: HTMLElement;
+	readonly messageAudience: HTMLElement;
+	readonly messageText: HTMLElement;
 	/** Compact: the status beside the seat's name. */
 	readonly state: HTMLElement;
 	/** The status last shown, so an unchanged status keeps its nodes (and the focus on Retry). */
@@ -2018,6 +2025,24 @@ export function tableSection(
 			),
 		);
 		voicebox.hidden = true;
+		const messageAudience = el("span", { className: "tile-message-audience" });
+		const messageText = el("span", {
+			className: "tile-message-text",
+			attrs: { dir: "auto" },
+		});
+		const message = el(
+			"span",
+			{
+				className: "tile-message",
+				attrs: {
+					"aria-hidden": "true",
+					"data-testid": `tile-message-${seat}`,
+					"data-shown": "false",
+				},
+			},
+			messageAudience,
+			messageText,
+		);
 		const tile = el(
 			"div",
 			{
@@ -2038,6 +2063,7 @@ export function tableSection(
 			audioDeaf,
 			caption,
 			networkBars,
+			message,
 			botControl,
 		);
 		const state = el("span", {
@@ -2063,6 +2089,9 @@ export function tableSection(
 			voiceColumns,
 			voiceLevel: 0,
 			botControl,
+			message,
+			messageAudience,
+			messageText,
 			state,
 			shown: undefined,
 			track: undefined,
@@ -4557,6 +4586,17 @@ export function tableSection(
 		setBotControls,
 		setPlayerAutoplay,
 		setForm,
+		say(seat, said) {
+			const spot = callSpot(seat);
+			spot.message.dataset.shown = String(said !== undefined);
+			if (said === undefined) return;
+			spot.message.dataset.audience = said.whisper ? "whisper" : "room";
+			spot.message.dataset.size = textSize(said.text);
+			spot.messageAudience.textContent = said.whisper
+				? t("Whisper to you")
+				: "";
+			spot.messageText.textContent = said.text;
+		},
 		setCountdown,
 		showBotBid(call) {
 			botBid = call;

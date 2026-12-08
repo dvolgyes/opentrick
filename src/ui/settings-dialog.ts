@@ -198,6 +198,11 @@ export function settingsDialog(
 			5,
 			"0.1",
 		),
+		chatDisplayMs: timeInput(
+			t("Show an arriving message (seconds)"),
+			"chat-display",
+			1,
+		),
 		botCardDelayMs: timeInput(
 			t("Minimum card time (seconds)"),
 			"bot-card-delay",
@@ -525,6 +530,7 @@ export function settingsDialog(
 			el("label", {}, trickAnimation, ` ${t("Animate trick collection")}`),
 			timing.trickDisplayMs.element,
 			timing.trickWinnerPauseMs.element,
+			timing.chatDisplayMs.element,
 			el(
 				"label",
 				{},
@@ -636,7 +642,9 @@ export function settingsDialog(
 			...Object.entries(timing)
 				.filter(
 					([field]) =>
-						field !== "trickDisplayMs" && field !== "trickWinnerPauseMs",
+						field !== "trickDisplayMs" &&
+						field !== "trickWinnerPauseMs" &&
+						field !== "chatDisplayMs",
 				)
 				.map(([, control]) => control.element),
 			el(

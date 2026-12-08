@@ -205,6 +205,7 @@ describe("player settings", () => {
 			trickAnimation: true,
 			trickDisplayMs: 2000,
 			trickWinnerPauseMs: 1000,
+			chatDisplayMs: 3000,
 			soloAutoAdvance: false,
 			soloNextBoard: true,
 			hideBidBoxWhenWaiting: true,
@@ -284,6 +285,7 @@ describe("player settings", () => {
 			trickAnimation: false,
 			trickDisplayMs: 4000,
 			trickWinnerPauseMs: 1500,
+			chatDisplayMs: 5000,
 			soloAutoAdvance: true,
 			soloNextBoard: false,
 			hideBidBoxWhenWaiting: false,
@@ -326,6 +328,25 @@ describe("player settings", () => {
 		expect(() =>
 			writeSettings(storage, { ...DEFAULT_SETTINGS, trickDisplayMs: 1500 }),
 		).toThrow();
+	});
+
+	it("shows a table message for three seconds by default and keeps whole seconds from 1 to 60", () => {
+		const storage = memoryStorage();
+		const key = "opentrick.settings.chat-display-ms";
+		expect(readSettings(storage).chatDisplayMs).toBe(3000);
+		for (const value of ["0", "-1", "60001", "not a number"]) {
+			storage.setItem(key, value);
+			expect(readSettings(storage).chatDisplayMs).toBe(3000);
+		}
+		for (const value of [1000, 5000, 60000]) {
+			writeSettings(storage, { ...DEFAULT_SETTINGS, chatDisplayMs: value });
+			expect(storage.getItem(key)).toBe(String(value));
+			expect(readSettings(storage).chatDisplayMs).toBe(value);
+		}
+		for (const value of [0, 1500, 61000])
+			expect(() =>
+				writeSettings(storage, { ...DEFAULT_SETTINGS, chatDisplayMs: value }),
+			).toThrow();
 	});
 
 	it("knows the first run: no save yet, while a single stored value or no storage does not count", () => {

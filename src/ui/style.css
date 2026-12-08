@@ -4209,6 +4209,172 @@ main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > 
 	display: none;
 }
 
+/*
+ * What a player just said. On the desktop the picture area of the sender's tile becomes the message; on a phone one
+ * bubble lies over the icon rows at the top, which hold no cards and no game state. Neither takes a touch, and
+ * neither moves anything. A dashed outline with a text label marks a whisper.
+ */
+.tile-message,
+.chat-bubble {
+	box-sizing: border-box;
+	display: none;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	font-weight: 600;
+	text-align: start;
+	text-shadow: none;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(4px);
+	transition:
+		opacity 200ms ease-in,
+		transform 200ms ease-in,
+		visibility 0s 200ms;
+	pointer-events: none;
+}
+
+:is(.tile-message, .chat-bubble)[data-shown="true"] {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition:
+		opacity 120ms ease-out,
+		transform 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tile-message,
+	.chat-bubble {
+		transform: none;
+		transition: none;
+	}
+}
+
+.tile-message {
+	position: absolute;
+	inset: 0 0 var(--tile-caption-h, 1.05rem);
+	z-index: 4;
+	justify-content: center;
+	gap: 0.15rem;
+	padding: 0.45rem 0.55rem;
+	border-radius: 0.4rem 0.4rem 0 0;
+	font-size: 1.15rem;
+	line-height: 1.25;
+}
+
+.room[data-layout="desktop"] .tile-message {
+	display: flex;
+}
+
+.tile-message[data-size="medium"] {
+	font-size: 0.95rem;
+}
+
+.tile-message[data-size="long"] {
+	font-size: 0.8rem;
+	line-height: 1.3;
+}
+
+.tile-message[data-audience="whisper"],
+.chat-bubble[data-audience="whisper"] {
+	outline: 2px dashed var(--sheet-fg);
+	outline-offset: -2px;
+}
+
+.tile-message-audience {
+	flex: none;
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.tile-message-audience:empty {
+	display: none;
+}
+
+.tile-message-text,
+.chat-bubble-text {
+	display: -webkit-box;
+	min-height: 0;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	unicode-bidi: isolate;
+	white-space: pre-wrap;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 7;
+	line-clamp: 7;
+}
+
+.tile-message[data-audience="whisper"] .tile-message-text {
+	-webkit-line-clamp: 6;
+	line-clamp: 6;
+}
+
+.chat-bubble {
+	position: fixed;
+	z-index: 20;
+	top: calc(0.3rem + env(safe-area-inset-top, 0px));
+	right: 0.5rem;
+	left: 0.5rem;
+	gap: 0.25rem;
+	min-height: 2.5rem;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--sheet-line);
+	border-radius: 0.5rem;
+	box-shadow: 0 0.25rem 0.75rem var(--shadow);
+	font-size: 0.95rem;
+	line-height: 1.3;
+}
+
+.room:is([data-layout="compact"], [data-layout="sideways"]) > .chat-bubble {
+	display: flex;
+}
+
+.room[data-layout="sideways"] > .chat-bubble {
+	left: auto;
+	width: 13.2rem;
+}
+
+.chat-bubble-head {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.75rem;
+}
+
+.chat-bubble-from {
+	min-width: 0;
+	padding: 0 0.35rem;
+	overflow: hidden;
+	border-radius: 0.3rem;
+	background: var(--felt);
+	color: var(--felt-fg);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chat-bubble-audience {
+	flex: none;
+}
+
+.chat-bubble[data-audience="room"] .chat-bubble-audience,
+.chat-bubble-more {
+	color: var(--sheet-muted);
+	font-weight: 400;
+}
+
+.chat-bubble-more {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+.chat-bubble-text {
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
 /* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
 main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
 	grid-column: 2;
