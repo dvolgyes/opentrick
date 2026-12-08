@@ -64,19 +64,25 @@ export function stateText(line: ChatLine, t: Translate): string {
 	}
 }
 
+/** The sender with the seat, for example "Bot (N)", so two bots of the same name differ. */
+function speaker(line: ChatLine, t: Translate): string {
+	return `${line.name} (${t(line.from)})`;
+}
+
 function sender(
 	line: ChatLine,
 	seat: Seat,
 	t: Translate,
 	actions: LineActions,
 ): HTMLElement {
+	const label = speaker(line, t);
 	if (line.from === seat || !actions.pickable.has(line.from))
 		return el(
 			"span",
 			{ className: "chat-from", attrs: { dir: "auto" } },
-			line.from === seat ? t("You") : line.name,
+			line.from === seat ? t("You") : label,
 		);
-	return button(line.name, () => actions.pick(line.from), {
+	return button(label, () => actions.pick(line.from), {
 		className: "chat-from",
 		attrs: { dir: "auto", title: t("Whisper to {name}", { name: line.name }) },
 	});
@@ -272,7 +278,7 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 				? quiet
 				: t("{count} new · {name}: {text}", {
 						count: fresh.count,
-						name: fresh.latest.name,
+						name: speaker(fresh.latest, t),
 						text: fresh.latest.text,
 					});
 		note.textContent = view.note ?? "";

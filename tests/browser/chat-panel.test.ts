@@ -215,6 +215,43 @@ it("selects the sender for a private answer at a click on the name, but not a fo
 	expect(document.activeElement).toBe(draft);
 });
 
+it("names each sender with the seat, so two bots of the same name differ", async () => {
+	const { panel, thread } = await mount(400);
+	const bot = (seq: number, from: Seat): ChatLine => ({
+		...line(seq, "Bot", "Nice"),
+		from,
+		bot: true,
+	});
+	panel.render({
+		seat: "S",
+		lines: [line(1, "Anna", "hello"), bot(2, "N"), bot(3, "E")],
+		mark: NOTHING_READ,
+		recipients: TO,
+	});
+
+	expect(
+		Array.from(
+			thread.querySelectorAll(".chat-from"),
+			(name) => name.textContent,
+		),
+	).toEqual(["Anna (W)", "Bot (N)", "Bot (E)"]);
+
+	panel.element
+		.closest<HTMLElement>(".room")
+		?.setAttribute("data-layout", "compact");
+	panel.render({
+		seat: "S",
+		lines: [bot(4, "N")],
+		mark: NOTHING_READ,
+		recipients: TO,
+	});
+	expect(
+		panel.element.querySelector<HTMLTextAreaElement>(
+			"[data-testid='chat-draft']",
+		)?.placeholder,
+	).toBe("1 new · Bot (N): Nice");
+});
+
 it("offers to send an own whisper again when it was not delivered", async () => {
 	const { panel, thread, again } = await mount(400);
 	panel.render({
