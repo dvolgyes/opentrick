@@ -702,6 +702,8 @@ export function tableSection(
 	let presentationSignature = "";
 	let lastPlayView: TableView | undefined;
 	let incomingView: TableView | undefined;
+	/** Counts the draws, so a draw that a nested draw replaced stops before it paints over the newer view. */
+	let draws = 0;
 	let collectingTrick: CompletedTrickView | undefined;
 	let collectionOverlay: HTMLElement | undefined;
 	let collectionTimer: ReturnType<typeof setTimeout> | undefined;
@@ -3994,6 +3996,7 @@ export function tableSection(
 
 	function render(view: TableView): void {
 		incomingView = view;
+		const draw = ++draws;
 		historyKey = `${view.board}|${view.scores.length}`;
 		if (historyDialog.open && historyShown !== historyKey) showHistory();
 		const nextMarks = marks();
@@ -4369,6 +4372,7 @@ export function tableSection(
 		renderCallStates();
 		renderAuction(view);
 		showTrick(view);
+		if (draw !== draws) return;
 		contract.replaceChildren(
 			...cardNotation(
 				[view.contract, view.tricks].filter((part) => part !== "").join(" · "),

@@ -428,6 +428,58 @@ describe("card flight", () => {
 		});
 		expect(section.collecting()).toBe(true);
 		expect(root.querySelectorAll(".hand .back, .hand .card")).toHaveLength(0);
+		section.dispose();
+	});
+
+	it("shows the result after the last trick when the trick is neither animated nor held", () => {
+		const base = playView();
+		const cards = (["E", "N", "S", "W"] as const).map((seat, index) => {
+			const value = (["S2", "SA", "S3", "S4"] as const)[index] ?? "S2";
+			return {
+				seat,
+				position: "bottom" as const,
+				card: value,
+				text: `♠${value[1]}`,
+				rank: value[1] ?? "",
+				symbol: "♠",
+			};
+		});
+		const prior = {
+			cards,
+			finished: true,
+			index: 12,
+			winner: "N" as const,
+			winnerPosition: "bottom" as const,
+			winnerName: "",
+		};
+		const before = {
+			...base,
+			trick: { finished: false, cards: cards.slice(0, 3) },
+			completedTrick: prior,
+		};
+		const { root, section } = renderView(
+			before,
+			"desktop",
+			undefined,
+			undefined,
+			{ trickAnimation: () => false, trickDisplayMs: () => 0 },
+		);
+		section.render({
+			...before,
+			at: before.at + 1,
+			phase: "complete",
+			trick: undefined,
+			completedTrick: { ...prior, index: 13 },
+			scoring: {
+				contract: { level: 4, strain: "H", doubling: "" },
+				compactOutcome: "WON",
+				compactDetail: "Made: 4♥",
+				countdown: 1,
+			},
+		});
+		expect(section.collecting()).toBe(false);
+		const result = root.querySelector<HTMLElement>('[data-testid="scoring"]');
+		expect(result?.checkVisibility()).toBe(true);
 		expect(
 			root
 				.querySelector('[data-testid="hand-W"]')
