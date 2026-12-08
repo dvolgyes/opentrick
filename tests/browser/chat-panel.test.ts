@@ -2,10 +2,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import "../../src/ui/style.css";
 import { englishTranslator } from "../../src/i18n";
+import type { Seat } from "../../src/protocol";
 import {
 	type ChatLine,
 	NOTHING_READ,
 	type ReadMark,
+	type Recipient,
 } from "../../src/ui/chat-model";
 import { chatPanel } from "../../src/ui/chat-panel";
 
@@ -29,10 +31,14 @@ function line(seq: number, name: string, text: string): ChatLine {
 const LINES = [line(1, "Anna", "Good luck all"), line(2, "Anna", "hello")];
 
 /** The desktop room column: a sidebar of the given height above the conversation, on the Full HD canvas. */
-async function mount(sidebarHeight: number, send = vi.fn(() => true)) {
+async function mount(
+	sidebarHeight: number,
+	send = vi.fn((_text: string, _to: Seat | null) => true),
+) {
 	await page.viewport(1920, 1080);
 	const read = vi.fn<(mark: ReadMark) => void>();
-	const panel = chatPanel(englishTranslator, { send, read });
+	const again = vi.fn<(id: number) => void>();
+	const panel = chatPanel(englishTranslator, { send, read, again });
 	const main = document.createElement("main");
 	main.dataset.screen = "table";
 	main.dataset.form = "desktop";
@@ -61,12 +67,174 @@ async function mount(sidebarHeight: number, send = vi.fn(() => true)) {
 		"[data-testid='chat-draft']",
 	);
 	if (!thread || !draft) throw new Error("conversation parts are missing");
-	return { panel, thread, draft, sidebar, read, send };
+	return { panel, thread, draft, sidebar, read, send, again };
 }
+
+const TO: Recipient[] = [
+	{ seat: "W", name: "Anna", allowed: true },
+	{ seat: "N", name: "Béla", allowed: false },
+	{ seat: "E", name: "Cili", allowed: true },
+];
+
+function radio(panel: { element: HTMLElement }, label: string) {
+	const found = [
+		...panel.element.querySelectorAll<HTMLLabelElement>(".chat-to-choice"),
+	].find((item) => item.textContent === label);
+	const input = found?.querySelector("input");
+	if (!input) throw new Error(`no choice ${label}`);
+	return input;
+}
+
+function whispered(from: Seat, to: Seat, state: ChatLine["state"]): ChatLine {
+	const names = { N: "Béla", E: "Cili", S: "Dani", W: "Anna" };
+	return {
+		key: "w7",
+		from,
+		name: names[from],
+		text: "psst",
+		to,
+		toName: names[to],
+		state,
+		whisper: 7,
+	};
+}
+
+it("sends to everyone by default and to one player only after the player selects that player", async () => {
+	const { panel, draft, send } = await mount(400);
+	panel.render({ seat: "S", lines: [], mark: NOTHING_READ, recipients: TO });
+	const row = panel.element.querySelector<HTMLElement>(
+		"[data-testid='chat-to']",
+	);
+	expect(row?.getClientRects()).toHaveLength(0);
+
+	panel.focus();
+	expect(row?.getClientRects()).toHaveLength(1);
+	expect(radio(panel, "Everyone").checked).toBe(true);
+	expect(getComputedStyle(draft).outlineStyle).not.toBe("dashed");
+	await userEvent.keyboard("all{Enter}");
+	expect(send).toHaveBeenLastCalledWith("all", null);
+
+	await userEvent.click(radio(panel, "Cili").closest("label") as HTMLElement);
+	expect(document.activeElement).toBe(draft);
+	expect(draft.placeholder).toBe("Whisper to Cili…");
+	expect(draft.getAttribute("aria-label")).toBe("Whisper to Cili");
+	expect(getComputedStyle(draft).outlineStyle).toBe("dashed");
+	await userEvent.keyboard("one{Enter}");
+	expect(send).toHaveBeenLastCalledWith("one", "E");
+
+	await userEvent.keyboard("two{Enter}");
+	expect(send).toHaveBeenLastCalledWith("two", "E");
+});
+
+it("disables a partner that the rule forbids and says why", async () => {
+	const { panel } = await mount(400);
+	panel.render({ seat: "S", lines: [], mark: NOTHING_READ, recipients: TO });
+	panel.focus();
+
+	expect(radio(panel, "Béla").disabled).toBe(true);
+	expect(panel.element.querySelector(".chat-to-reason")?.textContent).toBe(
+		"Partners cannot whisper during the deal.",
+	);
+});
+
+it("keeps the draft and never falls back to everyone when the selected player becomes forbidden or leaves", async () => {
+	const { panel, draft, send } = await mount(400);
+	panel.render({ seat: "S", lines: [], mark: NOTHING_READ, recipients: TO });
+	panel.focus();
+	await userEvent.click(radio(panel, "Cili").closest("label") as HTMLElement);
+	await userEvent.keyboard("secret");
+
+	const forbidden = TO.map((item) => ({ ...item, allowed: item.seat === "W" }));
+	panel.render({
+		seat: "S",
+		lines: [],
+		mark: NOTHING_READ,
+		recipients: forbidden,
+	});
+	await userEvent.keyboard("{Enter}");
+	expect(send).not.toHaveBeenCalled();
+	expect(draft.value).toBe("secret");
+	expect(radio(panel, "Cili").checked).toBe(true);
+	expect(radio(panel, "Everyone").checked).toBe(false);
+
+	panel.render({
+		seat: "S",
+		lines: [],
+		mark: NOTHING_READ,
+		recipients: TO.slice(0, 1),
+	});
+	await userEvent.keyboard("{Enter}");
+	expect(send).not.toHaveBeenCalled();
+	expect(radio(panel, "Cili").checked).toBe(true);
+	expect(panel.element.querySelector(".chat-to-reason")?.textContent).toBe(
+		"Cili is not connected.",
+	);
+
+	panel.render({ seat: "S", lines: [], mark: NOTHING_READ, recipients: TO });
+	await userEvent.keyboard("{Enter}");
+	expect(send).toHaveBeenCalledWith("secret", "E");
+});
+
+it("marks a whisper line with a dashed sign and its audience, and a room message never, whatever its text", async () => {
+	const { panel, thread } = await mount(400);
+	panel.render({
+		seat: "S",
+		lines: [line(1, "Anna", "to you"), whispered("W", "S", "delivered")],
+		mark: NOTHING_READ,
+		recipients: TO,
+	});
+	const [room, whisper] = [...thread.children] as HTMLElement[];
+
+	expect(room?.dataset.audience).toBe("room");
+	expect(room?.querySelector(".chat-audience")).toBeNull();
+	expect(
+		getComputedStyle(room?.querySelector(".chat-body") as Element)
+			.borderInlineStartStyle,
+	).not.toBe("dashed");
+	expect(whisper?.dataset.audience).toBe("whisper");
+	expect(whisper?.querySelector(".chat-audience")?.textContent).toBe("to you");
+	expect(
+		getComputedStyle(whisper?.querySelector(".chat-body") as Element)
+			.borderInlineStartStyle,
+	).toBe("dashed");
+});
+
+it("selects the sender for a private answer at a click on the name, but not a forbidden sender", async () => {
+	const { panel, thread, draft } = await mount(400);
+	panel.render({
+		seat: "S",
+		lines: [line(1, "Anna", "hello"), { ...line(2, "Béla", "hi"), from: "N" }],
+		mark: NOTHING_READ,
+		recipients: TO,
+	});
+	const names = thread.querySelectorAll<HTMLElement>(".chat-from");
+
+	expect(names[1]?.tagName).toBe("SPAN");
+	await userEvent.click(names[0] as HTMLElement);
+	expect(radio(panel, "Anna").checked).toBe(true);
+	expect(document.activeElement).toBe(draft);
+});
+
+it("offers to send an own whisper again when it was not delivered", async () => {
+	const { panel, thread, again } = await mount(400);
+	panel.render({
+		seat: "S",
+		lines: [whispered("S", "E", "not-delivered")],
+		mark: NOTHING_READ,
+		recipients: TO,
+	});
+
+	expect(thread.querySelector(".chat-audience")?.textContent).toBe("to Cili");
+	expect(thread.querySelector(".chat-status")?.textContent).toContain(
+		"Not delivered",
+	);
+	await userEvent.click(thread.querySelector(".chat-again") as HTMLElement);
+	expect(again).toHaveBeenCalledWith(7);
+});
 
 it("gives the thread no lines while the sidebar fills the column, and shows what is new in the composer", async () => {
 	const { panel, thread, draft, sidebar, read } = await mount(1400);
-	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
 	expect(thread.clientHeight).toBe(0);
 	expect(draft.getBoundingClientRect().bottom).toBeLessThanOrEqual(1080);
@@ -78,7 +246,7 @@ it("gives the thread no lines while the sidebar fills the column, and shows what
 
 it("shows the last messages in the height that the sidebar leaves free and marks them as read", async () => {
 	const { panel, thread, draft, read } = await mount(400);
-	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
 	const last = thread.lastElementChild as HTMLElement;
 	expect(last.textContent).toContain("hello");
@@ -94,7 +262,7 @@ it("shows the last messages in the height that the sidebar leaves free and marks
 
 it("expands the thread to six lines while the composer has focus, and Escape returns to the game", async () => {
 	const { panel, thread, draft, read } = await mount(1400);
-	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
 	panel.focus();
 	const lineHeight = Number.parseFloat(getComputedStyle(thread).lineHeight);
@@ -108,9 +276,8 @@ it("expands the thread to six lines while the composer has focus, and Escape ret
 });
 
 it("sends with Enter, adds a line with Shift+Enter, and keeps a draft that was not sent", async () => {
-	const send = vi.fn(() => true);
-	const { panel, draft } = await mount(400, send);
-	panel.render({ seat: "S", lines: [], mark: NOTHING_READ });
+	const { panel, draft, send } = await mount(400);
+	panel.render({ seat: "S", lines: [], mark: NOTHING_READ, recipients: [] });
 
 	panel.focus();
 	await userEvent.keyboard("one{Shift>}{Enter}{/Shift}two");
@@ -118,7 +285,7 @@ it("sends with Enter, adds a line with Shift+Enter, and keeps a draft that was n
 	expect(draft.value).toBe("one\ntwo");
 
 	await userEvent.keyboard("{Enter}");
-	expect(send).toHaveBeenCalledWith("one\ntwo");
+	expect(send).toHaveBeenCalledWith("one\ntwo", null);
 	expect(draft.value).toBe("");
 
 	send.mockReturnValue(false);
@@ -136,6 +303,7 @@ it("shows message text as text and names the own lines You", async () => {
 		seat: "S",
 		lines: [line(1, "Dani", "<img src=x> **bold**")],
 		mark: NOTHING_READ,
+		recipients: [],
 	});
 
 	expect(thread.querySelector("img")).toBeNull();
@@ -150,7 +318,7 @@ it("does not mark messages as read while the panel is not displayed, as on a pho
 	panel.element
 		.closest<HTMLElement>(".room")
 		?.setAttribute("data-layout", "compact");
-	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
 	expect(panel.element.getClientRects()).toHaveLength(0);
 	expect(read).not.toHaveBeenCalled();

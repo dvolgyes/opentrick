@@ -1,24 +1,13 @@
 import { isChatEvent } from "../game/bridge";
 import { parseChatEvent } from "../game/chat";
+import type { Whisper } from "../p2p/whisper";
 import type { Entry } from "../p2p/wire";
 import { SEATS, type Seat } from "../protocol";
 import type { PendingLine, PendingState } from "./model";
 
 /** Pure model of the conversation: room messages from the log, whispers from page memory, and own unsent messages. */
 
-export type WhisperState = "sending" | "delivered" | "not-delivered";
-
-/** A private message between this seat and one other seat. It never enters the log. */
-export interface Whisper {
-	/** The order among the whispers of this page. */
-	readonly id: number;
-	readonly from: Seat;
-	readonly to: Seat;
-	readonly text: string;
-	/** The last log entry that this page held when the whisper arrived or was written. */
-	readonly after: number;
-	readonly state: WhisperState;
-}
+export type { Whisper, WhisperState } from "../p2p/whisper";
 
 export type LineState = "delivered" | PendingState | "not-delivered";
 
@@ -29,6 +18,8 @@ export interface ChatLine {
 	readonly text: string;
 	/** The receiver of a whisper; null for a room message. The transport sets it, never the text. */
 	readonly to: Seat | null;
+	/** The name of the receiver of a whisper. */
+	readonly toName?: string;
 	readonly state: LineState;
 	readonly reason?: string;
 	/** The log position of a room message. */
@@ -51,6 +42,7 @@ function whisperLine(input: ChatInput, whisper: Whisper): ChatLine {
 		name: input.names[whisper.from],
 		text: whisper.text,
 		to: whisper.to,
+		toName: input.names[whisper.to],
 		state: whisper.state,
 		whisper: whisper.id,
 	};

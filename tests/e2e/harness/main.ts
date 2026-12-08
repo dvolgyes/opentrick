@@ -376,6 +376,7 @@ window.lbHarness = {
 			ctl: () => {},
 			log: () => {},
 			call: () => {},
+			whisper: () => {},
 			change: () => {},
 		});
 	},

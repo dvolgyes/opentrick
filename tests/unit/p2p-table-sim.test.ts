@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chatModule, chatPayload } from "../../src/game/chat";
 import { deriveHolder, tagSeat } from "../../src/p2p/keys";
-import { HOSTED_SEED_WAIT_MS, SEED_WAIT_MS } from "../../src/p2p/limits";
+import {
+	HOSTED_SEED_WAIT_MS,
+	SEED_WAIT_MS,
+	WHISPER_ACK_MS,
+} from "../../src/p2p/limits";
 import type { MeshHandlers } from "../../src/p2p/mesh";
 import {
 	createTable,
@@ -9,6 +13,7 @@ import {
 	type TableMesh,
 	type TableView,
 } from "../../src/p2p/table";
+import type { WhisperFrame } from "../../src/p2p/wire";
 import { SEATS, type Seat } from "../../src/protocol";
 import type { SeatLocks } from "../../src/session";
 import { FakeMesh, peerId, syncDigest, TestStorage } from "./fake-mesh";
@@ -112,6 +117,9 @@ class Sim {
 	readonly browsers: Browser[] = [];
 	/** The seats of every host beat, in order. */
 	readonly hostSeats: Seat[] = [];
+	/** Every whisper frame that a page gave to its mesh, with the peer that it named. */
+	readonly whispered: { from: string; to: string; frame: WhisperFrame }[] = [];
+	readonly #whisper = new Map<string, MeshHandlers["whisper"]>();
 	readonly #random: () => number;
 	/** Pairs of seats whose link a split holds down. */
 	readonly #cut = new Map<string, number>();
@@ -417,6 +425,7 @@ class Sim {
 			leave: (other) => handlers.leave(other),
 		});
 		const send = mesh.send(peer);
+		this.#whisper.set(peer, handlers.whisper);
 		return {
 			self: peer,
 			peers: () => mesh.peersOf(peer),
@@ -426,6 +435,11 @@ class Sim {
 			ctl: (to, message) => send.ctl(to, message),
 			log: (to, message) => send.log(to, message),
 			call: () => {},
+			whisper: (to, frame) => {
+				this.whispered.push({ from: peer, to, frame });
+				if (mesh.peersOf(peer).includes(to))
+					this.#whisper.get(to)?.(peer, frame);
+			},
 			leave: async () => {
 				if (mesh.has(peer)) mesh.remove(peer);
 			},
@@ -540,6 +554,55 @@ describe("four table controllers", () => {
 			2 * SEED_WAIT_MS + 60_000,
 		);
 		expect(sim.hostSeats).toEqual(["S"]);
+	});
+
+	it("carry a whisper to one page only, and no log, stored replica or other page holds it", async () => {
+		const sim = new Sim(1);
+		for (const seat of SEATS) await sim.addBrowser(seat, "S");
+		for (const browser of sim.browsers) await sim.open(browser);
+		await sim.mesh.until(
+			() => sim.unsettled() === null,
+			2 * SEED_WAIT_MS + 60_000,
+		);
+		const [north, east, south, west] = sim.browsers.map(
+			(browser) => browser.page,
+		);
+		if (!north || !east || !south || !west) throw new Error("four pages");
+		const secret = "only for East 7c1f";
+
+		// No page has set a whisper rule: the sender refuses, and a receiver drops what a changed sender sends.
+		expect(north.controller.whisper("E", secret)).toEqual({
+			ok: false,
+			reason: "not-allowed",
+		});
+		north.controller.setWhisperRule(() => true);
+		await sim.mesh.until(() => north.controller.whisperable("E"), 30_000);
+		expect(north.controller.whisper("E", secret)).toEqual({ ok: true });
+		expect(east.controller.whispers()).toEqual([]);
+		await sim.mesh.advance(WHISPER_ACK_MS + 1_000);
+		expect(north.controller.whispers()[0]?.state).toBe("not-delivered");
+
+		east.controller.setWhisperRule(() => true);
+		north.controller.whisperAgain(1);
+		expect(east.controller.whispers()).toMatchObject([
+			{ from: "N", to: "E", text: secret, state: "delivered" },
+		]);
+		expect(north.controller.whispers()[0]?.state).toBe("delivered");
+		await north.controller.send(chatPayload(TABLE, "for the table"));
+		await sim.mesh.advance(5_000);
+
+		expect(south.controller.whispers()).toEqual([]);
+		expect(west.controller.whispers()).toEqual([]);
+		const whispers = sim.whispered.filter((item) => item.frame.k === "whisper");
+		expect(whispers.map((item) => item.to)).toEqual([east.peer, east.peer]);
+		for (const browser of sim.browsers) {
+			const entries = browser.page?.controller.entries() ?? [];
+			expect(JSON.stringify(entries)).toContain("for the table");
+			expect(JSON.stringify(entries)).not.toContain(secret);
+			const stored = await browser.storage.load(TABLE, browser.seat);
+			expect(JSON.stringify(stored)).toContain("for the table");
+			expect(JSON.stringify(stored)).not.toContain(secret);
+		}
 	});
 
 	it("give the table to the link's host seat when it joins after a page lower in the order seeded it", async () => {

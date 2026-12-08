@@ -5,6 +5,7 @@ import {
 	createRoom,
 	expectAllConnected,
 	lines,
+	NAME,
 	pick,
 } from "./room";
 
@@ -112,5 +113,72 @@ test("a table message shows on the sender's tile and in the phone bubble, then s
 	} finally {
 		await host.close();
 		await phone.close();
+	}
+});
+
+/**
+ * A whisper goes only to its receiver: the receiver sees it with "to you" and the dashed sign, and the sender's
+ * partner, who is at the same table and gets the next room message, never sees it.
+ */
+test("a whisper reaches only its receiver, and a third player never sees it", async ({
+	browser,
+	baseURL,
+}) => {
+	test.setTimeout(180_000);
+	if (!baseURL) throw new Error("baseURL is not configured");
+	const rig = { relayHubs: buildRelayHubs() };
+	const desktop = { viewport: { width: 1920, height: 1080 } };
+	const host = await Player.open(browser, baseURL, "whisper-W", desktop, rig);
+	const north = await Player.open(browser, baseURL, "whisper-N", desktop, rig);
+	const east = await Player.open(browser, baseURL, "whisper-E", desktop, rig);
+	try {
+		const w = await host.page("./");
+		const link = await createRoom(w, ["S"]);
+		const n = await north.page(link);
+		await pick(n, "N");
+		const e = await east.page(link);
+		await pick(e, "E");
+		await expectAllConnected(w, true, { timeout: CONNECT_MS });
+
+		const draft = w.getByTestId("chat-draft");
+		await draft.click();
+		const row = w.getByTestId("chat-to");
+		const toNorth = row.locator("label", {
+			has: w.locator('input[value="N"]'),
+		});
+		await expect(toNorth).toBeVisible({ timeout: CONNECT_MS });
+		await toNorth.click();
+		await expect(draft).toBeFocused();
+		await expect(draft).toHaveAttribute("placeholder", `Whisper to ${NAME.N}…`);
+		await draft.fill("psst, lead a heart");
+		await draft.press("Enter");
+
+		const own = w.getByTestId("chat-thread").locator(".chat-line").last();
+		await expect(own).toHaveAttribute("data-audience", "whisper");
+		await expect(own).toContainText(`to ${NAME.N}`);
+		await expect(own).not.toContainText("Not delivered", {
+			timeout: CONNECT_MS,
+		});
+
+		const got = n.getByTestId("chat-thread").locator(".chat-line").last();
+		await expect(got).toContainText("psst, lead a heart", {
+			timeout: CONNECT_MS,
+		});
+		await expect(got).toHaveAttribute("data-audience", "whisper");
+		await expect(got).toContainText("to you");
+
+		await row.locator("label", { has: w.locator('input[value=""]') }).click();
+		await draft.fill("for everyone");
+		await draft.press("Enter");
+		await expect(e.getByTestId("chat-thread")).toContainText("for everyone", {
+			timeout: CONNECT_MS,
+		});
+		await expect(n.getByTestId("chat-thread")).toContainText("for everyone");
+		await expect(e.getByTestId("chat-thread")).not.toContainText("psst");
+		await expect(e.locator("body")).not.toContainText("psst");
+	} finally {
+		await host.close();
+		await north.close();
+		await east.close();
 	}
 });

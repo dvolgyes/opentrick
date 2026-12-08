@@ -122,6 +122,7 @@ class Rig {
 			},
 			log: () => {},
 			call: () => {},
+			whisper: () => {},
 			leave: async () => {
 				this.left++;
 			},

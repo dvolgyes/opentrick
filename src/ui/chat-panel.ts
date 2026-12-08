@@ -1,7 +1,14 @@
 import type { Translate } from "../i18n";
 import type { Seat } from "../protocol";
-import { type ChatLine, type ReadMark, readMark, unread } from "./chat-model";
-import { el } from "./dom";
+import {
+	type ChatLine,
+	type ReadMark,
+	type Recipient,
+	readMark,
+	unread,
+} from "./chat-model";
+import { recipientRow } from "./chat-recipients";
+import { button, el } from "./dom";
 import { TEXT } from "./model";
 
 /** The desktop conversation: a thread that takes the height the sidebar leaves free, and a one-line composer. */
@@ -10,15 +17,27 @@ export interface ChatView {
 	readonly seat: Seat;
 	readonly lines: readonly ChatLine[];
 	readonly mark: ReadMark;
+	/** The players who can get a whisper from this seat now. */
+	readonly recipients: readonly Recipient[];
 	/** A send hint or the reason why the last message was not sent. */
 	readonly note?: string;
 }
 
 export interface ChatHandlers {
-	/** Sends a room message; false keeps the draft. */
-	send(text: string): boolean;
+	/** Sends to the table, or to one seat only; false keeps the draft. */
+	send(text: string, to: Seat | null): boolean;
+	/** Sends the whisper with this id again. */
+	again(id: number): void;
 	/** The player saw the conversation up to this mark. */
 	read(mark: ReadMark): void;
+}
+
+export interface LineActions {
+	again(id: number): void;
+	/** Selects the sender of a line as the receiver of the next message. */
+	pick(seat: Seat): void;
+	/** The seats that `pick` can select now. */
+	readonly pickable: ReadonlySet<Seat>;
 }
 
 export interface ChatPanel {
@@ -45,11 +64,33 @@ export function stateText(line: ChatLine, t: Translate): string {
 	}
 }
 
-/** One line of a thread: who, what, and the delivery state when it is not delivered. */
+function sender(
+	line: ChatLine,
+	seat: Seat,
+	t: Translate,
+	actions: LineActions,
+): HTMLElement {
+	if (line.from === seat || !actions.pickable.has(line.from))
+		return el(
+			"span",
+			{ className: "chat-from", attrs: { dir: "auto" } },
+			line.from === seat ? t("You") : line.name,
+		);
+	return button(line.name, () => actions.pick(line.from), {
+		className: "chat-from",
+		attrs: { dir: "auto", title: t("Whisper to {name}", { name: line.name }) },
+	});
+}
+
+/**
+ * One line of a thread: who, to whom when it is a whisper, what, and the delivery state when it is not
+ * delivered. The audience comes from `line.to`, which the transport sets, never from the text.
+ */
 export function lineItem(
 	line: ChatLine,
 	seat: Seat,
 	t: Translate,
+	actions: LineActions,
 ): HTMLElement {
 	const status = stateText(line, t);
 	const text = el(
@@ -57,6 +98,27 @@ export function lineItem(
 		{ className: "chat-text", attrs: { dir: "auto" } },
 		line.text,
 	);
+	const audience =
+		line.to === null
+			? []
+			: [
+					el(
+						"span",
+						{ className: "chat-audience", attrs: { dir: "auto" } },
+						line.to === seat
+							? t("to you")
+							: t("to {name}", { name: line.toName ?? line.to }),
+					),
+				];
+	const id = line.whisper;
+	const again =
+		id !== undefined && line.state === "not-delivered" && line.from === seat
+			? [
+					button(t("Send again"), () => actions.again(id), {
+						className: "chat-again",
+					}),
+				]
+			: [];
 	return el(
 		"li",
 		{
@@ -67,19 +129,44 @@ export function lineItem(
 				"data-audience": line.to === null ? "room" : "whisper",
 			},
 		},
-		el(
-			"span",
-			{ className: "chat-from", attrs: { dir: "auto" } },
-			line.from === seat ? t("You") : line.name,
-		),
+		sender(line, seat, t, actions),
 		el(
 			"span",
 			{ className: "chat-body" },
+			...audience,
 			text,
 			...(status === ""
 				? []
-				: [el("span", { className: "chat-status" }, status)]),
+				: [el("span", { className: "chat-status" }, status, ...again)]),
 		),
+	);
+}
+
+/** What the thread shows; it is drawn again only when this changes. */
+export function threadKey(view: ChatView): string {
+	return JSON.stringify([
+		view.lines.map((line) => [line.key, line.state]),
+		[...pickable(view)],
+	]);
+}
+
+/** The seats that can get a whisper now. */
+export function pickable(view: ChatView): ReadonlySet<Seat> {
+	return new Set(
+		view.recipients.filter((item) => item.allowed).map((item) => item.seat),
+	);
+}
+
+/** Marks the field as the start of a whisper, or of a message to the table. */
+export function address(
+	draft: HTMLTextAreaElement,
+	name: string,
+	t: Translate,
+): void {
+	draft.dataset.audience = name === "" ? "room" : "whisper";
+	draft.setAttribute(
+		"aria-label",
+		name === "" ? t("Message to the table") : t("Whisper to {name}", { name }),
 	);
 }
 
@@ -112,6 +199,17 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		className: "chat-note",
 		attrs: { role: "status", "data-testid": "chat-note" },
 	});
+	let view: ChatView | undefined;
+	let drawn = "";
+	const to = recipientRow(t, "chat-to", () => refresh());
+	const actions = (pickable: ReadonlySet<Seat>): LineActions => ({
+		again: (id) => handlers.again(id),
+		pick(seat) {
+			to.select(seat);
+			draft.focus();
+		},
+		pickable,
+	});
 	const element = el(
 		"section",
 		{
@@ -119,13 +217,11 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 			attrs: { "aria-label": t("Conversation"), "data-testid": "chat-panel" },
 		},
 		thread,
+		to.element,
 		draft,
 		keys,
 		note,
 	);
-
-	let view: ChatView | undefined;
-	let drawn = "";
 
 	const expanded = (): boolean => element.dataset.expanded === "true";
 
@@ -148,12 +244,17 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 	function refresh(): void {
 		if (!view) return;
 		const { lines, seat } = view;
-		const key = lines.map((line) => `${line.key}:${line.state}`).join("|");
+		const key = threadKey(view);
 		if (key !== drawn) {
 			drawn = key;
-			thread.replaceChildren(...lines.map((line) => lineItem(line, seat, t)));
+			const act = actions(pickable(view));
+			thread.replaceChildren(
+				...lines.map((line) => lineItem(line, seat, t, act)),
+			);
 			thread.scrollTop = thread.scrollHeight;
 		}
+		to.render(view.recipients);
+		address(draft, to.name(), t);
 		let mark = view.mark;
 		if (expanded() || inView()) {
 			mark = readMark(lines);
@@ -162,9 +263,13 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		}
 		const fresh = unread(lines, seat, mark);
 		element.dataset.unread = String(fresh.count);
+		const quiet =
+			to.value() === null
+				? t("Say something to the table…")
+				: t("Whisper to {name}…", { name: to.name() });
 		draft.placeholder =
 			fresh.latest === undefined
-				? t("Say something to the table…")
+				? quiet
 				: t("{count} new · {name}: {text}", {
 						count: fresh.count,
 						name: fresh.latest.name,
@@ -174,7 +279,8 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		note.hidden = note.textContent === "";
 	}
 
-	element.addEventListener("focusin", () => {
+	element.addEventListener("focusin", (event) => {
+		if (event.target instanceof Node && thread.contains(event.target)) return;
 		element.dataset.expanded = "true";
 		refresh();
 		thread.scrollTop = thread.scrollHeight;
@@ -187,6 +293,13 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 			return;
 		delete element.dataset.expanded;
 	});
+	to.element.addEventListener("click", (event) => {
+		if (event.detail > 0) draft.focus();
+	});
+	to.element.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && event.target instanceof HTMLElement)
+			event.target.blur();
+	});
 	draft.addEventListener("input", resize);
 	draft.addEventListener("keydown", (event) => {
 		if (event.key === "Escape") {
@@ -195,8 +308,8 @@ export function chatPanel(t: Translate, handlers: ChatHandlers): ChatPanel {
 		}
 		if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
 		event.preventDefault();
-		if (draft.value.trim() === "") return;
-		if (handlers.send(draft.value)) {
+		if (draft.value.trim() === "" || to.blocked() !== "") return;
+		if (handlers.send(draft.value, to.value())) {
 			draft.value = "";
 			resize();
 		}

@@ -152,6 +152,16 @@ export const CTL_BYTES = 8 * 1024;
 export const LOG_BYTES = 256 * 1024;
 export const CALL_BYTES = 64 * 1024;
 export const MESH_BYTES = 2 * 1024;
+export const WHISPER_BYTES = 8 * 1024;
+
+// Whispers: private messages on the direct link of two seats; they never enter the log.
+/** A whisper without an acknowledgement after this long shows as not delivered. */
+export const WHISPER_ACK_MS = 5_000;
+/** A page takes this many whispers from one seat in WHISPER_WINDOW_MS and drops the rest. */
+export const WHISPERS_PER_WINDOW = 6;
+export const WHISPER_WINDOW_MS = 10_000;
+/** The whispers that a page holds, sent and received; the oldest go first. */
+export const MAX_WHISPERS = 200;
 
 // Field caps (plan §5). MAX_PAGE_BYTES bounds a whole sync page, including the state on its last page, so a page
 // fits in LOG_BYTES; an entry message (payload, event and state) fits as well.

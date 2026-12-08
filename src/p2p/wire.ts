@@ -459,6 +459,30 @@ export interface CallFrame {
 	readonly msg: CallMessage;
 }
 
+/**
+ * A private message for the page of one seat, on the direct link only. The roster, never the frame, names the
+ * sender's seat. `id` is the sender's own number for the whisper, so a repeat is known as one.
+ */
+export interface WhisperMessage {
+	readonly k: "whisper";
+	readonly id: number;
+	readonly to: Seat;
+	readonly toGen: number;
+	readonly fromGen: number;
+	readonly text: string;
+}
+
+/** The receiver took the whisper `id`; `to` is the seat that sent the whisper. */
+export interface WhisperAck {
+	readonly k: "whisper-ack";
+	readonly id: number;
+	readonly to: Seat;
+	readonly toGen: number;
+	readonly fromGen: number;
+}
+
+export type WhisperFrame = WhisperMessage | WhisperAck;
+
 /** The sender's connected peers, so that a receiver finds the links it misses (mesh repair). */
 export interface Links {
 	readonly k: "links";
@@ -1320,6 +1344,35 @@ const MESH_PARSERS = new Map<string, Parser<MeshMessage>>([
 	["links", parseLinks],
 ]);
 
+function whisperHeader(
+	value: Record<string, unknown>,
+): Pick<WhisperAck, "id" | "to" | "toGen" | "fromGen"> | undefined {
+	const { id, to, toGen, fromGen } = value;
+	return isIntegerIn(id, 1, Number.MAX_SAFE_INTEGER) &&
+		isSeat(to) &&
+		isGeneration(toGen) &&
+		isGeneration(fromGen)
+		? { id, to, toGen, fromGen }
+		: undefined;
+}
+
+const parseWhisperMessage: Parser<WhisperMessage> = (value) => {
+	const header = whisperHeader(value);
+	return header && typeof value.text === "string"
+		? { k: "whisper", ...header, text: value.text }
+		: undefined;
+};
+
+const parseWhisperAck: Parser<WhisperAck> = (value) => {
+	const header = whisperHeader(value);
+	return header && { k: "whisper-ack", ...header };
+};
+
+const WHISPER_PARSERS = new Map<string, Parser<WhisperFrame>>([
+	["whisper", parseWhisperMessage],
+	["whisper-ack", parseWhisperAck],
+]);
+
 /**
  * Checks the common header, then the kind. A message for another table is `foreign`; another wire version or an
  * unknown kind is `incompatible`; anything else that fails is `malformed`.
@@ -1355,6 +1408,13 @@ export function parseLog(value: unknown, tableId: string): Parsed<LogMessage> {
 
 export function parseCall(value: unknown, tableId: string): Parsed<CallFrame> {
 	return parseWith(CALL_PARSERS, value, tableId);
+}
+
+export function parseWhisper(
+	value: unknown,
+	tableId: string,
+): Parsed<WhisperFrame> {
+	return parseWith(WHISPER_PARSERS, value, tableId);
 }
 
 export function parseMesh(

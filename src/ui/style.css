@@ -4209,6 +4209,121 @@ main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > 
 	display: none;
 }
 
+/* A dashed sign marks everything private: the line, the field and the selected receiver. */
+.chat-line[data-audience="whisper"] .chat-body {
+	padding-inline-start: 0.4em;
+	border-inline-start: 2px dashed currentColor;
+}
+
+.chat-audience {
+	display: block;
+	color: var(--muted);
+	font-size: 0.85em;
+	font-weight: 700;
+}
+
+.chat-line button.chat-from {
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	text-align: start;
+	text-decoration: underline dotted;
+	text-underline-offset: 0.15em;
+}
+
+.chat-again {
+	margin-inline-start: 0.5em;
+	padding: 0 0.5em;
+	font-size: inherit;
+}
+
+.chat-draft[data-audience="whisper"] {
+	outline: 2px dashed var(--accent);
+	outline-offset: -1px;
+}
+
+.chat-draft[data-audience="whisper"]:focus-visible {
+	outline-style: dashed;
+}
+
+.chat-to {
+	display: none;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.chat-panel[data-expanded="true"] .chat-to:not([hidden]),
+.chat-sheet .chat-to:not([hidden]) {
+	display: flex;
+}
+
+.chat-to > legend {
+	float: inline-start;
+	padding: 0;
+	color: var(--muted);
+}
+
+.chat-to-choices {
+	display: contents;
+}
+
+.chat-to-choice {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	padding: 0.1rem 0.55rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.chat-to-choice > input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.chat-to-choice:has(input:checked) {
+	border-color: currentColor;
+	font-weight: 700;
+}
+
+.chat-to-choice[data-audience="whisper"]:has(input:checked) {
+	border-style: dashed;
+}
+
+.chat-to-choice:has(input:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+.chat-to-choice:has(input:disabled) {
+	color: var(--muted);
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.chat-to-reason {
+	flex: 1 0 100%;
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.85em;
+}
+
+.chat-to-reason[hidden] {
+	display: none;
+}
+
 /*
  * What a player just said. On the desktop the picture area of the sender's tile becomes the message; on a phone one
  * bubble lies over the icon rows at the top, which hold no cards and no game state. Neither takes a touch, and
@@ -4491,6 +4606,11 @@ main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > 
 
 .chat-sheet-compose {
 	align-items: flex-end;
+}
+
+.chat-sheet .chat-to-choice {
+	min-height: max(2.75rem, 44px);
+	padding: 0 0.8rem;
 }
 
 .chat-sheet .chat-draft {

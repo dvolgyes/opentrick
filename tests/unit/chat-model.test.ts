@@ -87,6 +87,7 @@ describe("chatLines", () => {
 		]);
 		expect(room?.to).toBeNull();
 		expect(private_?.to).toBe("S");
+		expect(private_?.toName).toBe(NAMES.S);
 	});
 
 	it("puts own messages that are not in the log last, with their state", () => {

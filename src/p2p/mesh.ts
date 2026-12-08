@@ -19,6 +19,7 @@ import {
 	RELAY_SILENT_MS,
 	SILENT_LINK_MS,
 	TABLE_OFFERS,
+	WHISPER_BYTES,
 } from "./limits";
 import type { Clock, Send } from "./ports";
 import { type CheckRelay, RelayChecks } from "./relay-check";
@@ -45,7 +46,9 @@ import {
 	parseCtl,
 	parseLog,
 	parseMesh,
+	parseWhisper,
 	type Rejection,
+	type WhisperFrame,
 } from "./wire";
 
 /**
@@ -157,6 +160,7 @@ export interface MeshHandlers {
 	readonly ctl: (peer: string, message: CtlMessage) => void;
 	readonly log: (peer: string, message: LogMessage) => void;
 	readonly call: (peer: string, message: CallFrame) => void;
+	readonly whisper: (peer: string, message: WhisperFrame) => void;
 	/** A diagnostics count changed. */
 	readonly change: () => void;
 }
@@ -216,6 +220,7 @@ const ACTIONS = {
 	log: "opentrick-log",
 	call: "opentrick-call",
 	mesh: "opentrick-mesh",
+	whisper: "opentrick-whisper",
 } as const;
 
 type JoinErrorClass = "wrong-key" | "unreachable" | "other";
@@ -239,6 +244,7 @@ interface TableRoom {
 	readonly log: MessageAction<DataPayload>;
 	readonly call: MessageAction<DataPayload>;
 	readonly mesh: MessageAction<DataPayload>;
+	readonly whisper: MessageAction<DataPayload>;
 }
 
 export class Mesh implements Send {
@@ -432,6 +438,11 @@ export class Mesh implements Send {
 		this.#send(this.#table.call, to, frame(this.#deps.tableId, message));
 	}
 
+	/** A whisper has one receiver, so there is no broadcast. */
+	whisper(to: string, message: WhisperFrame): void {
+		this.#send(this.#table.whisper, to, frame(this.#deps.tableId, message));
+	}
+
 	leave(): Promise<void> {
 		if (this.#left) return Promise.resolve();
 		this.#left = true;
@@ -479,6 +490,14 @@ export class Mesh implements Send {
 				parseMesh,
 				(p, m) => this.#links(p, m),
 			),
+			whisper: this.#action(
+				room,
+				ACTIONS.whisper,
+				WHISPER_BYTES,
+				true,
+				parseWhisper,
+				(p, m) => this.#handlers.whisper(p, m),
+			),
 		};
 		room.onPeerJoin = (peer) => this.#join(peer);
 		room.onPeerLeave = (peer) => this.#leave(peer);
@@ -486,10 +505,11 @@ export class Mesh implements Send {
 	}
 
 	/** After this, the room's late events reach no handler. */
-	static #detach({ room, ctl, log, call, mesh }: TableRoom): void {
+	static #detach({ room, ctl, log, call, mesh, whisper }: TableRoom): void {
 		room.onPeerJoin = null;
 		room.onPeerLeave = null;
-		for (const action of [ctl, log, call, mesh]) action.onMessage = null;
+		for (const action of [ctl, log, call, mesh, whisper])
+			action.onMessage = null;
 	}
 
 	/**

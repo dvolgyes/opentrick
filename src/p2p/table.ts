@@ -61,6 +61,7 @@ import type { TableRecord } from "./records";
 import { seatRendezvous } from "./rendezvous";
 import { Replication, type ReplicationEvent, type Seated } from "./replication";
 import type { StorageCode, StorageResult, TableStorage } from "./storage";
+import { type Whisper, type WhisperSent, Whispers } from "./whisper";
 import type {
 	AutoplayStatus,
 	Binding,
@@ -169,6 +170,7 @@ export type TableMesh = Pick<
 	| "ctl"
 	| "log"
 	| "call"
+	| "whisper"
 	| "leave"
 	| "seek"
 	| "tick"
@@ -330,6 +332,8 @@ export class TableController {
 	#reportSource: () => PageReport | undefined = () => undefined;
 	#reloadHandler: () => void = () => undefined;
 	#callRequestHandler: (switches: Switches) => void = () => undefined;
+	#whisperRule: (from: Seat, to: Seat) => boolean = () => false;
+	readonly #whispers: Whispers;
 	/** Changes with every replication, so that events of a disposed one are ignored. */
 	#session = 0;
 	#election: ElectionState | null = null;
@@ -395,6 +399,19 @@ export class TableController {
 				if (!this.#deps.community) this.#mesh?.call(peer, frame);
 			},
 		});
+		this.#whispers = new Whispers(
+			{
+				bindings: () => this.#bindings(),
+				connected: () => (this.#closed() ? [] : (this.#mesh?.peers() ?? [])),
+				self: () => this.#callSelf(),
+				send: (peer, frame) => this.#mesh?.whisper(peer, frame),
+				now: () => deps.clock.monotonic(),
+				after: () => this.entries().at(-1)?.seq ?? 0,
+				allowed: (from, to) => this.#whisperRule(from, to),
+				change: () => this.#notify(),
+			},
+			Math.max(1, Math.floor(deps.clock.wall())),
+		);
 	}
 
 	get tableId(): string {
@@ -538,6 +555,9 @@ export class TableController {
 			call: (peer, frame) => {
 				if (!this.#closed() && !this.#deps.community)
 					this.#call.receive(peer, frame);
+			},
+			whisper: (peer, frame) => {
+				if (!this.#closed()) this.#whispers.receive(peer, frame);
 			},
 			change: () => this.#notify(),
 		});
@@ -798,6 +818,34 @@ export class TableController {
 	requestCall(requests: Partial<Readonly<Record<Seat, Switches>>>): number {
 		if (this.#closed()) return 0;
 		return this.#replication?.requestCall(requests) ?? 0;
+	}
+
+	/**
+	 * Decides which seat may whisper to which, from the game state of this page. The table knows no game, so
+	 * until the page sets a rule no whisper is sent or taken.
+	 */
+	setWhisperRule(rule: (from: Seat, to: Seat) => boolean): void {
+		this.#whisperRule = rule;
+	}
+
+	/** The private messages that this page sent or received since it loaded; they are in no log. */
+	whispers(): readonly Whisper[] {
+		return this.#whispers.list();
+	}
+
+	/** A page of that seat has an open link to this page, so a whisper can reach it. */
+	whisperable(to: Seat): boolean {
+		return this.#whispers.reachable(to);
+	}
+
+	/** Sends `text` only to the page of the seat `to`, on the direct link. */
+	whisper(to: Seat, text: string): WhisperSent {
+		if (this.#closed()) return { ok: false, reason: "table is closed" };
+		return this.#whispers.send(to, text);
+	}
+
+	whisperAgain(id: number): void {
+		if (!this.#closed()) this.#whispers.again(id);
 	}
 
 	/** Submits one action as a host-managed bot through the host's normal game validation. */
@@ -1381,6 +1429,7 @@ export class TableController {
 		this.#seedWhenAlone();
 		this.#replication?.tick();
 		this.#checks.tick();
+		this.#whispers.tick();
 		this.#syncQuality();
 		this.#quality.tick();
 		mesh.seek(this.#missingSeats(mesh));

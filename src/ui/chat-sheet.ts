@@ -1,13 +1,25 @@
 import type { Translate } from "../i18n";
 import { readMark } from "./chat-model";
-import { type ChatHandlers, type ChatView, lineItem } from "./chat-panel";
+import {
+	address,
+	type ChatHandlers,
+	type ChatView,
+	lineItem,
+	pickable,
+	threadKey,
+} from "./chat-panel";
+import { recipientRow } from "./chat-recipients";
 import { button, el } from "./dom";
 import { TEXT } from "./model";
 
 export interface ChatSheet {
 	readonly element: HTMLDialogElement;
 	render(view: ChatView): void;
-	/** Opens the sheet with the field focused; the draft of the last opening is kept. */
+	/**
+	 * Opens the sheet with the field focused. A draft of the last opening is kept with its receiver, so a
+	 * text written for one player never turns into a message to the table. Without a draft the sheet starts
+	 * at Everyone.
+	 */
 	open(): void;
 }
 
@@ -75,11 +87,18 @@ export function chatSheet(
 		className: "chat-note",
 		attrs: { role: "status", "data-testid": "chat-sheet-note" },
 	});
+	let view: ChatView | undefined;
+	let drawn = "";
+	const to = recipientRow(t, "chat-sheet-to", () => {
+		refresh();
+		resize();
+	});
 	const body = el(
 		"div",
 		{ className: "chat-sheet-body" },
 		thread,
 		phrases,
+		to.element,
 		el("div", { className: "chat-sheet-compose" }, draft, send),
 		note,
 	);
@@ -92,19 +111,17 @@ export function chatSheet(
 		body,
 	);
 
-	let view: ChatView | undefined;
-	let drawn = "";
-
 	function resize(): void {
 		draft.style.height = "auto";
 		draft.style.height = `${draft.scrollHeight + 2}px`;
-		const empty = draft.value.trim() === "";
-		send.disabled = empty;
-		phrases.hidden = draft.value !== "";
+		const blocked = to.blocked() !== "";
+		send.disabled = blocked || draft.value.trim() === "";
+		phrases.hidden = blocked || draft.value !== "";
 	}
 
 	function submit(text: string): void {
-		if (text.trim() === "" || !handlers.send(text)) return;
+		if (text.trim() === "" || to.blocked() !== "") return;
+		if (!handlers.send(text, to.value())) return;
 		if (text === draft.value) draft.value = "";
 		resize();
 		element.close();
@@ -126,12 +143,27 @@ export function chatSheet(
 	function refresh(): void {
 		if (!view) return;
 		const { lines, seat } = view;
-		const key = lines.map((line) => `${line.key}:${line.state}`).join("|");
+		const key = threadKey(view);
 		if (key !== drawn) {
 			drawn = key;
-			thread.replaceChildren(...lines.map((line) => lineItem(line, seat, t)));
+			const actions = {
+				again: (id: number) => handlers.again(id),
+				pick: (from: typeof seat) => to.select(from),
+				pickable: pickable(view),
+			};
+			thread.replaceChildren(
+				...lines.map((line) => lineItem(line, seat, t, actions)),
+			);
 			thread.scrollTop = thread.scrollHeight;
 		}
+		to.render(view.recipients);
+		address(draft, to.name(), t);
+		draft.placeholder =
+			to.value() === null
+				? t("Say something to the table…")
+				: t("Whisper to {name}…", { name: to.name() });
+		send.dataset.audience = draft.dataset.audience;
+		resize();
 		note.textContent = view.note ?? "";
 		note.hidden = note.textContent === "";
 		if (!element.open) return;
@@ -163,6 +195,7 @@ export function chatSheet(
 		},
 		open() {
 			if (element.open) return;
+			if (draft.value === "") to.select(null);
 			element.showModal();
 			win.visualViewport?.addEventListener("resize", place);
 			win.visualViewport?.addEventListener("scroll", place);

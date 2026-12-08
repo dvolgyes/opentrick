@@ -9,6 +9,7 @@ import {
 import { botTiming } from "../bot/timing";
 import { type Board, boardStatus } from "../bridge/engine";
 import type { PointSystem } from "../bridge/hand-points";
+import { mayWhisper, type Secrets, secrets } from "../bridge/whisper-rule";
 import { type BuildInfo, formatBuildDate } from "../build";
 import { CallController } from "../call/call";
 import {
@@ -78,6 +79,7 @@ import {
 	chatLines,
 	NOTHING_READ,
 	readMark,
+	recipients,
 	unread,
 } from "./chat-model";
 import { type ChatHandlers, chatPanel } from "./chat-panel";
@@ -1013,8 +1015,23 @@ export function showRoom(
 
 	let chatError: string | undefined;
 	let chatRead = NOTHING_READ;
+	/**
+	 * Which cards are hidden now, from the state this page holds at the time of the call. An unreadable state
+	 * allows no whisper.
+	 */
+	function hidden(): Secrets | undefined {
+		const held = controller.view().table;
+		if (!held) return undefined;
+		const state = parseBridgeState(held.state, tableId);
+		if (!state) return undefined;
+		return secrets(state.board ? boardStatus(state.board) : undefined);
+	}
+	controller.setWhisperRule((from, to) => {
+		const now = hidden();
+		return now !== undefined && mayWhisper(now, from, to);
+	});
 	const chatHandlers: ChatHandlers = {
-		send(text) {
+		send(text, to) {
 			const check = checkMessageText(text);
 			if (!check.ok) {
 				chatError = deps.t("Not sent: {reason}.", { reason: check.reason });
@@ -1022,11 +1039,29 @@ export function showRoom(
 				return false;
 			}
 			chatError = undefined;
+			if (to !== null) {
+				const sent = controller.whisper(to, check.text);
+				if (!sent.ok)
+					chatError =
+						sent.reason === "not-allowed"
+							? deps.t("Partners cannot whisper during the deal.")
+							: sent.reason === "not-connected"
+								? deps.t("{name} is not connected.", {
+										name: chatNames?.[to] ?? to,
+									})
+								: deps.t("Not sent: {reason}.", { reason: sent.reason });
+				render();
+				return sent.ok;
+			}
 			submit(chatPayload(tableId, check.text), (reason) => {
 				chatError = deps.t("Not sent: {reason}", { reason });
 			});
 			render();
 			return true;
+		},
+		again(id) {
+			controller.whisperAgain(id);
+			render();
 		},
 		read(mark) {
 			chatRead = mark;
@@ -2002,7 +2037,14 @@ export function showRoom(
 				entries: controller.entries(),
 				pending: model.pending,
 			},
-			[],
+			controller.whispers(),
+		);
+		const now = hidden();
+		const to = recipients(
+			seat,
+			config.names,
+			(other) => controller.whisperable(other),
+			(other) => now !== undefined && mayWhisper(now, seat, other),
 		);
 		chatNames = config.names;
 		if (
@@ -2019,8 +2061,8 @@ export function showRoom(
 			chatError === undefined && model.send.hint === undefined
 				? {}
 				: { note: chatError ?? deps.t(model.send.hint ?? "") };
-		chat.render({ seat, lines, mark: chatRead, ...note });
-		sheet.render({ seat, lines, mark: chatRead, ...note });
+		chat.render({ seat, lines, mark: chatRead, recipients: to, ...note });
+		sheet.render({ seat, lines, mark: chatRead, recipients: to, ...note });
 		const fresh = unread(lines, seat, chatRead);
 		table.unread(fresh.count, (fresh.latest?.to ?? null) !== null);
 		memory?.update({

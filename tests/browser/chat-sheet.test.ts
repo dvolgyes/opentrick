@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import "../../src/ui/style.css";
 import { englishTranslator } from "../../src/i18n";
+import type { Seat } from "../../src/protocol";
 import {
 	type ChatLine,
 	NOTHING_READ,
@@ -33,12 +34,18 @@ function line(seq: number, name: string, text: string): ChatLine {
 
 const LINES = [line(1, "Anna", "Good luck all"), line(2, "Anna", "hello")];
 
-async function mount(send = vi.fn((_text: string) => true)) {
+const TO = [
+	{ seat: "W" as const, name: "Anna", allowed: true },
+	{ seat: "E" as const, name: "Cili", allowed: true },
+];
+
+async function mount(send = vi.fn((_text: string, _to: Seat | null) => true)) {
 	await page.viewport(390, 740);
 	const read = vi.fn<(mark: ReadMark) => void>();
-	const sheet = chatSheet(englishTranslator, window, { send, read });
+	const again = vi.fn<(id: number) => void>();
+	const sheet = chatSheet(englishTranslator, window, { send, read, again });
 	document.body.append(sheet.element);
-	sheet.render({ seat: "S", lines: LINES, mark: NOTHING_READ });
+	sheet.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 	const part = <T extends HTMLElement>(id: string): T => {
 		const node = sheet.element.querySelector<T>(`[data-testid='${id}']`);
 		if (!node) throw new Error(`${id} is missing`);
@@ -83,9 +90,54 @@ it("sends with the button, then closes, so one tap returns the player to the gam
 	expect(sendButton.disabled).toBe(false);
 	await userEvent.click(sendButton);
 
-	expect(send).toHaveBeenCalledWith("Well bid");
+	expect(send).toHaveBeenCalledWith("Well bid", null);
 	expect(sheet.element.open).toBe(false);
 	expect(draft.value).toBe("");
+});
+
+it("whispers to a selected player with a dashed field, keeps the receiver with a kept draft, and starts the next empty opening at everyone", async () => {
+	const { sheet, draft, sendButton, send } = await mount();
+	sheet.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: TO });
+	sheet.open();
+	const choice = (label: string): HTMLInputElement => {
+		const input = [
+			...sheet.element.querySelectorAll<HTMLLabelElement>(".chat-to-choice"),
+		]
+			.find((item) => item.textContent === label)
+			?.querySelector("input");
+		if (!input) throw new Error(`no choice ${label}`);
+		return input;
+	};
+	expect(choice("Everyone").checked).toBe(true);
+	const target = choice("Cili").closest("label") as HTMLElement;
+	expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+
+	await userEvent.click(target);
+	expect(draft.placeholder).toBe("Whisper to Cili…");
+	expect(getComputedStyle(draft).outlineStyle).toBe("dashed");
+	await userEvent.type(draft, "half");
+	await userEvent.keyboard("{Escape}");
+	expect(sheet.element.open).toBe(false);
+
+	sheet.open();
+	expect(choice("Cili").checked).toBe(true);
+	sheet.render({
+		seat: "S",
+		lines: LINES,
+		mark: NOTHING_READ,
+		recipients: TO.slice(0, 1),
+	});
+	expect(sendButton.disabled).toBe(true);
+	await userEvent.keyboard("{Enter}");
+	expect(send).not.toHaveBeenCalled();
+
+	sheet.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: TO });
+	await userEvent.click(sendButton);
+	expect(send).toHaveBeenCalledWith("half", "E");
+
+	sheet.open();
+	expect(choice("Everyone").checked).toBe(true);
+	expect(getComputedStyle(draft).outlineStyle).not.toBe("dashed");
 });
 
 it("sends with Enter and adds a line with Shift+Enter", async () => {
@@ -94,7 +146,7 @@ it("sends with Enter and adds a line with Shift+Enter", async () => {
 	await userEvent.type(draft, "one{Shift>}{Enter}{/Shift}two");
 	expect(send).not.toHaveBeenCalled();
 	await userEvent.keyboard("{Enter}");
-	expect(send).toHaveBeenCalledWith("one\ntwo");
+	expect(send).toHaveBeenCalledWith("one\ntwo", null);
 	expect(sheet.element.open).toBe(false);
 });
 
@@ -107,6 +159,7 @@ it("stays open with the draft and says why when the message is not sent", async 
 		seat: "S",
 		lines: LINES,
 		mark: NOTHING_READ,
+		recipients: [],
 		note: "Not sent: too long.",
 	});
 
@@ -154,7 +207,7 @@ it("offers one-tap phrases only while the draft is empty, with targets large eno
 	expect(phrases.getClientRects()).toHaveLength(1);
 
 	await userEvent.click(buttons[1] as HTMLButtonElement);
-	expect(send).toHaveBeenCalledWith("N1");
+	expect(send).toHaveBeenCalledWith("N1", null);
 	expect(sheet.element.open).toBe(false);
 });
 

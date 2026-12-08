@@ -52,6 +52,7 @@ const handlers: MeshHandlers = {
 	ctl: () => {},
 	log: () => {},
 	call: () => {},
+	whisper: () => {},
 	change: () => {},
 };
 

@@ -8,6 +8,7 @@ import {
 	parseCtl,
 	parseLog,
 	parseMesh,
+	parseWhisper,
 	WIRE_VERSION,
 	withinDepth,
 } from "../../src/p2p/wire";
@@ -315,17 +316,32 @@ const MESH: Case[] = [
 	["no links", { k: "links", peers: [] }, ["peers"]],
 ];
 
+const WHISPER: Case[] = [
+	[
+		"whisper",
+		{ k: "whisper", id: 7, to: "E", toGen: 1, fromGen: 2, text: "psst" },
+		["id", "to", "toGen", "fromGen", "text"],
+	],
+	[
+		"whisper-ack",
+		{ k: "whisper-ack", id: 7, to: "N", toGen: 2, fromGen: 1 },
+		["id", "to", "toGen", "fromGen"],
+	],
+];
+
 type Parse =
 	| typeof parseCtl
 	| typeof parseLog
 	| typeof parseCall
-	| typeof parseMesh;
+	| typeof parseMesh
+	| typeof parseWhisper;
 
 const CHANNELS: [string, Parse, Case[]][] = [
 	["opentrick-ctl", parseCtl, CTL],
 	["opentrick-log", parseLog, LOG],
 	["opentrick-call", parseCall, CALL],
 	["opentrick-mesh", parseMesh, MESH],
+	["opentrick-whisper", parseWhisper, WHISPER],
 ];
 
 /** A value of another JSON type than `value`. */
@@ -432,6 +448,16 @@ describe("channels", () => {
 			ok: false,
 			reason: "incompatible",
 		});
+	});
+
+	it("keep a whisper out of the control and log channels, so the host and the log never take one", () => {
+		const [, whisper] = WHISPER[0] ?? [];
+		if (!whisper) throw new Error("missing sample");
+		for (const parse of [parseCtl, parseLog, parseCall, parseMesh])
+			expect(parse(wire(whisper), TABLE)).toEqual({
+				ok: false,
+				reason: "incompatible",
+			});
 	});
 });
 
