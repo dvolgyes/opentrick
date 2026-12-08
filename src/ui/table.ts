@@ -1467,7 +1467,7 @@ export function tableSection(
 					});
 			}
 		},
-		{},
+		{ attrs: { title: t("Temporarily replace player with a bot") } },
 	);
 	const autoplayStatus = el("span", {
 		className: "player-autoplay-status visually-hidden",

@@ -270,6 +270,8 @@ test("a phone can retry bots left paused by an earlier version", async ({
 		await expect(page.getByTestId("bot-alert")).toBeHidden();
 		const retryShortcut = page.getByTestId("retry-bots-shortcut");
 		await expect(retryShortcut).toBeVisible();
+		await makeCall(page, "P");
+		await expect(page.getByTestId("table")).toHaveAttribute("data-at", "1");
 		const before = Number(
 			await page.getByTestId("table").getAttribute("data-at"),
 		);
@@ -323,6 +325,7 @@ test("a phone can retry after the local bot fails", async ({
 			});
 		});
 		await page.goto("/solo");
+		await makeCall(page, "P");
 		await expect(page.getByTestId("bot-alert")).toHaveText(
 			"The local bot failed.",
 		);
