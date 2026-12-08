@@ -1127,7 +1127,8 @@ export class HostEngine {
 			this.#localBots.has(bound.seat) &&
 			(bound.seat !== this.#deps.log.seat ||
 				seatRow(table, bound.seat).coverBoard !== undefined) &&
-			!fromLocalBot
+			!fromLocalBot &&
+			this.#deps.module.whileAutoplay?.(command.payload) !== true
 		)
 			return this.#result(
 				peer,

@@ -493,7 +493,21 @@ describe("host-local bots", () => {
 	});
 
 	it("lets a player return control after host autoplay and keeps their seat", async () => {
-		const rig = await new Rig().create();
+		const module = createBridgeModule(randomBelowFrom(() => 0));
+		const rig = await new Rig(module).create(CONFIG, {
+			...module.initialState(TABLE, CONFIG),
+			board: createBoard(1, DEAL),
+		});
+		const call = (n: number) => {
+			const board = parseBridgeState(rig.log.table?.state ?? {}, TABLE)?.board;
+			if (!board) throw new Error("missing board");
+			return rig.from(EAST, {
+				k: "cmd",
+				id: commandId(n),
+				gen,
+				payload: actionPayload(TABLE, board, { type: "call", call: "P" }),
+			});
+		};
 		const gen = await rig.seat(EAST, CLIENT_E, "E");
 		const holder = rig.row("E")?.holder;
 		rig.to(EAST);
@@ -514,10 +528,19 @@ describe("host-local bots", () => {
 		expect(rig.host.roster()?.bots).toContain("E");
 		// The player asked for the bot, so the player stays at the table, and can stay in the call.
 		expect(rig.host.roster()?.autoplaySeats).toEqual(["E"]);
-		await rig.command(EAST, 61, gen, "blocked while autoplay is on");
+		await call(61);
 		expect(rig.to(EAST)).toContainEqual(
-			expect.objectContaining({ id: commandId(61), status: "rejected" }),
+			expect.objectContaining({
+				id: commandId(61),
+				status: "rejected",
+				reason: "This seat is controlled by the host bot.",
+			}),
 		);
+		await rig.command(EAST, 63, gen, "talking while the bot plays");
+		expect(rig.to(EAST)).toContainEqual(
+			expect.objectContaining({ id: commandId(63), status: "accepted" }),
+		);
+		expect(rig.log.entries.at(-1)).toMatchObject({ seat: "E", kind: "cmd" });
 
 		await rig.from(EAST, { k: "autoplay-request", req: 2, enabled: false });
 		expect(rig.to(EAST)).toContainEqual({

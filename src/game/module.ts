@@ -48,4 +48,9 @@ export interface GameModule {
 		context: ApplyContext,
 		payload: unknown,
 	): ApplyResult;
+	/**
+	 * A command that a player may send while a bot plays the player's seat, such as a chat message. Without
+	 * this predicate the host bot takes every command of the seat.
+	 */
+	whileAutoplay?(payload: unknown): boolean;
 }

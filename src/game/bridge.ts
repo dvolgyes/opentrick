@@ -1388,6 +1388,7 @@ export function createBridgeModule(randomBelow: RandomBelow): GameModule {
 					return reject("unknown command type");
 			}
 		},
+		whileAutoplay: isChatCommand,
 	};
 }
 
