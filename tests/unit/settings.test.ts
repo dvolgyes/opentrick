@@ -10,6 +10,7 @@ import {
 	SUIT_COLOR_SCHEMES,
 	SUIT_FONT_SIZES,
 	settingsSaved,
+	showsBotChat,
 	writeSettings,
 } from "../../src/ui/settings";
 
@@ -50,6 +51,29 @@ describe("player settings", () => {
 			storage.setItem(key, invalid);
 			expect(readSettings(storage).videoQuality).toBe("low");
 		}
+	});
+
+	it("defaults bot messages to auto and stores each valid choice", () => {
+		const storage = memoryStorage();
+		const key = "opentrick.settings.bot-chat";
+		expect(readSettings(undefined).botChat).toBe("auto");
+		for (const botChat of ["on", "off", "auto"] as const) {
+			writeSettings(storage, { ...DEFAULT_SETTINGS, botChat });
+			expect(storage.getItem(key)).toBe(botChat);
+			expect(readSettings(storage).botChat).toBe(botChat);
+		}
+		for (const invalid of ["", "ON", "1", "__proto__"]) {
+			storage.setItem(key, invalid);
+			expect(readSettings(storage).botChat).toBe("auto");
+		}
+	});
+
+	it("shows bot messages on the desktop in auto, hides them on a phone, and follows an explicit choice", () => {
+		expect(showsBotChat("auto", "desktop")).toBe(true);
+		expect(showsBotChat("auto", "compact")).toBe(false);
+		expect(showsBotChat("auto", "sideways")).toBe(false);
+		expect(showsBotChat("on", "compact")).toBe(true);
+		expect(showsBotChat("off", "desktop")).toBe(false);
 	});
 
 	it("defaults the completed trick display to two seconds and the solo next-board button to visible", () => {
@@ -206,6 +230,7 @@ describe("player settings", () => {
 			trickDisplayMs: 2000,
 			trickWinnerPauseMs: 1000,
 			chatDisplayMs: 3000,
+			botChat: "auto",
 			soloAutoAdvance: false,
 			soloNextBoard: true,
 			hideBidBoxWhenWaiting: true,
@@ -286,6 +311,7 @@ describe("player settings", () => {
 			trickDisplayMs: 4000,
 			trickWinnerPauseMs: 1500,
 			chatDisplayMs: 5000,
+			botChat: "on",
 			soloAutoAdvance: true,
 			soloNextBoard: false,
 			hideBidBoxWhenWaiting: false,

@@ -117,7 +117,12 @@ import { pageTitle } from "./page-title";
 import { playerEditor } from "./player-editor";
 import { qualityMatrix } from "./quality-matrix";
 import { remoteAudio } from "./remote-audio";
-import { readSettings, type Settings, settingsSaved } from "./settings";
+import {
+	readSettings,
+	type Settings,
+	settingsSaved,
+	showsBotChat,
+} from "./settings";
 import { settingsDialog } from "./settings-dialog";
 import { siteLocation, sitePath } from "./site-path";
 import { tableSection } from "./table";
@@ -1503,7 +1508,9 @@ export function showRoom(
 	// The device class sets the layout: a desktop shows the scaled Full HD room, a phone held upright the compact table,
 	// and a phone held sideways the desktop table at the size of its screen, without videos.
 	// The page root carries the layout too, so that only a desktop page becomes the fixed Full HD canvas.
+	let pageLayout = deviceLayout;
 	const setRoomLayout = (value: Layout): void => {
+		pageLayout = value;
 		const form = value === "compact" ? "compact" : "desktop";
 		root.dataset.form = form;
 		room.dataset.form = form;
@@ -2030,6 +2037,7 @@ export function showRoom(
 			transcript.replaceChildren(...model.transcript.map(transcriptItem));
 			pending.replaceChildren(...model.pending.map(pendingItem));
 		}
+		const bots = showsBotChat(readSettings(deps.browser).botChat, pageLayout);
 		const lines = chatLines(
 			{
 				seat,
@@ -2038,7 +2046,7 @@ export function showRoom(
 				pending: model.pending,
 			},
 			controller.whispers(),
-		);
+		).filter((line) => bots || line.bot !== true);
 		const now = hidden();
 		const to = recipients(
 			seat,

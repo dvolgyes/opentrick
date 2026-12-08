@@ -7,6 +7,8 @@ import { languageSelect, saveLanguage } from "./language-control";
 import { BIDDER_NAMES } from "./model";
 import {
 	BAIZE_STRENGTHS,
+	BOT_CHATS,
+	type BotChat,
 	DEFAULT_SETTINGS,
 	PAPER_STRENGTHS,
 	readSettings,
@@ -78,6 +80,12 @@ const VIDEO_QUALITY_LABELS: Readonly<Record<VideoQuality, string>> = {
 	low: "Low",
 	normal: "Normal",
 	high: "High",
+};
+
+const BOT_CHAT_LABELS: Readonly<Record<BotChat, string>> = {
+	auto: "Automatic",
+	on: "On",
+	off: "Off",
 };
 
 const FLAG_LABELS = { ...TURN_LABELS, ...NETWORK_LABELS };
@@ -241,6 +249,13 @@ export function settingsDialog(
 				{ attrs: { value: quality } },
 				t(VIDEO_QUALITY_LABELS[quality]),
 			),
+		),
+	);
+	const botChat = el(
+		"select",
+		{ attrs: { id: "settings-bot-chat" } },
+		...BOT_CHATS.map((choice) =>
+			el("option", { attrs: { value: choice } }, t(BOT_CHAT_LABELS[choice])),
 		),
 	);
 	const cardPlayAnimation = el("input", { attrs: { type: "checkbox" } });
@@ -532,6 +547,12 @@ export function settingsDialog(
 			timing.trickWinnerPauseMs.element,
 			timing.chatDisplayMs.element,
 			el(
+				"div",
+				{ className: "settings-row" },
+				el("label", { attrs: { for: "settings-bot-chat" } }, t("Bot messages")),
+				botChat,
+			),
+			el(
 				"label",
 				{},
 				soloAutoAdvance,
@@ -726,6 +747,7 @@ export function settingsDialog(
 			playTurnText: flags.playTurnText.checked,
 			networkQuality: flags.networkQuality.checked,
 			videoQuality: videoQuality.value as VideoQuality,
+			botChat: botChat.value as BotChat,
 			voicebox: flags.voicebox.checked,
 			botAnimation: flags.botAnimation.checked,
 			guidePanel: biddingHelp.guidePanel.checked,
@@ -834,6 +856,7 @@ export function settingsDialog(
 				orientation[field].checked = settings[field];
 			relayChecks.checked = settings.relayChecks;
 			videoQuality.value = settings.videoQuality;
+			botChat.value = settings.botChat;
 			status.textContent = "";
 			save.disabled = false;
 			if (!element.open) element.showModal();

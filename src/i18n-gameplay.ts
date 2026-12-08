@@ -387,6 +387,17 @@ const rows: readonly Row[] = [
 		"Binnenkomend bericht tonen (seconden)",
 	],
 	[
+		"Bot messages",
+		"Bot-Nachrichten",
+		"Botok üzenetei",
+		"Bot-meldinger",
+		"Mensajes de los bots",
+		"Mensagens dos bots",
+		"Messages des bots",
+		"Messaggi dei bot",
+		"Berichten van bots",
+	],
+	[
 		"Whisper to you",
 		"Geflüstert an dich",
 		"Súgás neked",

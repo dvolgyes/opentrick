@@ -10,6 +10,7 @@ import {
 	isBotTimingMs,
 } from "../bot/timing";
 import { POINT_SYSTEMS, type PointSystem } from "../bridge/hand-points";
+import type { Layout } from "../call/device-class";
 import {
 	DEFAULT_VIDEO_QUALITY,
 	VIDEO_QUALITIES,
@@ -57,6 +58,15 @@ export type PaperStrength = (typeof PAPER_STRENGTHS)[number];
 
 export const SHADOW_STRENGTHS = ["0", "1", "2", "3", "4"] as const;
 export type ShadowStrength = (typeof SHADOW_STRENGTHS)[number];
+
+/** Bot remarks in the conversation: "auto" shows them on the desktop and hides them on a phone. */
+export const BOT_CHATS = ["auto", "on", "off"] as const;
+export type BotChat = (typeof BOT_CHATS)[number];
+
+/** True when this browser shows bot remarks in the given page layout; a phone held sideways is a phone. */
+export function showsBotChat(choice: BotChat, layout: Layout): boolean {
+	return choice === "auto" ? layout === "desktop" : choice === "on";
+}
 
 /**
  * Local preferences of one player, kept in this browser's local storage and never sent to the table.
@@ -113,6 +123,8 @@ export interface Settings extends BotTiming {
 	readonly trickWinnerPauseMs: number;
 	/** How long an arriving table message stays on the sender's tile or in the phone bubble. */
 	readonly chatDisplayMs: number;
+	/** Whether this browser shows the remarks of bots; players' messages always show. */
+	readonly botChat: BotChat;
 	/** Advance solo practice after its result countdown. */
 	readonly soloAutoAdvance: boolean;
 	/** Show the next-board action on solo results. */
@@ -163,6 +175,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	trickDisplayMs: 2000,
 	trickWinnerPauseMs: 1000,
 	chatDisplayMs: 3000,
+	botChat: "auto",
 	soloAutoAdvance: false,
 	soloNextBoard: true,
 	hideBidBoxWhenWaiting: true,
@@ -363,6 +376,7 @@ export function readSettings(storage: MaybeStorage): Settings {
 			VIDEO_QUALITIES,
 			DEFAULT_SETTINGS.videoQuality,
 		),
+		botChat: readChoice(read("bot-chat"), BOT_CHATS, DEFAULT_SETTINGS.botChat),
 		...flags,
 	};
 }
@@ -445,6 +459,8 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 		throw new Error("unknown shadow strength");
 	if (!VIDEO_QUALITIES.includes(settings.videoQuality))
 		throw new Error("unknown outgoing video quality");
+	if (!BOT_CHATS.includes(settings.botChat))
+		throw new Error("unknown bot message choice");
 	const write = (name: string, value: string): void => {
 		const key = PREFIX + name;
 		if (storage.getItem(key) === value) return;
@@ -460,6 +476,7 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 	write("trick-display-ms", String(settings.trickDisplayMs));
 	write("trick-winner-pause-ms", String(settings.trickWinnerPauseMs));
 	write("chat-display-ms", String(settings.chatDisplayMs));
+	write("bot-chat", settings.botChat);
 	for (const [field, name] of Object.entries(TIMING_KEYS))
 		write(name, String(timing[field as keyof BotTiming]));
 	write("points", settings.pointSystem);
