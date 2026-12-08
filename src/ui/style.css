@@ -6533,9 +6533,9 @@ body:has(main[data-screen="table"]) > .language-control {
 :is(.card[data-suit] .face, .played[data-suit]) {
 	background-image: var(--paper-texture);
 	background-repeat: repeat;
-	background-size: 384px 384px;
-	background-position: calc(var(--paper-x, 0) * -384px)
-		calc(var(--paper-y, 0) * -384px);
+	background-size: 1280px 1280px;
+	background-position: calc(var(--paper-x, 0) * -1280px)
+		calc(var(--paper-y, 0) * -1280px);
 }
 
 .suit-color-preview {

@@ -28,4 +28,39 @@ describe("paper grain", () => {
 		const positions = [...crops.values()].flatMap((set) => [...set]);
 		expect(new Set(positions).size).toBe(crops.size);
 	});
+
+	it("gives no two card faces any of the same paper", () => {
+		const { root } = renderView(sideHandView(), "desktop");
+		const faces = new Map<string, HTMLElement>();
+		for (const node of root.querySelectorAll<HTMLElement>(".card[data-suit]")) {
+			const face = node.querySelector<HTMLElement>(".face");
+			if (node.dataset.card && face) faces.set(node.dataset.card, face);
+		}
+		const crops = [...faces.entries()].map(([card, face]) => {
+			const style = getComputedStyle(face);
+			const [x = 0, y = 0] = style.backgroundPosition
+				.split(" ")
+				.map((part) => -Number.parseFloat(part));
+			return {
+				card,
+				x,
+				y,
+				w: face.offsetWidth,
+				h: face.offsetHeight,
+				tile: Number.parseFloat(style.backgroundSize),
+			};
+		});
+		expect(crops.length).toBeGreaterThan(10);
+		const gap = (a: number, b: number, tile: number) => {
+			const delta = Math.abs(a - b) % tile;
+			return Math.min(delta, tile - delta);
+		};
+		for (const [index, a] of crops.entries())
+			for (const b of crops.slice(index + 1)) {
+				const apart =
+					gap(a.x, b.x, a.tile) >= Math.max(a.w, b.w) ||
+					gap(a.y, b.y, a.tile) >= Math.max(a.h, b.h);
+				expect(apart, JSON.stringify([a, b])).toBe(true);
+			}
+	});
 });
