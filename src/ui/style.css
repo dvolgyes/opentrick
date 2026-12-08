@@ -3968,6 +3968,33 @@ button.call-join[data-in-call="true"] {
 	background: var(--sheet-bg);
 }
 
+/* A short title and close spacing keep the point count of each scale in view above the first section. */
+.side-guide .guide-content {
+	padding: 0.3rem 0.6rem;
+}
+
+.side-guide .guide-jumps {
+	padding-block: 0.15rem;
+}
+
+.side-guide .guide-jumps button {
+	padding-block: 0.1rem;
+	font-size: 0.75rem;
+}
+
+.side-guide .guide-content ul {
+	margin-block: 0.2rem;
+}
+
+.side-guide .guide-content h2 {
+	margin: 0.3rem 0 0.2rem;
+	font-size: 0.85rem;
+}
+
+.side-guide .guide-content p {
+	margin-block: 0.4rem;
+}
+
 /* The contract header: "1♣ by North · Anna", the largest type in the sidebar. */
 .contract-head {
 	display: flex;
@@ -4072,9 +4099,8 @@ main[data-screen="table"][data-form="desktop"] > .room > :not(.table-sidebar, .t
 }
 
 /*
- * The right column of the room page: the sidebar above the conversation. The sidebar keeps its height and scrolls
- * when the column is too short; the conversation takes the height that is left, so its thread has no lines while
- * the game information fills the column.
+ * The right column of the room page: the sidebar above the conversation. The conversation keeps the bottom quarter of
+ * the column; the sidebar takes the rest and scrolls when its content is taller, so the bidding guide has room.
  */
 .table-side {
 	display: contents;
@@ -4093,7 +4119,7 @@ main[data-screen="table"][data-form="desktop"] > .room > .table-side {
 }
 
 main[data-screen="table"][data-form="desktop"] > .room > .table-side > .table-sidebar {
-	flex: 0 1 auto;
+	flex: 1 1 0;
 	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
@@ -4103,10 +4129,12 @@ main[data-screen="table"][data-form="desktop"] > .room > .table-side > .table-si
 
 main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > .table-side > .chat-panel {
 	display: flex;
-	flex: 1 1 0;
+	flex: none;
 	flex-direction: column;
 	gap: 0.3rem;
-	min-height: min-content;
+	box-sizing: border-box;
+	height: 25%;
+	min-height: 0;
 	margin-top: 0.6rem;
 	padding: 0.5rem 0.5rem 0.5rem 0;
 	border-top: 1px solid var(--line);
@@ -4131,10 +4159,6 @@ main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > 
 /* Few lines sit beside the composer; a flex-end alignment would cut the scroll range of a long thread. */
 .chat-thread > :first-child {
 	margin-top: auto;
-}
-
-.chat-panel[data-expanded="true"] .chat-thread {
-	min-height: 8.6em;
 }
 
 .chat-line {

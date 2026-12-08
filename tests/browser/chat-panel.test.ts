@@ -232,19 +232,35 @@ it("offers to send an own whisper again when it was not delivered", async () => 
 	expect(again).toHaveBeenCalledWith(7);
 });
 
-it("gives the thread no lines while the sidebar fills the column, and shows what is new in the composer", async () => {
-	const { panel, thread, draft, sidebar, read } = await mount(1400);
+/** The conversation is the bottom quarter of the 1080px column. */
+function quarter(panel: { element: HTMLElement }): void {
+	const box = panel.element.getBoundingClientRect();
+	expect(box.height).toBeCloseTo(1080 / 4, 0);
+	expect(box.bottom).toBeCloseTo(1080, 0);
+}
+
+it("keeps the conversation in the bottom quarter while a taller sidebar scrolls above it", async () => {
+	const { panel, thread, draft, sidebar } = await mount(1400);
 	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
-	expect(thread.clientHeight).toBe(0);
-	expect(draft.getBoundingClientRect().bottom).toBeLessThanOrEqual(1080);
-	expect(draft.getBoundingClientRect().height).toBeGreaterThan(30);
+	quarter(panel);
+	expect(sidebar.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+		panel.element.getBoundingClientRect().top,
+	);
 	expect(sidebar.scrollHeight).toBeGreaterThan(sidebar.clientHeight);
-	expect(draft.placeholder).toBe("2 new · Anna: hello");
-	expect(read).not.toHaveBeenCalled();
+	expect(thread.clientHeight).toBeGreaterThan(0);
+	expect(draft.getBoundingClientRect().height).toBeGreaterThan(30);
 });
 
-it("shows the last messages in the height that the sidebar leaves free and marks them as read", async () => {
+it("gives a short sidebar the free height and keeps the conversation in the bottom quarter", async () => {
+	const { panel, sidebar } = await mount(100);
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
+
+	quarter(panel);
+	expect(sidebar.getBoundingClientRect().height).toBeGreaterThan(1080 / 2);
+});
+
+it("shows the last messages above the composer and marks them as read", async () => {
 	const { panel, thread, draft, read } = await mount(400);
 	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
@@ -260,11 +276,12 @@ it("shows the last messages in the height that the sidebar leaves free and marks
 	expect(draft.placeholder).toBe("Say something to the table…");
 });
 
-it("expands the thread to six lines while the composer has focus, and Escape returns to the game", async () => {
+it("shows six lines in the bottom quarter while the composer has focus, and Escape returns to the game", async () => {
 	const { panel, thread, draft, read } = await mount(1400);
 	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
 
 	panel.focus();
+	quarter(panel);
 	const lineHeight = Number.parseFloat(getComputedStyle(thread).lineHeight);
 	expect(thread.clientHeight).toBeGreaterThanOrEqual(6 * lineHeight);
 	expect(draft.getBoundingClientRect().bottom).toBeLessThanOrEqual(1080);
@@ -272,7 +289,21 @@ it("expands the thread to six lines while the composer has focus, and Escape ret
 
 	await userEvent.keyboard("{Escape}");
 	expect(document.activeElement).not.toBe(draft);
-	expect(thread.clientHeight).toBe(0);
+	quarter(panel);
+});
+
+it("keeps a long draft inside the bottom quarter by shortening the thread", async () => {
+	const { panel, thread, draft } = await mount(1400);
+	panel.render({ seat: "S", lines: LINES, mark: NOTHING_READ, recipients: [] });
+
+	panel.focus();
+	await userEvent.keyboard(
+		"one{Shift>}{Enter}{/Shift}two{Shift>}{Enter}{/Shift}three{Shift>}{Enter}{/Shift}four",
+	);
+	quarter(panel);
+	const box = panel.element.getBoundingClientRect();
+	expect(draft.getBoundingClientRect().bottom).toBeLessThanOrEqual(box.bottom);
+	expect(thread.getBoundingClientRect().top).toBeGreaterThanOrEqual(box.top);
 });
 
 it("sends with Enter, adds a line with Shift+Enter, and keeps a draft that was not sent", async () => {
