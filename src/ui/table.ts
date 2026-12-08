@@ -3041,6 +3041,7 @@ export function tableSection(
 			"--board-card-shadow",
 		])
 			moving.style.setProperty(name, computed.getPropertyValue(name));
+		moving.style.setProperty("--paper-scale", String(scale));
 		const face = target.cloneNode(true) as HTMLElement;
 		Object.assign(face.style, {
 			left: "0",
@@ -3316,6 +3317,10 @@ export function tableSection(
 				"--board-card-shadow",
 			])
 				clone.style.setProperty(name, computed.getPropertyValue(name));
+			clone.style.setProperty(
+				"--paper-scale",
+				String(board.offsetWidth > 0 ? boardRect.width / board.offsetWidth : 1),
+			);
 			const x = rect.left + rect.width / 2 - cardWidth / 2 - boardRect.left;
 			const y = rect.top + rect.height / 2 - cardHeight / 2 - boardRect.top;
 			Object.assign(clone.style, {

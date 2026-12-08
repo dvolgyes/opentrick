@@ -6529,13 +6529,18 @@ body:has(main[data-screen="table"]) > .language-control {
 	background-color: var(--sheet-bg);
 }
 
-/* Transparent paper grain keeps the card surface colour from the selected theme. */
+/*
+ * Transparent paper grain keeps the card surface colour from the selected theme. A card in flight or in a collected
+ * trick lies outside the scaled table, so it takes the table's scale as --paper-scale and keeps the grain it shows on
+ * the table.
+ */
 :is(.card[data-suit] .face, .played[data-suit]) {
+	--paper-tile: calc(1280px * var(--paper-scale, 1));
 	background-image: var(--paper-texture);
 	background-repeat: repeat;
-	background-size: 1280px 1280px;
-	background-position: calc(var(--paper-x, 0) * -1280px)
-		calc(var(--paper-y, 0) * -1280px);
+	background-size: var(--paper-tile) var(--paper-tile);
+	background-position: calc(var(--paper-x, 0) * -1 * var(--paper-tile))
+		calc(var(--paper-y, 0) * -1 * var(--paper-tile));
 }
 
 .suit-color-preview {

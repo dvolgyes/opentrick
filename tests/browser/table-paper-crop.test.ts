@@ -1,8 +1,31 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../src/ui/style.css";
-import { renderView, sideHandView } from "./table-mobile-play-fixtures";
+import {
+	playView,
+	renderView,
+	sideHandView,
+} from "./table-mobile-play-fixtures";
 
-afterEach(() => document.body.replaceChildren());
+/** A mouse and full motion, whatever pointer or motion state an earlier test file left in the shared browser. */
+function animate(): void {
+	const native = window.matchMedia.bind(window);
+	const fixed = new Map([
+		["(any-pointer: fine)", true],
+		["(prefers-reduced-motion: reduce)", false],
+	]);
+	vi.spyOn(window, "matchMedia").mockImplementation((query) => {
+		const matches = fixed.get(query);
+		return matches === undefined
+			? native(query)
+			: ({ matches } as MediaQueryList);
+	});
+}
+
+afterEach(() => {
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+	document.body.replaceChildren();
+});
 
 describe("paper grain", () => {
 	it("shows each card face its own crop of the paper, the same crop wherever the card lies", () => {
@@ -63,4 +86,102 @@ describe("paper grain", () => {
 				expect(apart, JSON.stringify([a, b])).toBe(true);
 			}
 	});
+
+	it("keeps the same paper on a card in flight and after it lands on a scaled table", () => {
+		vi.useFakeTimers();
+		animate();
+		const base = { ...playView(), trick: undefined };
+		const { root, section } = renderView(base, "desktop");
+		root.style.transformOrigin = "0 0";
+		root.style.transform = "scale(0.5)";
+		section.render({
+			...base,
+			at: base.at + 1,
+			trick: {
+				finished: false,
+				cards: [
+					{
+						seat: "N",
+						position: "bottom",
+						card: "SA",
+						text: "♠A",
+						rank: "A",
+						symbol: "♠",
+					},
+				],
+			},
+		});
+		const flying = document.querySelector<HTMLElement>(".card-flight .played");
+		const landed = root.querySelector<HTMLElement>(".trick .played");
+		if (!flying || !landed) throw new Error("the flight did not start");
+		expectHalfPaper(paper(flying), paper(landed));
+		section.dispose();
+	});
+
+	it("keeps the same paper on the cards of a trick while they are collected from a scaled table", () => {
+		vi.useFakeTimers();
+		animate();
+		const base = playView();
+		const { root, section } = renderView(base, "desktop");
+		root.style.transformOrigin = "0 0";
+		root.style.transform = "scale(0.5)";
+		const played = base.trick?.cards[0];
+		if (!played) throw new Error("the trick fixture has no card");
+		const trick = {
+			cards: [
+				{ ...played, seat: "E", position: "left" },
+				{ ...played, seat: "S", position: "top", card: "S2", text: "♠2" },
+				{ ...played, seat: "W", position: "right", card: "S3", text: "♠3" },
+				{ ...played, seat: "N", position: "bottom", card: "S4", text: "♠4" },
+			],
+			finished: true,
+		} as const;
+		section.render({ ...base, at: 7, trick: { ...trick, finished: false } });
+		const landed = new Map(
+			[...root.querySelectorAll<HTMLElement>(".trick .played")].map((node) => [
+				node.dataset.card,
+				paper(node),
+			]),
+		);
+		section.render({
+			...base,
+			at: 8,
+			trick,
+			completedTrick: {
+				...trick,
+				index: 1,
+				winner: "N",
+				winnerPosition: "bottom",
+				winnerName: "",
+			},
+		});
+		const collected = [
+			...document.querySelectorAll<HTMLElement>(
+				".trick-collection-overlay .played",
+			),
+		];
+		expect(collected).toHaveLength(4);
+		for (const card of collected) {
+			const original = landed.get(card.dataset.card);
+			if (!original)
+				throw new Error(`${card.dataset.card} was not on the table`);
+			expectHalfPaper(paper(card), original);
+		}
+		section.dispose();
+	});
 });
+
+/** The paper tile size and crop, in CSS pixels. */
+function paper(node: HTMLElement): number[] {
+	const style = getComputedStyle(node);
+	return [style.backgroundSize, style.backgroundPosition]
+		.join(" ")
+		.split(" ")
+		.map(Number.parseFloat);
+}
+
+/** A copy outside a table scaled by one half shows the paper of the card on the table at the same screen size. */
+function expectHalfPaper(copy: number[], original: number[]): void {
+	for (const [index, value] of copy.entries())
+		expect(value).toBeCloseTo((original[index] ?? Number.NaN) / 2, 1);
+}
