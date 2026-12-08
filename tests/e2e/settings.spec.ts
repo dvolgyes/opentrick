@@ -592,9 +592,9 @@ for (const [layout, viewport] of [
 	});
 }
 
-/** The spread of the brightness at the bottom of the right panel, below its controls: 0 on a plain colour. */
+/** The spread of the brightness in the right column, in the empty thread below the panel's controls: 0 on a plain colour. */
 async function panelGrain(page: Page): Promise<number> {
-	const box = await page.locator(".table-sidebar").boundingBox();
+	const box = await page.getByTestId("chat-thread").boundingBox();
 	if (!box) throw new Error("the right panel is not shown");
 	const shot = await page.screenshot({
 		clip: {

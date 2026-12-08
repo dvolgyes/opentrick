@@ -72,6 +72,8 @@ import type { CallDisplay, RemoteCallPresence } from "./call-model";
 import { CallPresenceTimeout } from "./call-presence";
 import { callRequestDialog } from "./call-request";
 import { cameraSetup } from "./camera-setup";
+import { chatLines, NOTHING_READ } from "./chat-model";
+import { chatPanel } from "./chat-panel";
 // The Debug button is hidden for now; uncomment every "Debug button" block to restore it.
 // import { debugExport, pageAddress } from "./debug-export";
 import type { AppDeps, Dispose, Navigation } from "./deps";
@@ -997,6 +999,46 @@ export function showRoom(
 		render();
 	});
 
+	let chatError: string | undefined;
+	let chatRead = NOTHING_READ;
+	const chat = chatPanel(deps.t, {
+		send(text) {
+			const check = checkMessageText(text);
+			if (!check.ok) {
+				chatError = deps.t("Not sent: {reason}.", { reason: check.reason });
+				render();
+				return false;
+			}
+			chatError = undefined;
+			submit(chatPayload(tableId, check.text), (reason) => {
+				chatError = deps.t("Not sent: {reason}", { reason });
+			});
+			render();
+			return true;
+		},
+		read(mark) {
+			chatRead = mark;
+		},
+	});
+	/** The slash key moves the keyboard to the composer, unless the player types in a field or a dialog is open. */
+	const onChatKey = (event: KeyboardEvent): void => {
+		if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey)
+			return;
+		const target = event.target;
+		if (
+			target instanceof HTMLElement &&
+			(target.isContentEditable ||
+				target.matches("input, textarea, select") ||
+				target.closest("dialog") !== null)
+		)
+			return;
+		if (document.querySelector("dialog[open]") !== null) return;
+		if (!chat.element.checkVisibility()) return;
+		event.preventDefault();
+		chat.focus();
+	};
+	document.addEventListener("keydown", onChatKey);
+
 	const release = (target: Seat): void => {
 		confirming = undefined;
 		releaseError = controller.release(target)
@@ -1380,7 +1422,7 @@ export function showRoom(
 			table.element,
 		),
 		audio.element,
-		table.sidebar,
+		el("div", { className: "table-side" }, table.sidebar, chat.element),
 		// A diagnostic and test probe, not a player feature: the CSS keeps it off screen (`.room-extra`), and the
 		// e2e tests use its chat and seat release controls through the DOM (tests/e2e/room.ts).
 		el(
@@ -1929,6 +1971,22 @@ export function showRoom(
 			transcript.replaceChildren(...model.transcript.map(transcriptItem));
 			pending.replaceChildren(...model.pending.map(pendingItem));
 		}
+		chat.render({
+			seat,
+			lines: chatLines(
+				{
+					seat,
+					names: config.names,
+					entries: controller.entries(),
+					pending: model.pending,
+				},
+				[],
+			),
+			mark: chatRead,
+			...(chatError === undefined && model.send.hint === undefined
+				? {}
+				: { note: chatError ?? deps.t(model.send.hint ?? "") }),
+		});
 		memory?.update({
 			records: state?.media,
 			outbox: view.outbox.map((item) => item.payload),
@@ -2381,6 +2439,7 @@ export function showRoom(
 
 	return () => {
 		disposed = true;
+		document.removeEventListener("keydown", onChatKey);
 		if (invitationTimer !== undefined) window.clearTimeout(invitationTimer);
 		if (replacementChannel) void replacementChannel.leave();
 		replacementChannel = undefined;

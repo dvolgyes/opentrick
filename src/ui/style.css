@@ -3910,6 +3910,7 @@ button.call-join[data-in-call="true"] {
 
 /* The right panel and the call settings are sheets with the sheet ink; their controls follow the sheet. */
 .table-sidebar,
+.chat-panel,
 .call-panel {
 	--panel: var(--sheet-bg);
 	--fg: var(--sheet-fg);
@@ -4066,8 +4067,146 @@ main[data-screen="table"][data-form="desktop"] > .room {
 	align-items: start;
 }
 
-main[data-screen="table"][data-form="desktop"] > .room > :not(.table-sidebar) {
+main[data-screen="table"][data-form="desktop"] > .room > :not(.table-sidebar, .table-side) {
 	grid-column: 1;
+}
+
+/*
+ * The right column of the room page: the sidebar above the conversation. The sidebar keeps its height and scrolls
+ * when the column is too short; the conversation takes the height that is left, so its thread has no lines while
+ * the game information fills the column.
+ */
+.table-side {
+	display: contents;
+}
+
+.chat-panel {
+	display: none;
+}
+
+main[data-screen="table"][data-form="desktop"] > .room > .table-side {
+	grid-column: 2;
+	grid-row: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+main[data-screen="table"][data-form="desktop"] > .room > .table-side > .table-sidebar {
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	padding-inline-end: 0.5rem;
+}
+
+main[data-screen="table"][data-form="desktop"] > .room[data-layout="desktop"] > .table-side > .chat-panel {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-height: min-content;
+	margin-top: 0.6rem;
+	padding: 0.5rem 0.5rem 0.5rem 0;
+	border-top: 1px solid var(--line);
+	font-size: 0.75rem;
+	line-height: 1.4;
+}
+
+.chat-thread {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	gap: 0.2rem;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	list-style: none;
+}
+
+/* Few lines sit beside the composer; a flex-end alignment would cut the scroll range of a long thread. */
+.chat-thread > :first-child {
+	margin-top: auto;
+}
+
+.chat-panel[data-expanded="true"] .chat-thread {
+	min-height: 8.6em;
+}
+
+.chat-line {
+	display: grid;
+	flex: none;
+	grid-template-columns: 4.2em minmax(0, 1fr);
+	column-gap: 0.5em;
+}
+
+.chat-from {
+	overflow: hidden;
+	font-weight: 700;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.chat-text {
+	unicode-bidi: isolate;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.chat-status {
+	display: block;
+	color: var(--muted);
+	font-size: 0.85em;
+}
+
+.chat-line[data-state="not-sent"] .chat-status,
+.chat-line[data-state="not-delivered"] .chat-status {
+	color: var(--red-suit);
+	font-weight: 600;
+}
+
+.chat-draft {
+	display: block;
+	flex: none;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 2.2rem;
+	max-height: 6.5em;
+	padding: 0.45rem 0.6rem;
+	border-radius: 0.4rem;
+	resize: none;
+}
+
+.chat-draft::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+.chat-panel:not([data-unread="0"]) .chat-draft::placeholder {
+	color: var(--fg);
+	font-weight: 600;
+}
+
+.chat-draft:focus-visible {
+	border-color: var(--accent);
+	outline: 2px solid var(--accent);
+	outline-offset: -1px;
+}
+
+.chat-keys,
+.chat-note {
+	flex: none;
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.85em;
+}
+
+.chat-panel:not([data-expanded="true"]) .chat-keys {
+	display: none;
 }
 
 /* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
