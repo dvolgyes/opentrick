@@ -4328,6 +4328,7 @@ export function tableSection(
 			);
 			if (view.phase !== "auction")
 				placeChildren(bidsFold, bidsTitle, bidHistory);
+			else bidsFold.remove();
 		}
 		// A phone held sideways has no call box and no video tiles, so the call buttons and the bot switches go to the
 		// top of the sidebar.

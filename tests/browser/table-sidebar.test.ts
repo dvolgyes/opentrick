@@ -24,9 +24,13 @@ function parts(root: ParentNode) {
 
 it("folds the desktop bidding history when play starts and keeps the player's choice until the next auction", () => {
 	const { root, section } = renderView(auctionView(), "desktop");
-	const { history } = parts(document);
+	const history = document.querySelector<HTMLElement>(
+		"[data-testid='bid-history']",
+	);
+	if (!history) throw new Error("bid history is missing");
 	expect(root.contains(history)).toBe(true);
 	expect(history.checkVisibility()).toBe(true);
+	expect(root.querySelector("[data-testid='bid-history-fold']")).toBeNull();
 
 	section.render(playView());
 	const { fold, title } = parts(section.sidebar);
@@ -42,6 +46,7 @@ it("folds the desktop bidding history when play starts and keeps the player's ch
 
 	section.render(auctionView());
 	expect(root.contains(history)).toBe(true);
+	expect(fold.isConnected).toBe(false);
 	section.render(playView());
 	expect(fold.open).toBe(false);
 });
