@@ -6,6 +6,7 @@ import {
 	HostBotRunner,
 	type HostBotSettings,
 } from "../bot/host-runner";
+import { BotTalk } from "../bot/talk";
 import { botTiming } from "../bot/timing";
 import { type Board, boardStatus } from "../bridge/engine";
 import type { PointSystem } from "../bridge/hand-points";
@@ -1612,6 +1613,7 @@ export function showRoom(
 			},
 			new BrowserPlayEngine({ assets: botAssets }),
 			new BrowserBidder(botAssets),
+			new BotTalk(controller, window, Math.random),
 		);
 		runner.setPlayBlocked(table.playPresentationActive());
 		// A reload after a pause starts the runner paused, so it restores the bot seats without playing.

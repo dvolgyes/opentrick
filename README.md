@@ -41,6 +41,10 @@ During a deal, partners cannot whisper to each other; the dummy can whisper to a
 An arriving message replaces the sender's video picture on a desktop, or appears as a bubble over the phone top bar.
 The bubble disappears after the time set in **Settings → Gameplay → Show an arriving message (seconds)** (3 seconds by default), or at your next tap or key.
 A player whose seat is on autoplay can still chat.
+Bots greet the table, comment on a finished board, and yawn at a player who takes more than 20 seconds to play a card.
+A bot never reads a message and never comments on cards that are still hidden.
+**Settings → Gameplay → Bot messages** chooses whether this browser shows bot messages: **Automatic** shows them on a desktop and hides them on a phone.
+Players' messages always show.
 
 Private games support optional audio and video calls.
 Select **Join call** to review what you send and receive, then confirm.

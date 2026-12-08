@@ -39,6 +39,12 @@ export interface HostBotSettings extends Partial<BotTiming> {
 	readonly cardPlayDurationMs?: number;
 }
 
+/** The bots' table talk, which runs while the runner runs. */
+export interface Talk {
+	start(): void;
+	stop(): void;
+}
+
 export function configuredBotSeats(config: RoomConfig): Seat[] {
 	return SEATS.filter((seat) => config.botSetup?.seats.includes(seat) === true);
 }
@@ -64,6 +70,7 @@ export class HostBotRunner {
 		| { key: string; action: Extract<Action, { type: "play" }>; seat: Seat }
 		| undefined;
 	readonly #seatOverrides = new Map<Seat, boolean>();
+	readonly #talk: Talk | undefined;
 
 	constructor(
 		controller: TableController,
@@ -71,6 +78,7 @@ export class HostBotRunner {
 		onError: () => void = () => {},
 		playEngine: PlayChooser = new BrowserPlayEngine(),
 		bidEngine: BidChooser = new BrowserBidder(),
+		talk?: Talk,
 	) {
 		this.#controller = controller;
 		this.#settings = {
@@ -82,6 +90,7 @@ export class HostBotRunner {
 		this.#onError = onError;
 		this.#playEngine = playEngine;
 		this.#bidEngine = bidEngine;
+		this.#talk = talk;
 	}
 
 	async start(requiredSeats: readonly Seat[] = []): Promise<boolean> {
@@ -95,6 +104,7 @@ export class HostBotRunner {
 		if (!(await this.#controller.activateBots(seats))) return false;
 		this.#unsubscribe = this.#controller.onChange(() => this.#schedule());
 		this.#schedule();
+		if (!this.#stopped) this.#talk?.start();
 		return true;
 	}
 
@@ -106,6 +116,7 @@ export class HostBotRunner {
 		this.#playEngine.stop();
 		this.#bidEngine.stop();
 		this.#unsubscribe?.();
+		this.#talk?.stop();
 	}
 
 	pause(): void {
@@ -494,6 +505,6 @@ export class HostBotRunner {
 }
 
 /** True while an undo, a claim or a reset waits for answers; the host refuses calls and cards until then. */
-function requestWaiting(state: BridgeState | undefined): boolean {
+export function requestWaiting(state: BridgeState | undefined): boolean {
 	return Boolean(state?.claim || state?.undo || state?.reset);
 }

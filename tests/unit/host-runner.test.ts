@@ -92,7 +92,7 @@ const NORTH_DUMMY = [
 ];
 
 /** A host page at North whose bots sit East and West; sendBot records each bot's message. */
-function hostAt(state: JsonObject) {
+function hostAt(state: JsonObject, talk?: { start(): void; stop(): void }) {
 	const sendBot = vi.fn(async (_seat: Seat, _payload: JsonObject) => ({
 		ok: true as const,
 	}));
@@ -110,7 +110,15 @@ function hostAt(state: JsonObject) {
 		send: async () => ({ ok: true }),
 		sendBot,
 	} as unknown as TableController;
-	return { runner: new HostBotRunner(controller, SETTINGS), sendBot };
+	const runner = new HostBotRunner(
+		controller,
+		SETTINGS,
+		undefined,
+		undefined,
+		undefined,
+		talk,
+	);
+	return { runner, sendBot };
 }
 
 /**
@@ -849,5 +857,17 @@ describe("bot pacing", () => {
 		await vi.advanceTimersByTimeAsync(1000);
 		expect(former.state()?.board?.cards).toHaveLength(2);
 		former.runner.stop();
+	});
+});
+
+describe("host bot talk", () => {
+	it("starts the bots' table talk with the runner and stops it with the runner", async () => {
+		const talk = { start: vi.fn(), stop: vi.fn() };
+		const { runner } = hostAt(tableState([]), talk);
+		expect(await runner.start()).toBe(true);
+		expect(talk.start).toHaveBeenCalledTimes(1);
+		expect(talk.stop).not.toHaveBeenCalled();
+		runner.stop();
+		expect(talk.stop).toHaveBeenCalledTimes(1);
 	});
 });
