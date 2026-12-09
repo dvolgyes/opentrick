@@ -69,21 +69,7 @@ export interface Hello {
 	readonly seat?: Seat;
 	readonly gen?: number;
 	readonly pos?: Position;
-	/** Read by no current host; see HELLO_FEATURES. */
-	readonly features?: readonly string[];
 }
-
-/** Hosts from before 2026-12-09 refuse a page that does not announce these; such a host reloads when it meets this build. */
-export const HELLO_FEATURES = [
-	"community-v1",
-	"bridge-undo-v1",
-	"bridge-claim-v1",
-	"bridge-claim-none-v1",
-	"bridge-claim-any-turn-v1",
-	"bridge-reset-v1",
-	"client-report-v1",
-	"call-request-v1",
-] as const;
 
 /** Exchanged directly whenever a peer connection opens, independently of host election. */
 interface BuildDate {
@@ -588,18 +574,6 @@ function isReason(value: unknown): value is string {
 	);
 }
 
-function parseFeatures(value: unknown): readonly string[] | undefined {
-	if (!Array.isArray(value) || value.length > 8) return undefined;
-	if (
-		!value.every(
-			(item) => typeof item === "string" && /^[a-z0-9-]{1,32}$/.test(item),
-		) ||
-		new Set(value).size !== value.length
-	)
-		return undefined;
-	return [...value];
-}
-
 function isOneOf<T extends string>(
 	values: readonly T[],
 	value: unknown,
@@ -933,15 +907,13 @@ const parseHello: Parser<Hello> = (value) => {
 	const pair = parseSeatPair(value);
 	if (pair === undefined) return undefined;
 	const pos = optionalField(value, "pos", parsePosition);
-	const features = optionalField(value, "features", parseFeatures);
-	if (pos === undefined || features === undefined) return undefined;
+	if (pos === undefined) return undefined;
 	return {
 		k: "hello",
 		b,
 		client,
 		...pair,
 		...(pos === null ? {} : { pos }),
-		...(features === null ? {} : { features }),
 	};
 };
 

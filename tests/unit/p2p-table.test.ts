@@ -401,7 +401,6 @@ describe("offline host recovery", () => {
 			k: "hello",
 			b: LINK_VERSION,
 			client: "clientW-0123456789abcd",
-			features: [],
 		});
 		await settle();
 		rig.handlers?.ctl(peer, { k: "claim-seat", req: 1, seat: "W" });
@@ -822,7 +821,6 @@ describe("table controller after a failed seat claim", () => {
 			k: "hello",
 			b: LINK_VERSION,
 			client: "clientS-0123456789abcd",
-			features: [],
 		});
 		await settle();
 		rig.handlers?.ctl(SOUTH, { k: "claim-seat", req: 1, seat: "S" });

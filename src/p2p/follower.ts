@@ -26,18 +26,17 @@ import type { Clock, Send } from "./ports";
 import type { TableRecord } from "./records";
 import type { StorageCode } from "./storage";
 import { type SyncOutcome, SyncRequest, samePosition } from "./sync";
-import {
-	type CtlMessage,
-	type Entry,
-	type EntryMessage,
-	type GoneReason,
-	HELLO_FEATURES,
-	type Lobby,
-	type LogMessage,
-	type ReleaseResult,
-	type Roster,
-	type SeatResult,
-	type Welcome,
+import type {
+	CtlMessage,
+	Entry,
+	EntryMessage,
+	GoneReason,
+	Lobby,
+	LogMessage,
+	ReleaseResult,
+	Roster,
+	SeatResult,
+	Welcome,
 } from "./wire";
 
 /**
@@ -409,7 +408,6 @@ export class Follower {
 			k: "hello",
 			b: LINK_VERSION,
 			client: this.#deps.client,
-			features: HELLO_FEATURES,
 			...(binding ?? {}),
 			...(log?.table ? { pos: log.position() } : {}),
 		});
