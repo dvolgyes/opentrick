@@ -20,7 +20,9 @@ test("help explains the play options, invitations, calls, and recovery", async (
 	await expect(dialog).toContainText("automatically");
 	await expect(dialog).toContainText("disabled for all community games");
 	await expect(dialog).toContainText("This may change");
-	await expect(dialog).toContainText("same browser");
+	await expect(dialog).toContainText(
+		"open the full table link in the same browser",
+	);
 	await expect(dialog).toContainText("eight hours");
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();

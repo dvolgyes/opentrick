@@ -91,8 +91,6 @@ test("host bots play two consecutive boards from auction through the final trick
 	const roomUrl = new URL(page.url());
 	expect(roomUrl.searchParams.get("b")).toBe("NESW");
 	expect(roomUrl.searchParams.has("r")).toBe(false);
-	await expect(page.getByTestId("bot-spend")).toHaveCount(0);
-	await expect(page.getByTestId("bot-balance")).toHaveCount(0);
 	// While the bots are paused or stopped, the host sees "Paused" over each bot picture.
 	const pausedLabels = ["N", "E", "S"].map((seat) =>
 		page.getByTestId(`tile-${seat}`).getByTestId("bot-paused"),

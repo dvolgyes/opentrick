@@ -98,7 +98,6 @@ describe("the Node bot command", () => {
 			{
 				env: {
 					...process.env,
-					OPENROUTER_API_KEY: "",
 					NODE_EXTRA_CA_CERTS: certPath,
 					VITE_TRACKER_URLS: "none",
 					VITE_MQTT_BROKER_URLS: "none",

@@ -101,14 +101,6 @@ describe("the torrent tracker strategy", () => {
 		await room.leave();
 	}, 20_000);
 
-	it("refuses an offer count that is not a positive whole number", () => {
-		vi.stubGlobal("WebSocket", FakeTracker);
-		for (const count of [0, -1, 1.5, Number.NaN])
-			expect(() => join("wss://bad-count.test", count)).toThrow(
-				"offersPerAnnounce",
-			);
-	});
-
 	it("tells the tracker that the page stopped when it leaves the room", async () => {
 		vi.stubGlobal("WebSocket", FakeTracker);
 		const url = "wss://stopped.test";

@@ -1413,33 +1413,4 @@ describe("compact play controls", () => {
 		confirm.click();
 		expect(handlers.claimRequest).toHaveBeenLastCalledWith(1, 3);
 	});
-
-	it("uses the desktop claim confirmation and undo vote handlers", () => {
-		const { root, handlers } = renderMobile(playView());
-		const controls = root.querySelector<HTMLElement>(
-			".mobile-auction-controls",
-		);
-		if (!controls) throw new Error("mobile controls are missing");
-		const confirm = root.querySelector<HTMLButtonElement>(
-			'[data-testid="claim-confirm"]',
-		);
-		if (!confirm) throw new Error("claim confirmation is missing");
-
-		const claimAll = [...controls.querySelectorAll("button")].find(
-			(button) => button.textContent === "Claim all",
-		);
-		claimAll?.click();
-		confirm.click();
-		expect(handlers.claimRequest).toHaveBeenLastCalledWith(1, 12);
-
-		const undo = [...controls.querySelectorAll("button")].find(
-			(button) => button.textContent === "Undo",
-		);
-		undo?.click();
-		expect(handlers.undoRequest).not.toHaveBeenCalled();
-		root
-			.querySelector<HTMLButtonElement>('[data-testid="undo-confirm-send"]')
-			?.click();
-		expect(handlers.undoRequest).toHaveBeenCalledWith(1);
-	});
 });

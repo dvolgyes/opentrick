@@ -7,8 +7,6 @@ import {
 	type Medium,
 	mediaPlan,
 	type Party,
-	PRESETS,
-	type PresetId,
 	type Switches,
 	setSwitch,
 } from "../../src/call/policy";
@@ -385,24 +383,6 @@ function expected(north: Party, east: Party, medium: Medium) {
 }
 
 describe("PeerLink video and asymmetric combinations (call/layout plan C6)", () => {
-	const pairs = PRESETS.flatMap((n) =>
-		PRESETS.map((e): [PresetId, PresetId] => [n.id, e.id]),
-	);
-
-	it.each(pairs)(
-		"N %s, E %s: both media follow the plan in one round",
-		async (n, e) => {
-			const north = party(n);
-			const east = party(e);
-			const pair = new Pair(north, east);
-			await settle();
-			expect(pair.rounds()).toEqual(["N"]);
-			for (const medium of MEDIA) {
-				expect(observed(pair, medium)).toEqual(expected(north, east, medium));
-			}
-		},
-	);
-
 	// The four switches are independent, so a side can also send only video or only audio (owner question,
 	// 2026-11-01): every combination of switches and forms, not only the presets.
 	const flags = [false, true];

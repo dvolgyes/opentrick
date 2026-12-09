@@ -212,6 +212,7 @@ test("1: four browsers sit down; North deals board 1 and each sees only their ow
 	await expectSeat(tab.E, "E", {
 		timeout: CONNECT_MS,
 	});
+	await expect(tab.E.getByTestId("pick-E")).toHaveCount(0);
 	// The host deals board 1 automatically once all four seats are present.
 	for (const seat of SEATS)
 		await expect(tab[seat].getByTestId("deal")).toBeHidden();

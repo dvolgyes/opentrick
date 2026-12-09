@@ -357,14 +357,6 @@ test("the opening page offers three paths and preserves named seats in presets",
 	).toBe(true);
 });
 
-test("help explains how to return to a table", async ({ page }) => {
-	await page.goto("/");
-	await page.getByRole("button", { name: "Help", exact: true }).click();
-	await expect(page.getByRole("dialog", { name: "How to play" })).toContainText(
-		"open the full table link in the same browser",
-	);
-});
-
 test("invitation guidance tells players to open their link", async ({
 	page,
 }) => {

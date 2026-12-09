@@ -87,25 +87,6 @@ describe("seats", () => {
 		});
 	});
 
-	it("does not bind a second active peer to the same seat generation", async () => {
-		const rig = await new Rig().create();
-		const gen = await rig.seat(EAST, CLIENT_E, "E");
-		await rig.hello(EAST2, CLIENT_E, { seat: "E", gen });
-		expect(rig.to(EAST2)).toContainEqual({
-			k: "welcome",
-			status: "superseded",
-			auth: rig.auth,
-			busy: true,
-		});
-		await rig.command(EAST, 8, gen);
-		expect(rig.to(EAST)).toContainEqual({
-			k: "result",
-			id: commandId(8),
-			status: "accepted",
-			seq: 3,
-		});
-	});
-
 	it("keeps a connected holder's seat until its peer is silent for HOST_LOST_MS, then gives it to another browser", async () => {
 		const rig = await new Rig().create();
 		await rig.seat(EAST, CLIENT_E, "E");

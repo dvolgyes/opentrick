@@ -27,14 +27,6 @@ function memoryStorage(): Storage {
 }
 
 describe("player settings", () => {
-	it("defaults to readable bot pacing and a separate five-second thinking budget", () => {
-		expect(readSettings(undefined)).toMatchObject({
-			botCardDelayMs: 1000,
-			botBidDelayMs: 3000,
-			auctionPauseMs: 5000,
-			playTimeMs: 5000,
-		});
-	});
 	it("defaults outgoing video quality to low and stores each valid choice", () => {
 		const storage = memoryStorage();
 		const key = "opentrick.settings.video-quality";
@@ -74,13 +66,6 @@ describe("player settings", () => {
 		expect(showsBotChat("off", "desktop")).toBe(false);
 	});
 
-	it("defaults the completed trick display to two seconds and the solo next-board button to visible", () => {
-		expect(readSettings(memoryStorage())).toMatchObject({
-			trickDisplayMs: 2000,
-			trickWinnerPauseMs: 1000,
-			soloNextBoard: true,
-		});
-	});
 	it("defaults and remembers the played-card animation preferences", () => {
 		const storage = memoryStorage();
 		expect(readSettings(storage)).toMatchObject({

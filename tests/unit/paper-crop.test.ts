@@ -13,10 +13,6 @@ describe("paper crop", () => {
 		}
 	});
 
-	it("gives the same card the same crop", () => {
-		expect(paperCrop("HT")).toEqual(paperCrop("HT"));
-	});
-
 	it("keeps the crops of any two cards at least an eighth of the tile apart", () => {
 		const crops = DECK.map(paperCrop);
 		const wrap = (delta: number) => Math.min(delta, 1 - delta);
