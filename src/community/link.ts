@@ -15,7 +15,7 @@ export type CommunityRoute =
 			readonly key: string;
 			readonly owner: string;
 			readonly seats: readonly Seat[];
-			readonly setup?: PartySetup;
+			readonly setup: PartySetup;
 			readonly member?: string;
 	  }
 	| {
@@ -48,39 +48,36 @@ export function parseCommunityRoute(hash: string): CommunityRoute | undefined {
 	const key = params.get("community");
 	const owner = params.get("owner");
 	const seats = [...(params.get("seats") ?? "")];
-	let setup: PartySetup | undefined;
 	const text = params.get("setup");
-	if (text !== null) {
-		if (text.length > 2048) return { kind: "invalid" };
-		let raw: unknown;
-		try {
-			raw = JSON.parse(text);
-		} catch (error) {
-			if (error instanceof SyntaxError) return { kind: "invalid" };
-			throw error;
-		}
-		if (
-			!isObject(raw) ||
-			!validOpen(raw.open) ||
-			!isObject(raw.names) ||
-			Object.entries(raw.names).some(
-				([seat, name]) =>
-					!isSeat(seat) || !seats.includes(seat) || !isPlayerName(name),
-			) ||
-			Object.keys(raw.open).some((seat) => seats.includes(seat)) ||
-			typeof raw.waitMs !== "number" ||
-			!Number.isFinite(raw.waitMs) ||
-			raw.waitMs < 0 ||
-			raw.waitMs > MAX_WAIT_MS
-		)
-			return { kind: "invalid" };
-		setup = {
-			open: raw.open,
-			names: raw.names as Partial<Record<Seat, string>>,
-			waitMs: raw.waitMs,
-		};
+	if (text === null || text.length > 2048) return { kind: "invalid" };
+	let raw: unknown;
+	try {
+		raw = JSON.parse(text);
+	} catch (error) {
+		if (error instanceof SyntaxError) return { kind: "invalid" };
+		throw error;
 	}
-	return params.size === (setup ? 4 : 3) + (member === null ? 0 : 1) &&
+	if (
+		!isObject(raw) ||
+		!validOpen(raw.open) ||
+		!isObject(raw.names) ||
+		Object.entries(raw.names).some(
+			([seat, name]) =>
+				!isSeat(seat) || !seats.includes(seat) || !isPlayerName(name),
+		) ||
+		Object.keys(raw.open).some((seat) => seats.includes(seat)) ||
+		typeof raw.waitMs !== "number" ||
+		!Number.isFinite(raw.waitMs) ||
+		raw.waitMs < 0 ||
+		raw.waitMs > MAX_WAIT_MS
+	)
+		return { kind: "invalid" };
+	const setup: PartySetup = {
+		open: raw.open,
+		names: raw.names as Partial<Record<Seat, string>>,
+		waitMs: raw.waitMs,
+	};
+	return params.size === 4 + (member === null ? 0 : 1) &&
 		isTableKey(key) &&
 		validId(owner) &&
 		seats.length > 0 &&
@@ -92,7 +89,7 @@ export function parseCommunityRoute(hash: string): CommunityRoute | undefined {
 				key,
 				owner,
 				seats,
-				...(setup ? { setup } : {}),
+				setup,
 				...personal,
 			}
 		: { kind: "invalid" };
@@ -102,10 +99,10 @@ export function partyFragment(
 	key: string,
 	owner: string,
 	seats: readonly Seat[],
-	setup?: PartySetup,
+	setup: PartySetup,
 	member?: string,
 ): string {
-	return `#${new URLSearchParams({ community: key, owner, seats: seats.join(""), ...(setup ? { setup: JSON.stringify(setup) } : {}), ...(member ? { member } : {}) })}`;
+	return `#${new URLSearchParams({ community: key, owner, seats: seats.join(""), setup: JSON.stringify(setup), ...(member ? { member } : {}) })}`;
 }
 
 export function communityGameFragment(

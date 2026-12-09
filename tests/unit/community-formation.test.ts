@@ -16,7 +16,10 @@ function group(id: string, seats: readonly Seat[]): Group {
 	}));
 	const first = members[0];
 	if (!first) throw new Error("a fixture needs a member");
-	return { id, revision: 0, host: first.id, members };
+	const open = Object.fromEntries(
+		SEATS.filter((seat) => !seats.includes(seat)).map((seat) => [seat, "both"]),
+	);
+	return { id, revision: 0, host: first.id, members, open };
 }
 
 describe("community seating", () => {

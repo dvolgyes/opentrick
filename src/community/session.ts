@@ -22,7 +22,6 @@ import {
 	MAX_WAIT_MS,
 	type Merge,
 	type OpenSeats,
-	openSeats,
 	permits,
 	placements,
 	proposeMerge,
@@ -62,7 +61,7 @@ export interface CommunitySaved {
 	readonly waitedMs: number;
 	readonly start?: GameStart;
 	readonly playing?: boolean;
-	readonly open?: OpenSeats;
+	readonly open: OpenSeats;
 	readonly preferredSeat?: Seat;
 	readonly names?: Readonly<Partial<Record<Seat, string>>>;
 }
@@ -137,8 +136,7 @@ function parsePresence(value: unknown, now: number): Presence | undefined {
 		!validId(value.id) ||
 		!isPlayerName(value.name) ||
 		!isHolder(value.holder) ||
-		(value.bidder !== undefined &&
-			!parseBotSetup({ seats: [], bidder: value.bidder })) ||
+		!parseBotSetup({ seats: [], bidder: value.bidder }) ||
 		typeof value.ready !== "boolean" ||
 		typeof value.allowBots !== "boolean" ||
 		typeof value.waitMs !== "number" ||
@@ -153,7 +151,7 @@ function parsePresence(value: unknown, now: number): Presence | undefined {
 		return undefined;
 	return {
 		receivedAt: now,
-		bidder: parseBotSetup({ seats: [], bidder: value.bidder })?.bidder ?? "sl",
+		bidder: value.bidder as LocalBidder,
 		...(isSeat(value.preferredSeat)
 			? { preferredSeat: value.preferredSeat }
 			: {}),
@@ -218,7 +216,7 @@ export function readCommunity(
 		(raw.playing === true && !start) ||
 		(raw.bidder !== undefined &&
 			!parseBotSetup({ seats: [], bidder: raw.bidder })) ||
-		(raw.open !== undefined && !validOpen(raw.open)) ||
+		!validOpen(raw.open) ||
 		(raw.preferredSeat !== undefined && !isSeat(raw.preferredSeat)) ||
 		(raw.names !== undefined &&
 			(!isObject(raw.names) ||
@@ -241,7 +239,7 @@ export function readCommunity(
 		...(start ? { start } : {}),
 		...(raw.playing === true ? { playing: true } : {}),
 		bidder: parseBotSetup({ seats: [], bidder: raw.bidder })?.bidder ?? "sl",
-		...(validOpen(raw.open) ? { open: raw.open } : {}),
+		open: raw.open,
 		...(isSeat(raw.preferredSeat) ? { preferredSeat: raw.preferredSeat } : {}),
 		...(isObject(raw.names)
 			? { names: raw.names as Partial<Record<Seat, string>> }
@@ -348,7 +346,7 @@ export class CommunitySession {
 							recruitment: "online",
 						},
 					],
-					...(this.#saved.open === undefined ? {} : { open: this.#saved.open }),
+					open: this.#saved.open,
 				},
 			};
 		}
@@ -650,7 +648,7 @@ export class CommunitySession {
 		const vacant = SEATS.filter(
 			(seat) => !group.members.some((member) => member.seat === seat),
 		);
-		const choices = openSeats(group);
+		const choices = group.open;
 		if (!vacant.every((seat) => permits(choices[seat], "bot"))) return false;
 		return Boolean(
 			this.#saved.group?.members.every((member) => {

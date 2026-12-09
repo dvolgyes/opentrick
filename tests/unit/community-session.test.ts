@@ -9,6 +9,7 @@ import type {
 	ChannelHandlers,
 	OpenCommunity,
 } from "../../src/community/transport";
+import { SEATS } from "../../src/protocol";
 
 class Network {
 	now = 0;
@@ -70,6 +71,11 @@ class Network {
 			allowBots: false,
 			waitMs: 60_000,
 			waitedMs: 0,
+			open: Object.fromEntries(
+				SEATS.filter(
+					(seat) => !(overrides.expected ?? ["N"]).includes(seat),
+				).map((seat) => [seat, "both"]),
+			),
 			...overrides,
 		};
 		const session = new CommunitySession(

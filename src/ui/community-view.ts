@@ -1,5 +1,5 @@
 import { cryptoRandomBelow } from "../bridge/deal";
-import { MAX_WAIT_MS, openSeats } from "../community/formation";
+import { MAX_WAIT_MS } from "../community/formation";
 import {
 	type CommunityRoute,
 	communityGameFragment,
@@ -104,14 +104,14 @@ export function showCommunity(
 			el(
 				"option",
 				{ attrs: { value: seat } },
-				`${deps.t(SEAT_NAMES[seat])}${route.kind === "party" && route.setup?.names[seat] ? `: ${route.setup.names[seat]}` : ""}`,
+				`${deps.t(SEAT_NAMES[seat])}${route.kind === "party" && route.setup.names[seat] ? `: ${route.setup.names[seat]}` : ""}`,
 			),
 		),
 	);
 	const fillReservedName = (): void => {
 		if (route.kind === "party" && isSeat(seatChoice.value))
 			name.value =
-				route.setup?.names[seatChoice.value] ?? readPersonalName(deps.browser);
+				route.setup.names[seatChoice.value] ?? readPersonalName(deps.browser);
 	};
 	seatChoice.addEventListener("change", fillReservedName);
 	fillReservedName();
@@ -174,9 +174,7 @@ export function showCommunity(
 					const member = saved.group?.members.find(
 						(member) => member.seat === seat,
 					);
-					const choice = saved.group
-						? openSeats(saved.group)[seat]
-						: saved.open?.[seat];
+					const choice = (saved.group ?? saved).open[seat];
 					const label =
 						member?.name ??
 						(choice === "bot"
@@ -237,9 +235,9 @@ export function showCommunity(
 					]),
 		);
 		wait.disabled = session.proposal !== undefined || saved.start !== undefined;
-		preferences.hidden = !Object.values(
-			saved.group ? openSeats(saved.group) : (saved.open ?? {}),
-		).includes("both");
+		preferences.hidden = !Object.values((saved.group ?? saved).open).includes(
+			"both",
+		);
 	};
 	const begin = async (saved: CommunitySaved): Promise<void> => {
 		if (disposed) return;
@@ -371,23 +369,19 @@ export function showCommunity(
 												current.key,
 												current.owner,
 												current.expected,
-												current.open
-													? {
-															open: current.group
-																? openSeats(current.group)
-																: current.open,
-															names: Object.fromEntries(
-																current.expected.flatMap((seat) => {
-																	const name =
-																		current.group?.members.find(
-																			(member) => member.seat === seat,
-																		)?.name ?? current.names?.[seat];
-																	return name ? [[seat, name]] : [];
-																}),
-															),
-															waitMs: current.waitMs,
-														}
-													: undefined,
+												{
+													open: (current.group ?? current).open,
+													names: Object.fromEntries(
+														current.expected.flatMap((seat) => {
+															const name =
+																current.group?.members.find(
+																	(member) => member.seat === seat,
+																)?.name ?? current.names?.[seat];
+															return name ? [[seat, name]] : [];
+														}),
+													),
+													waitMs: current.waitMs,
+												},
 											);
 											void copyToClipboard(url.href).then((text) => {
 												status.textContent = deps.t(text);
@@ -538,8 +532,6 @@ export function showCommunity(
 				return;
 			}
 			name.setCustomValidity("");
-			const minutes = parseWaitMinutes(wait.value);
-			if (minutes === undefined) return;
 			savePersonalName(deps.browser, player);
 			const self = newCommandId();
 			if (route.kind !== "party" || !isSeat(seatChoice.value)) return;
@@ -559,16 +551,13 @@ export function showCommunity(
 				expected,
 				ready: true,
 				preferredSeat: seatChoice.value,
-				allowBots: route.setup
-					? Object.values(route.setup.open).some(
-							(choice) => choice !== "online",
-						)
-					: true,
-				waitMs: route.setup?.waitMs ?? minutes * 60_000,
+				allowBots: Object.values(route.setup.open).some(
+					(choice) => choice !== "online",
+				),
+				waitMs: route.setup.waitMs,
 				waitedMs: 0,
-				...(route.setup
-					? { open: route.setup.open, names: route.setup.names }
-					: {}),
+				open: route.setup.open,
+				names: route.setup.names,
 			});
 		});
 		content.append(form);

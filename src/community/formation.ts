@@ -13,8 +13,8 @@ export interface Group {
 	readonly revision: number;
 	readonly host: string;
 	readonly members: readonly Member[];
-	/** Unoccupied seats and their permitted occupants. Omitted only in saved legacy groups. */
-	readonly open?: OpenSeats;
+	/** Unoccupied seats and their permitted occupants. */
+	readonly open: OpenSeats;
 }
 
 type SeatChoice = "bot" | "online" | "both";
@@ -28,17 +28,6 @@ export function validOpen(value: unknown): value is OpenSeats {
 		Object.entries(value).every(
 			([seat, choice]) =>
 				isSeat(seat) && ["bot", "online", "both"].includes(choice),
-		)
-	);
-}
-
-export function openSeats(group: Group): OpenSeats {
-	return (
-		group.open ??
-		Object.fromEntries(
-			SEATS.filter(
-				(seat) => !group.members.some((member) => member.seat === seat),
-			).map((seat) => [seat, "both"]),
 		)
 	);
 }
@@ -71,11 +60,8 @@ export function validGroup(group: Group): boolean {
 		group.revision < Number.MAX_SAFE_INTEGER &&
 		group.members.length >= 1 &&
 		group.members.length <= 4 &&
-		(group.open === undefined ||
-			(validOpen(group.open) &&
-				group.members.every(
-					(member) => group.open?.[member.seat] === undefined,
-				))) &&
+		validOpen(group.open) &&
+		group.members.every((member) => group.open[member.seat] === undefined) &&
 		group.members.some((member) => member.id === group.host) &&
 		new Set(group.members.map((member) => member.id)).size ===
 			group.members.length &&
@@ -111,8 +97,8 @@ function combinedOpen(
 	source: Group,
 	steps: number,
 ): OpenSeats | undefined {
-	const left = openSeats(destination);
-	const right = openSeats(source);
+	const left = destination.open;
+	const right = source.open;
 	const result: Partial<Record<Seat, SeatChoice>> = {};
 	for (const seat of SEATS) {
 		const sourceSeat = rotate(seat, 4 - steps);
@@ -154,9 +140,7 @@ function resultGroup(
 		...destination,
 		revision: destination.revision + 1,
 		members,
-		...(destination.open !== undefined || source.open !== undefined
-			? { open: combinedOpen(destination, source, steps) }
-			: {}),
+		open: combinedOpen(destination, source, steps) ?? {},
 	};
 }
 
@@ -248,7 +232,7 @@ export function sameGroup(a: Group, b: Group): boolean {
 		a.id === b.id &&
 		a.revision === b.revision &&
 		a.host === b.host &&
-		SEATS.every((seat) => openSeats(a)[seat] === openSeats(b)[seat]) &&
+		SEATS.every((seat) => a.open[seat] === b.open[seat]) &&
 		a.members.length === b.members.length &&
 		a.members.every((member, index) => {
 			const other = b.members[index];
