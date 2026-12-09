@@ -24,7 +24,6 @@ import {
 } from "../call/record";
 import { isCommandId } from "../ids";
 import {
-	APPLICATION_FEATURES,
 	DEFAULT_BOT_SETUP,
 	isNonNegativeInteger,
 	isObject,
@@ -515,24 +514,6 @@ function isDefenderCardUndo(
 	return dummy !== undefined && !samePartnership(dummy, requester);
 }
 
-/** Projects legacy card undos onto the current controller; new requests already store their voter. */
-export function pendingUndo(
-	state: BridgeState,
-	bots?: Iterable<Seat>,
-	autoplaySeats?: Iterable<Seat>,
-): UndoRequest | null {
-	const { board, undo } = state;
-	if (
-		!board ||
-		!undo ||
-		undo.required.length !== 2 ||
-		!isDefenderCardUndo(board, undo.requester, undo)
-	)
-		return undo;
-	const controller = declarerController(board, bots, autoplaySeats);
-	return controller ? { ...undo, required: [controller], approved: [] } : undo;
-}
-
 function parseUndoRequest(
 	value: unknown,
 	board: Board | null,
@@ -939,12 +920,6 @@ function applyTableAction(
 	});
 }
 
-function canUseUndo(context: ApplyContext, seats: readonly Seat[]): boolean {
-	return seats.every((seat) =>
-		context.features?.get(seat)?.includes(APPLICATION_FEATURES.bridgeUndo),
-	);
-}
-
 function applyUndoRequest(
 	state: BridgeState,
 	context: ApplyContext,
@@ -971,8 +946,6 @@ function applyUndoRequest(
 	const required = controller ? [controller] : opponents;
 	const waiting = absence(required, context.present);
 	if (waiting) return waiting;
-	if (!canUseUndo(context, [context.seat, ...required]))
-		return reject("all opponents must use a version that supports undo");
 	const undo: UndoRequest = {
 		id: context.commandId,
 		board: board.number,
@@ -984,18 +957,6 @@ function applyUndoRequest(
 	return accept(
 		{ kind: "undo-requested", board: board.number, requester: context.seat },
 		{ ...state, undo },
-	);
-}
-
-function canUseClaim(context: ApplyContext, seats: readonly Seat[]): boolean {
-	return seats.every((seat) =>
-		context.features?.get(seat)?.includes(APPLICATION_FEATURES.bridgeClaim),
-	);
-}
-
-function canUseReset(context: ApplyContext, seats: readonly Seat[]): boolean {
-	return seats.every((seat) =>
-		context.features?.get(seat)?.includes(APPLICATION_FEATURES.bridgeReset),
 	);
 }
 
@@ -1030,8 +991,6 @@ function applyResetRequest(
 	const present = [...new Set(context.present)];
 	if (!present.includes(context.seat))
 		return reject("your seat is not present at the table");
-	if (!canUseReset(context, present))
-		return reject("all present players must use a version that supports reset");
 	const required = present.filter((seat) => seat !== context.seat);
 	if (required.length === 0) {
 		const next = resetGame(state, present, randomBelow);
@@ -1063,8 +1022,6 @@ function applyResetVote(
 		return reject("there is no matching reset request");
 	if (!pending.required.includes(context.seat))
 		return reject("your seat is not asked to approve this reset");
-	if (!canUseReset(context, [context.seat]))
-		return reject("reload this page to decide reset requests");
 	if (typeof payload.approve !== "boolean")
 		return reject("reset decision must accept or reject");
 	if (pending.approved.includes(context.seat))
@@ -1128,32 +1085,6 @@ function applyClaimRequest(
 	if (!result) return reject("you cannot claim that many tricks now");
 	const waiting = absence(required, context.present);
 	if (waiting) return waiting;
-	if (!canUseClaim(context, [context.seat, ...required]))
-		return reject("all opponents must use a version that supports claims");
-	// Every seat's page reads the stored claim, and an older page refuses a claim of no tricks.
-	if (
-		payload.tricks === 0 &&
-		!SEATS.every((seat) =>
-			context.features
-				?.get(seat)
-				?.includes(APPLICATION_FEATURES.bridgeClaimNone),
-		)
-	)
-		return reject(
-			"all players must use a version that supports claiming no tricks",
-		);
-	// An older page refuses a claim made while a defender is to play.
-	if (
-		boardStatus(board).actor !== context.seat &&
-		!SEATS.every((seat) =>
-			context.features
-				?.get(seat)
-				?.includes(APPLICATION_FEATURES.bridgeClaimAnyTurn),
-		)
-	)
-		return reject(
-			"all players must use a version that supports claiming on a defender's turn",
-		);
 	const claim: ClaimRequest = {
 		id: context.commandId,
 		board: board.number,
@@ -1183,8 +1114,6 @@ function applyClaimVote(
 		return reject("there is no matching claim request");
 	if (!pending.required.includes(context.seat))
 		return reject("your seat is not asked to decide this claim");
-	if (!canUseClaim(context, [context.seat]))
-		return reject("reload this page to decide claim requests");
 	if (typeof payload.approve !== "boolean")
 		return reject("claim decision must accept or reject");
 	if (pending.approved.includes(context.seat))
@@ -1235,13 +1164,11 @@ function applyUndoVote(
 	context: ApplyContext,
 	payload: JsonObject,
 ): ApplyResult {
-	const pending = pendingUndo(state, context.bots, context.autoplaySeats);
+	const pending = state.undo;
 	if (!pending || payload.requestId !== pending.id)
 		return reject("there is no matching undo request");
 	if (!pending.required.includes(context.seat))
 		return reject("your seat is not asked to approve this undo");
-	if (!canUseUndo(context, [context.seat]))
-		return reject("reload this page to approve undo requests");
 	if (typeof payload.approve !== "boolean")
 		return reject("undo vote must approve or reject");
 	if (pending.approved.includes(context.seat))

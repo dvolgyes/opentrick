@@ -31,7 +31,6 @@ import {
 	type BridgeState,
 	declarerController,
 	isTableCommand,
-	pendingUndo,
 	seatSystems,
 	tableActor,
 	tableLegalActions,
@@ -1531,7 +1530,7 @@ export function tableView(input: TableViewInput): TableView {
 			: seat;
 	const undo = undoPanelView(
 		state,
-		pendingUndo(state, input.bots, input.autoplaySeats),
+		state.undo,
 		seat,
 		actionSeat,
 		status?.dummy !== seat || controller === seat,

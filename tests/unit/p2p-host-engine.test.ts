@@ -175,18 +175,16 @@ describe("community admission", () => {
 			},
 		};
 		const rig = await new Rig().create(config);
-		const originalGen = await rig.seat(EAST, CLIENT_E, "E", ["community-v1"]);
+		const originalGen = await rig.seat(EAST, CLIENT_E, "E");
 		rig.host.leave(EAST);
 		rig.clock.now += SEAT_GRACE_MS + 1;
 		expect(await rig.host.setCommunityCover("E", 1)).toBe(true);
 		expect(await rig.host.setCommunityRecruitment("E", "online")).toBe(true);
-		await rig.hello(EAST2, "replace-0123456789abcd", null, ["community-v1"]);
+		await rig.hello(EAST2, "replace-0123456789abcd", null);
 		expect(rig.to(EAST2)).toContainEqual(
 			expect.objectContaining({ k: "welcome", status: "unseated" }),
 		);
-		await rig.hello(EAST, CLIENT_E, { seat: "E", gen: originalGen }, [
-			"community-v1",
-		]);
+		await rig.hello(EAST, CLIENT_E, { seat: "E", gen: originalGen });
 		await rig.from(EAST2, { k: "claim-seat", req: 1, seat: "E" });
 		expect(rig.to(EAST2)).toContainEqual(
 			expect.objectContaining({ k: "seat-result", ok: false, code: "taken" }),
@@ -208,20 +206,14 @@ describe("community admission", () => {
 			},
 		};
 		const rig = await new Rig().create(config);
-		await rig.seat(EAST, CLIENT_E, "E", ["community-v1"]);
+		await rig.seat(EAST, CLIENT_E, "E");
 		rig.host.leave(EAST);
 		rig.clock.now += SEAT_GRACE_MS + 1;
 		await rig.host.setCommunityCover("E", 1);
 		await rig.host.setCommunityRecruitment("E", "online");
 		expect(rig.row("E")).toMatchObject({ coverBoard: 1, recruiting: "online" });
 		const replacement = "replace-0123456789abcd";
-		const gen = await rig.seat(
-			EAST2,
-			replacement,
-			"E",
-			["community-v1"],
-			"Replacement",
-		);
+		const gen = await rig.seat(EAST2, replacement, "E", "Replacement");
 		expect(gen).toBe(2);
 		expect(rig.row("E")).toMatchObject({
 			holder: await deriveHolder(TABLE, replacement),
@@ -230,7 +222,7 @@ describe("community admission", () => {
 		});
 		expect(rig.row("E")?.recruiting).toBeUndefined();
 		expect(rig.host.roster()?.bots).toContain("E");
-		await rig.hello(EAST, CLIENT_E, { seat: "E", gen: 1 }, ["community-v1"]);
+		await rig.hello(EAST, CLIENT_E, { seat: "E", gen: 1 });
 		expect(rig.to(EAST)).toContainEqual(
 			expect.objectContaining({ k: "welcome", status: "superseded" }),
 		);
@@ -252,7 +244,7 @@ describe("community admission", () => {
 			},
 		};
 		const rig = await new Rig().create(config);
-		await rig.seat(EAST, CLIENT_E, "E", ["community-v1"]);
+		await rig.seat(EAST, CLIENT_E, "E");
 		rig.host.leave(EAST);
 		expect(await rig.host.setCommunityBot("E", true)).toBe(true);
 		expect(rig.row("E")?.communityBot).toBe(true);
@@ -275,7 +267,7 @@ describe("community admission", () => {
 			},
 		};
 		const rig = await new Rig().create(config);
-		const gen = await rig.seat(EAST, CLIENT_E, "E", ["community-v1"]);
+		const gen = await rig.seat(EAST, CLIENT_E, "E");
 		const holder = rig.row("E")?.holder;
 		rig.host.leave(EAST);
 		await rig.from(HOST, { k: "release", req: 91, seat: "E" });
@@ -285,7 +277,7 @@ describe("community admission", () => {
 		rig.host.stop();
 		rig.start();
 		expect(rig.host.roster()?.bots).toContain("E");
-		await rig.hello(EAST, CLIENT_E, { seat: "E", gen }, ["community-v1"]);
+		await rig.hello(EAST, CLIENT_E, { seat: "E", gen });
 		await rig.from(EAST, { k: "autoplay-request", req: 1, enabled: false });
 		expect(rig.autoplayRequests).toEqual([]);
 		expect(
@@ -356,10 +348,10 @@ describe("community admission", () => {
 			},
 		};
 		const rig = await new Rig().create(config);
-		await rig.seat(EAST, CLIENT_E, "E", ["community-v1"]);
+		await rig.seat(EAST, CLIENT_E, "E");
 		rig.host.leave(EAST);
 		rig.clock.now += SEAT_GRACE_MS + HOST_LOST_MS + 1;
-		await rig.hello(EAST2, CLIENT_S, null, ["community-v1"]);
+		await rig.hello(EAST2, CLIENT_S, null);
 		await rig.from(EAST2, { k: "claim-seat", req: 2, seat: "E" });
 		expect(
 			rig
@@ -367,30 +359,6 @@ describe("community admission", () => {
 				.some((message) => message.k === "seat-result" && message.ok),
 		).toBe(false);
 		expect(rig.row("E")?.holder).toBe(await deriveHolder(TABLE, CLIENT_E));
-	});
-	it("rejects a client that cannot enforce community rules", async () => {
-		const config = {
-			...CONFIG,
-			community: {
-				v: 1 as const,
-				holders: {
-					N: await deriveHolder(TABLE, CLIENT_N),
-					E: await deriveHolder(TABLE, CLIENT_E),
-					S: await deriveHolder(TABLE, CLIENT_S),
-					W: await deriveHolder(TABLE, "clientW-0123456789abcd"),
-				},
-			},
-		};
-		const rig = await new Rig().create(config);
-		await rig.hello(EAST, CLIENT_E);
-		expect(
-			rig
-				.to(EAST)
-				.some(
-					(message) =>
-						message.k === "welcome" && message.status === "incompatible",
-				),
-		).toBe(true);
 	});
 });
 

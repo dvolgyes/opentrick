@@ -20,12 +20,7 @@ import {
 } from "../../src/game/bridge";
 import { chatPayload } from "../../src/game/chat";
 import type { ApplyContext, ApplyResult } from "../../src/game/module";
-import {
-	APPLICATION_FEATURES,
-	type JsonObject,
-	SEATS,
-	type Seat,
-} from "../../src/protocol";
+import { type JsonObject, SEATS, type Seat } from "../../src/protocol";
 import { bidding, call, DEAL, playing } from "./bridge-fixtures";
 import { CONFIG, ROOM_ID } from "./fixtures";
 
@@ -58,9 +53,6 @@ function send(
 			seq: 1,
 			present,
 			...control,
-			features: new Map(
-				SEATS.map((seat) => [seat, Object.values(APPLICATION_FEATURES)]),
-			),
 		},
 		payload,
 	);
@@ -300,45 +292,6 @@ describe("the presence rule for game actions", () => {
 			),
 		).toMatchObject({ ok: true, state: { undo: { required: ["N"] } } });
 	});
-
-	it.each([
-		{ bots: [], voter: "N", excluded: "S" },
-		{ bots: ["N"], voter: "S", excluded: "N" },
-	] satisfies { bots: Seat[]; voter: Seat; excluded: Seat }[])(
-		"restores a legacy request and asks $voter for a fresh decision",
-		({ bots, voter, excluded }) => {
-			const board = playing(contract(), "S7");
-			const id = "00000000-0000-4000-8000-000000000001";
-			const legacy = {
-				...stateWith(board),
-				undo: {
-					id,
-					board: board.number,
-					requester: "E",
-					calls: board.calls.length,
-					cards: 0,
-					required: ["N", "S"],
-					approved: [voter],
-				},
-			};
-			expect(parseBridgeState(legacy, ROOM_ID)?.undo).toMatchObject(
-				legacy.undo,
-			);
-			expect(
-				send(legacy, excluded, undoVotePayload(ROOM_ID, id, false), SEATS, {
-					bots,
-				}),
-			).toMatchObject({
-				ok: false,
-				reason: "your seat is not asked to approve this undo",
-			});
-			expect(
-				send(legacy, voter, undoVotePayload(ROOM_ID, id, true), SEATS, {
-					bots,
-				}),
-			).toMatchObject({ ok: true, event: { kind: "undo-applied" } });
-		},
-	);
 
 	it("preserves a card undo voter across roster changes", () => {
 		const board = playing(contract(), "S7");

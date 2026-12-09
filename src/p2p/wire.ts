@@ -69,9 +69,21 @@ export interface Hello {
 	readonly seat?: Seat;
 	readonly gen?: number;
 	readonly pos?: Position;
-	/** Optional application features supported by this page. */
+	/** Read by no current host; see HELLO_FEATURES. */
 	readonly features?: readonly string[];
 }
+
+/** Hosts from before 2026-12-09 refuse a page that does not announce these; such a host reloads when it meets this build. */
+export const HELLO_FEATURES = [
+	"community-v1",
+	"bridge-undo-v1",
+	"bridge-claim-v1",
+	"bridge-claim-none-v1",
+	"bridge-claim-any-turn-v1",
+	"bridge-reset-v1",
+	"client-report-v1",
+	"call-request-v1",
+] as const;
 
 /** Exchanged directly whenever a peer connection opens, independently of host election. */
 interface BuildDate {
@@ -314,9 +326,6 @@ interface Gone {
 	readonly reason: GoneReason;
 }
 
-/** A hello feature: the page answers a report request and follows a reload. */
-export const CLIENT_REPORT_FEATURE = "client-report-v1";
-
 /** A player's page, for the host's debug export: its build and its screen and table diagnostics. */
 export interface Report {
 	readonly k: "report";
@@ -325,20 +334,17 @@ export interface Report {
 	readonly detail: JsonObject;
 }
 
-/** The host asks a page with CLIENT_REPORT_FEATURE for a report. */
+/** The host asks a page for a report. */
 interface ReportRequest {
 	readonly k: "report-request";
 }
 
-/** The host asks a page with CLIENT_REPORT_FEATURE to load the latest version of the site. */
+/** The host asks a page to load the latest version of the site. */
 export interface Reload {
 	readonly k: "reload";
 }
 
-/** The page shows the host's call request: it leaves the call and offers Join with the host's switches. */
-export const CALL_REQUEST_FEATURE = "call-request-v1";
-
-/** The host asks a seated page with CALL_REQUEST_FEATURE to join the call again with these switches. */
+/** The host asks a seated page to leave the call and offer Join with these switches. */
 interface CallRequest {
 	readonly k: "call-request";
 	readonly switches: Switches;

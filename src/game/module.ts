@@ -18,8 +18,6 @@ export interface ApplyContext {
 	readonly autoplaySeats?: readonly Seat[];
 	/** The host accepted this action through its local bot binding, not from the seat's player. */
 	readonly isBot?: boolean;
-	/** Features reported by each currently bound seat; used only to avoid incompatible shared workflows. */
-	readonly features?: ReadonlyMap<Seat, readonly string[]>;
 }
 
 /** `event` is the body only; the host adds the envelope (v, roomId, type, seq, commandId, fromSeat). */

@@ -6,13 +6,7 @@ import {
 	playersFor,
 	unnamedPlayer,
 } from "../players";
-import {
-	APPLICATION_FEATURES,
-	envelopeEvent,
-	type JsonObject,
-	SEATS,
-	type Seat,
-} from "../protocol";
+import { envelopeEvent, type JsonObject, SEATS, type Seat } from "../protocol";
 import { type Authority, sameAuthority } from "./authority";
 import { idleMs, isIdle } from "./expiry";
 import { deriveHolder } from "./keys";
@@ -35,8 +29,6 @@ import type { TableRecord } from "./records";
 import {
 	type AutoplayRequest,
 	type AutoplayStatus,
-	CALL_REQUEST_FEATURE,
-	CLIENT_REPORT_FEATURE,
 	type ClaimSeat,
 	type Command,
 	type CommandResult,
@@ -131,7 +123,6 @@ export class HostEngine {
 	readonly #tableId: string;
 	/** Holder of each peer that said hello, derived here from its client id. */
 	readonly #holders = new Map<string, string>();
-	readonly #features = new Map<string, readonly string[]>();
 	readonly #bindings = new Map<string, Bound>();
 	readonly #connected = new Set<string>();
 	/** Peers that said hello without a seat; they get the lobby when seats change. */
@@ -177,14 +168,12 @@ export class HostEngine {
 				const peer = this.#localPeer(seat);
 				this.#bindings.set(peer, { seat, gen: row.gen });
 				this.#connected.add(peer);
-				this.#features.set(peer, Object.values(APPLICATION_FEATURES));
 			}
 			if (table.config.community && row.communityBot) {
 				this.#localBots.add(seat);
 				const peer = this.#localPeer(seat);
 				this.#bindings.set(peer, { seat, gen: row.gen });
 				this.#connected.add(peer);
-				this.#features.set(peer, Object.values(APPLICATION_FEATURES));
 			}
 		}
 		const now = deps.clock.monotonic();
@@ -193,14 +182,6 @@ export class HostEngine {
 			if (row.holder !== null) this.#seen.set(row.seat, now);
 		}
 		this.#holders.set(deps.self, own.holder);
-		this.#features.set(deps.self, [
-			APPLICATION_FEATURES.community,
-			APPLICATION_FEATURES.bridgeUndo,
-			APPLICATION_FEATURES.bridgeClaim,
-			APPLICATION_FEATURES.bridgeClaimNone,
-			APPLICATION_FEATURES.bridgeClaimAnyTurn,
-			APPLICATION_FEATURES.bridgeReset,
-		]);
 		this.#connected.add(deps.self);
 		this.#bindings.set(deps.self, { seat: own.seat, gen: own.gen });
 		this.#rosterDue = now;
@@ -430,7 +411,6 @@ export class HostEngine {
 				seat,
 				gen: seatRow(table, seat).gen,
 			});
-			this.#features.set(peer, Object.values(APPLICATION_FEATURES));
 			if (
 				!table.config.community?.holders[seat] ||
 				seatRow(table, seat).communityBot
@@ -494,7 +474,6 @@ export class HostEngine {
 				const peer = this.#localPeer(seat);
 				this.#connected.add(peer);
 				this.#bindings.set(peer, { seat, gen: seatRow(table, seat).gen });
-				this.#features.set(peer, Object.values(APPLICATION_FEATURES));
 				if (
 					!table.config.community?.holders[seat] ||
 					seatRow(table, seat).communityBot
@@ -507,7 +486,6 @@ export class HostEngine {
 			const peer = this.#localPeer(seat);
 			this.#bindings.delete(peer);
 			this.#connected.delete(peer);
-			this.#features.delete(peer);
 			if (seat !== this.#deps.log.seat && row.holder === holder) {
 				const id = this.#deps.newId();
 				const entry: Entry = {
@@ -574,7 +552,6 @@ export class HostEngine {
 		this.#quietHumans.delete(peer);
 		this.#connected.delete(peer);
 		this.#holders.delete(peer);
-		this.#features.delete(peer);
 		this.#autoplayRequests.delete(peer);
 		this.#reports.delete(peer);
 		this.#visitors.delete(peer);
@@ -745,9 +722,7 @@ export class HostEngine {
 		if (!table) return 0;
 		const asks = [...this.#bindings].flatMap(([peer, bound]) => {
 			const switches = requests[bound.seat];
-			return switches &&
-				this.#reportable(peer, CALL_REQUEST_FEATURE) &&
-				this.#current(table, bound)
+			return switches && this.#reportable(peer) && this.#current(table, bound)
 				? [{ peer, switches }]
 				: [];
 		});
@@ -756,13 +731,12 @@ export class HostEngine {
 		return asks.length;
 	}
 
-	/** Another person's connected page that understands `feature`: by default, report and reload messages. */
-	#reportable(peer: string, feature = CLIENT_REPORT_FEATURE): boolean {
+	/** Another person's connected page, which can take report, reload and call requests. */
+	#reportable(peer: string): boolean {
 		return (
 			peer !== this.#deps.self &&
 			!peer.startsWith("opentrick-host-bot:") &&
-			this.#connected.has(peer) &&
-			(this.#features.get(peer) ?? []).includes(feature)
+			this.#connected.has(peer)
 		);
 	}
 
@@ -875,13 +849,6 @@ export class HostEngine {
 		}
 		const table = this.#table();
 		if (!table) return;
-		if (
-			table.config.community &&
-			!hello.features?.includes(APPLICATION_FEATURES.community)
-		) {
-			send.ctl(peer, { k: "welcome", status: "incompatible", auth });
-			return;
-		}
 		if (this.#isExpired(table)) {
 			send.ctl(peer, { k: "welcome", status: "expired", auth });
 			await this.#expire();
@@ -897,7 +864,6 @@ export class HostEngine {
 			return;
 		}
 		this.#holders.set(peer, holder);
-		this.#features.set(peer, hello.features ?? []);
 		if (hello.seat !== undefined) {
 			const row = seatRow(table, hello.seat);
 			const anotherActivePeer = this.#seatPeerConnected(
@@ -1190,17 +1156,6 @@ export class HostEngine {
 				present: SEATS.filter(
 					(seat) => seat === this.#deps.log.seat || this.#online(table, seat),
 				),
-				features: new Map(
-					[...this.#bindings]
-						.filter(
-							([boundPeer, bound]) =>
-								this.#connected.has(boundPeer) && this.#current(table, bound),
-						)
-						.map(([boundPeer, bound]) => [
-							bound.seat,
-							this.#features.get(boundPeer) ?? [],
-						]),
-				),
 			},
 			command.payload,
 		);
@@ -1378,7 +1333,6 @@ export class HostEngine {
 		if (botPeer !== undefined && this.#bindings.has(botPeer)) {
 			this.#bindings.set(botPeer, { seat, gen });
 			this.#connected.add(botPeer);
-			this.#features.set(botPeer, Object.values(APPLICATION_FEATURES));
 		}
 		this.#seen.set(seat, this.#deps.clock.monotonic());
 		this.#markRoster();

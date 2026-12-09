@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SEAT_GRACE_MS, TABLE_IDLE_MS } from "../../src/p2p/limits";
-import {
-	CALL_REQUEST_FEATURE,
-	CLIENT_REPORT_FEATURE,
-	type CtlMessage,
-} from "../../src/p2p/wire";
+import type { CtlMessage } from "../../src/p2p/wire";
 import { syncDigest } from "./fake-mesh";
 import { CONFIG, commandId } from "./p2p-fixtures";
 import {
@@ -24,7 +20,6 @@ beforeEach(() => {
 afterEach(() => restoreDigest());
 
 describe("player reports", () => {
-	const REPORTS = [CLIENT_REPORT_FEATURE];
 	const BUILD = { commit: "1d12f39", date: "2026-10-24T13:29:07+02:00" };
 	const report = (commit: string): CtlMessage => ({
 		k: "report",
@@ -34,7 +29,7 @@ describe("player reports", () => {
 
 	it("asks a player for a report when the player takes a seat, and keeps the latest report of the seat", async () => {
 		const rig = await new Rig().create();
-		await rig.hello(EAST, CLIENT_E, null, REPORTS);
+		await rig.hello(EAST, CLIENT_E, null);
 		expect(rig.to(EAST).map((message) => message.k)).not.toContain(
 			"report-request",
 		);
@@ -60,22 +55,22 @@ describe("player reports", () => {
 
 	it("ignores a report from a page without a seat", async () => {
 		const rig = await new Rig().create();
-		await rig.hello(EAST, CLIENT_E, null, REPORTS);
+		await rig.hello(EAST, CLIENT_E, null);
 		await rig.from(EAST, report("aaaaaaa"));
 		expect(rig.host.reports()).toEqual([]);
 		expect(rig.reportChanges).toBe(0);
 	});
 
-	it("asks for reports and reloads only the pages that understand them, never a bot or an older page", async () => {
+	it("asks the seated pages for reports and every connected page to reload, never a bot", async () => {
 		const rig = await new Rig().create();
-		await rig.seat(EAST, CLIENT_E, "E", REPORTS);
+		await rig.seat(EAST, CLIENT_E, "E");
 		await rig.seat(SOUTH, CLIENT_S, "S");
-		await rig.hello(EAST2, "clientE2-0123456789abc", null, REPORTS);
+		await rig.hello(EAST2, "clientE2-0123456789abc", null);
 		expect(await rig.host.setBotSeat("W", true)).toBe(true);
 		rig.sent.take();
 
-		expect(rig.host.requestReports()).toBe(1);
-		expect(rig.host.reloadPeers()).toBe(2);
+		expect(rig.host.requestReports()).toBe(2);
+		expect(rig.host.reloadPeers()).toBe(3);
 		expect(
 			rig.sent
 				.take()
@@ -83,7 +78,9 @@ describe("player reports", () => {
 				.map((item) => [item.to, item.message]),
 		).toEqual([
 			[EAST, { k: "report-request" }],
+			[SOUTH, { k: "report-request" }],
 			[EAST, { k: "reload" }],
+			[SOUTH, { k: "reload" }],
 			[EAST2, { k: "reload" }],
 		]);
 	});
@@ -99,33 +96,32 @@ describe("call requests", () => {
 		receive: { audio: true, video: true },
 	};
 
-	it("asks only the selected seated pages that understand a call request, each with its seat's switches, never a bot, a guest or an older page", async () => {
+	it("asks only the selected seated pages, each with its seat's switches, never a bot or a guest", async () => {
 		const rig = await new Rig().create();
-		await rig.seat(EAST, CLIENT_E, "E", [CALL_REQUEST_FEATURE]);
+		await rig.seat(EAST, CLIENT_E, "E");
 		await rig.seat(SOUTH, CLIENT_S, "S");
-		await rig.hello(EAST2, "clientE2-0123456789abc", null, [
-			CALL_REQUEST_FEATURE,
-		]);
+		await rig.hello(EAST2, "clientE2-0123456789abc", null);
 		expect(await rig.host.setBotSeat("W", true)).toBe(true);
 		rig.sent.take();
 
-		expect(
-			rig.host.requestCall({ N: room, E: switches, S: room, W: room }),
-		).toBe(1);
-		expect(rig.host.requestCall({ S: switches, W: switches })).toBe(0);
+		expect(rig.host.requestCall({ N: room, E: switches, W: room })).toBe(1);
+		expect(rig.host.requestCall({ S: switches, W: switches })).toBe(1);
 		expect(
 			rig.sent
 				.take()
 				.filter((item) => item.channel === "ctl")
 				.map((item) => [item.to, item.message]),
-		).toEqual([[EAST, { k: "call-request", switches }]]);
+		).toEqual([
+			[EAST, { k: "call-request", switches }],
+			[SOUTH, { k: "call-request", switches }],
+		]);
 	});
 });
 
 describe("round trips", () => {
 	it("leaves measurement to each page instead of probing or distributing quality during replication", async () => {
 		const rig = await new Rig().create();
-		const east = await rig.seat(EAST, CLIENT_E, "E", ["round-trip-v1"]);
+		const east = await rig.seat(EAST, CLIENT_E, "E");
 		await rig.seat(SOUTH, CLIENT_S, "S");
 		expect(await rig.host.setBotSeat("W", true)).toBe(true);
 		rig.sent.take();
@@ -369,7 +365,7 @@ describe("hello", () => {
 		// A reloaded host restores its saved bot seats before the player's page connects again.
 		expect(await rig.host.setBotSeat("E", true)).toBe(true);
 		await rig.hello(EAST2, CLIENT_E, { seat: "E", gen });
-		expect(rig.to(EAST2)[0]).toEqual({
+		expect(rig.to(EAST2).find((message) => message.k === "welcome")).toEqual({
 			k: "welcome",
 			status: "bound",
 			auth: rig.auth,
@@ -386,7 +382,7 @@ describe("hello", () => {
 		rig.to(EAST2);
 		rig.host.leave(EAST);
 		await rig.hello(EAST2, CLIENT_E, { seat: "E", gen });
-		expect(rig.to(EAST2)[0]).toEqual({
+		expect(rig.to(EAST2).find((message) => message.k === "welcome")).toEqual({
 			k: "welcome",
 			status: "bound",
 			auth: rig.auth,

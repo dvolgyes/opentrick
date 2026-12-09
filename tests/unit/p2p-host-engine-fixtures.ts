@@ -104,7 +104,6 @@ export class Rig {
 		peer: string,
 		client: string,
 		bound: { seat: Seat; gen: number } | null = null,
-		features?: string[],
 	): Promise<void> {
 		this.host.join(peer);
 		await this.from(peer, {
@@ -112,7 +111,6 @@ export class Rig {
 			b: LINK_VERSION,
 			client,
 			...(bound ?? {}),
-			...(features === undefined ? {} : { features }),
 		});
 	}
 
@@ -121,10 +119,9 @@ export class Rig {
 		peer: string,
 		client: string,
 		seat: Seat,
-		features?: string[],
 		name?: string,
 	): Promise<number> {
-		await this.hello(peer, client, null, features);
+		await this.hello(peer, client, null);
 		const lobby = this.to(peer).find((message) => message.k === "lobby");
 		const row =
 			lobby?.k === "lobby"

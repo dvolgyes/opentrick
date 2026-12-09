@@ -494,7 +494,9 @@ describe("commands", () => {
 		await storeClaim(rig.log, rig.auth);
 		rig.start();
 		await rig.hello(EAST, CLIENT_E, { seat: "E", gen });
-		expect(rig.to(EAST)[0]).toMatchObject({ k: "welcome", status: "bound" });
+		expect(
+			rig.to(EAST).find((message) => message.k === "welcome"),
+		).toMatchObject({ k: "welcome", status: "bound" });
 		await rig.command(EAST, 10, gen);
 		expect(rig.to(EAST)).toEqual([
 			{ k: "result", id: commandId(10), status: "accepted", seq: 3 },

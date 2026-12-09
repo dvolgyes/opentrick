@@ -16,12 +16,7 @@ import {
 import { chatPayload } from "../../src/game/chat";
 import type { TableController } from "../../src/p2p/table";
 import type { Entry } from "../../src/p2p/wire";
-import {
-	APPLICATION_FEATURES,
-	type JsonObject,
-	SEATS,
-	type Seat,
-} from "../../src/protocol";
+import { type JsonObject, SEATS, type Seat } from "../../src/protocol";
 import { call, DEAL } from "./bridge-fixtures";
 import { CONFIG, ROOM_ID } from "./fixtures";
 
@@ -36,9 +31,6 @@ function context(seat: Seat, seq: number) {
 		commandId: `00000000-0000-4000-8000-${String(seq).padStart(12, "0")}`,
 		seq,
 		present: SEATS,
-		features: new Map(
-			SEATS.map((each) => [each, Object.values(APPLICATION_FEATURES)]),
-		),
 	};
 }
 

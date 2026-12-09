@@ -4,7 +4,6 @@ import {
 	type BridgeState,
 	claimVotePayload,
 	parseBridgeState,
-	pendingUndo,
 	resetVotePayload,
 	seatSystems,
 	tableLegalActions,
@@ -281,7 +280,7 @@ export class HostBotRunner {
 		const seats = this.#activeSeats(bots);
 		const state = parseBridgeState(view.table.state, this.#controller.tableId);
 		if (!state) return;
-		const undo = pendingUndo(state, bots, view.roster?.autoplaySeats);
+		const { undo } = state;
 		const systems = seatSystems(state.systems, bots, "other");
 		const bidder = state.botBidder ?? this.#settings.bidder;
 		for (const seat of seats) {

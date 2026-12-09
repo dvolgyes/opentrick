@@ -6,7 +6,6 @@ import {
 	bridgeModule,
 	claimVotePayload,
 	parseBridgeState,
-	pendingUndo,
 	resetVotePayload,
 	seatSystems,
 	undoVotePayload,
@@ -354,11 +353,7 @@ async function run(options: Options): Promise<void> {
 			);
 			return;
 		}
-		const undo = pendingUndo(
-			state,
-			view.roster?.bots,
-			view.roster?.autoplaySeats,
-		);
+		const { undo } = state;
 		if (undo?.required.includes(seat) && !undo.approved.includes(seat)) {
 			strategyKey = undefined;
 			await submitVote(

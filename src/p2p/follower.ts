@@ -1,5 +1,5 @@
 import type { Switches } from "../call/policy";
-import { APPLICATION_FEATURES, type Seat } from "../protocol";
+import type { Seat } from "../protocol";
 import {
 	comparePosition,
 	EMPTY_POSITION,
@@ -27,12 +27,11 @@ import type { TableRecord } from "./records";
 import type { StorageCode } from "./storage";
 import { type SyncOutcome, SyncRequest, samePosition } from "./sync";
 import {
-	CALL_REQUEST_FEATURE,
-	CLIENT_REPORT_FEATURE,
 	type CtlMessage,
 	type Entry,
 	type EntryMessage,
 	type GoneReason,
+	HELLO_FEATURES,
 	type Lobby,
 	type LogMessage,
 	type ReleaseResult,
@@ -410,16 +409,7 @@ export class Follower {
 			k: "hello",
 			b: LINK_VERSION,
 			client: this.#deps.client,
-			features: [
-				APPLICATION_FEATURES.community,
-				APPLICATION_FEATURES.bridgeUndo,
-				APPLICATION_FEATURES.bridgeClaim,
-				APPLICATION_FEATURES.bridgeClaimNone,
-				APPLICATION_FEATURES.bridgeClaimAnyTurn,
-				APPLICATION_FEATURES.bridgeReset,
-				CLIENT_REPORT_FEATURE,
-				CALL_REQUEST_FEATURE,
-			],
+			features: HELLO_FEATURES,
 			...(binding ?? {}),
 			...(log?.table ? { pos: log.position() } : {}),
 		});
