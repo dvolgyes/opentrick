@@ -121,13 +121,7 @@
 	background: var(--panel);
 	color: var(--fg);
 }
-.seat-card h2 {
-	margin: 0 0 0.4rem;
-	font-size: 1rem;
-}
-.seat-card label {
-	display: block;
-}
+
 .seat-card input[type="text"] {
 	box-sizing: border-box;
 	width: 100%;
@@ -159,10 +153,7 @@
 	flex-direction: column;
 	gap: 0.5rem;
 }
-.seat-presets button {
-	width: 100%;
-	overflow-wrap: anywhere;
-}
+
 .community-table .seat-card {
 	min-height: 5rem;
 }
@@ -204,7 +195,6 @@
 
 /* The panels on the felt take the sheet ink of the right panel, so their text, lines, suits and calls follow the theme. */
 .scoring,
-.bridge-table .auction,
 .bid-box,
 .approval,
 .mobile-round-status,
@@ -250,6 +240,11 @@ h2 {
 	margin-top: 1.5rem;
 }
 
+.seat-card h2 {
+	margin: 0 0 0.4rem;
+	font-size: 1rem;
+}
+
 button,
 a.button {
 	font: inherit;
@@ -260,6 +255,11 @@ a.button {
 	color: var(--accent-fg);
 	cursor: pointer;
 	text-decoration: none;
+}
+
+.seat-presets button {
+	width: 100%;
+	overflow-wrap: anywhere;
 }
 
 button:disabled,
@@ -331,12 +331,6 @@ body:has(> .language-control) main:not([data-screen="table"]) {
 	justify-content: space-between;
 }
 
-.create-header h1,
-.create-options label,
-.create-solo-row label {
-	margin: 0;
-}
-
 .create-header a {
 	color: inherit;
 }
@@ -356,10 +350,6 @@ body:has(> .language-control) main:not([data-screen="table"]) {
 	grid-template-columns: auto minmax(3ch, 12ch) auto auto;
 	justify-content: start;
 	gap: 0.4rem;
-}
-
-.create-solo-row label {
-	white-space: nowrap;
 }
 
 .create-solo-row input[type="text"] {
@@ -390,11 +380,6 @@ body:has(> .language-control) main:not([data-screen="table"]) {
 	margin-top: 0.4rem;
 }
 
-.seat-roles label {
-	margin: 0;
-	white-space: nowrap;
-}
-
 .seat-roles input {
 	margin-left: 0;
 }
@@ -418,9 +403,7 @@ main:has(> :is(.create-screen, .community-screen)) {
 body:has(:is(.create-screen, .community-screen)) {
 	background: var(--opening-paper);
 }
-body:has(.community-screen) > .language-control {
-	display: none;
-}
+
 body:has(.community-screen) main:not([data-screen="table"]) {
 	padding-top: 1rem;
 }
@@ -534,13 +517,7 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 	color: var(--opening-paper);
 	overflow: hidden;
 }
-.opening-hero h1 {
-	margin: 0.4rem 0;
-	font:
-		400 clamp(2.5rem, 5vw, 4.5rem) / 1.05 "Libre Caslon Display",
-		Georgia,
-		serif;
-}
+
 .opening-hero p {
 	margin: 0.5rem 0;
 }
@@ -659,10 +636,7 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 .create-solo-row {
 	display: block;
 }
-.create-solo-row label {
-	white-space: normal;
-	font-weight: 600;
-}
+
 .create-solo-row input[type="text"] {
 	width: min(100%, 20rem);
 	min-height: 2.75rem;
@@ -733,17 +707,11 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 	flex-direction: row;
 	flex-wrap: wrap;
 }
-.setup-mode .seat-presets button {
-	width: auto;
-	min-height: 2.75rem;
-}
+
 .setup-mode .seat-card {
 	background: var(--opening-white);
 }
-.setup-mode .seat-card select {
-	width: 100%;
-	font-size: 0.875rem;
-}
+
 .setup-actions {
 	display: flex;
 	align-items: center;
@@ -778,13 +746,7 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 	align-items: center;
 	margin-bottom: 1.5rem;
 }
-.community-intro h1 {
-	margin: 0;
-	font:
-		400 clamp(2.5rem, 5vw, 3.5rem) / 1.05 "Libre Caslon Display",
-		Georgia,
-		serif;
-}
+
 .community-intro p {
 	grid-column: 1 / -1;
 	margin: 0;
@@ -812,11 +774,7 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 		serif;
 	transform: rotate(-12deg);
 }
-.community-art span + span {
-	margin-left: -0.35rem;
-	color: var(--opening-red);
-	transform: rotate(12deg);
-}
+
 .community-panel,
 .community-join {
 	padding: clamp(1.25rem, 3vw, 2rem);
@@ -850,18 +808,7 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 .community-table .seat-card {
 	background: var(--opening-paper);
 }
-.community-table .seat-card h2 {
-	margin: 0 0 0.4rem;
-	font:
-		600 1rem / 1.3 "DM Sans",
-		sans-serif;
-}
-.community-table .seat-card p {
-	margin: 0;
-}
-.community-table .seat-card .note {
-	margin-top: 0.4rem;
-}
+
 .community-panel details {
 	margin: 1rem 0;
 }
@@ -888,143 +835,10 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 .community-join {
 	margin-top: 1rem;
 }
-@media (min-width: 601px) {
-	:is(.create-screen, .community-screen) {
-		font-size: 0.9375rem;
-		line-height: 1.55;
-	}
-	.opening-hero h1 {
-		font-size: clamp(2.5rem, 4.45vw, 4rem);
-		line-height: 0.99;
-		letter-spacing: -0.017em;
-	}
-	.create-mode > h2 {
-		font-size: 1.875rem;
-		line-height: 1.1;
-	}
-	.opening-card h3 {
-		font-size: 1.75rem;
-		line-height: 1.15;
-	}
-	.mode-symbol {
-		font-size: 1.75rem;
-		line-height: 1.15;
-	}
-}
+
 @media (min-width: 601px) and (max-width: 900px) {
 	.opening-illustration {
 		transform: scale(0.65);
-	}
-}
-@media (max-width: 600px) {
-	.create-header {
-		display: grid;
-		grid-template-columns: max-content minmax(0, 1fr) max-content;
-		gap: 0.5rem;
-		min-height: 0;
-		margin-bottom: 1rem;
-	}
-	.opening-brand {
-		gap: 0.35rem;
-		font-size: clamp(1.15rem, 5.5vw, 1.5rem);
-		white-space: nowrap;
-	}
-	.opening-brand-mark {
-		width: 1.5rem;
-		height: 1.75rem;
-		font-size: 1.2rem;
-	}
-	.create-header .language-control {
-		width: 100%;
-		min-width: 0;
-		margin: 0;
-		justify-content: flex-end;
-	}
-	.create-header .language-control label {
-		min-width: 0;
-		max-width: 100%;
-		margin: 0;
-	}
-	.create-header .language-control select {
-		width: 100%;
-		min-width: 0;
-	}
-	.help-sections {
-		grid-template-columns: 1fr;
-	}
-	.community-content {
-		margin-top: 0.75rem;
-	}
-	.community-intro {
-		grid-template-columns: 4rem minmax(0, 1fr);
-		margin-bottom: 1rem;
-	}
-	.community-intro .community-art {
-		width: 4rem;
-		height: 4rem;
-	}
-	.community-players-heading {
-		display: none;
-	}
-	.community-intro h1 {
-		margin: 0;
-		font-size: clamp(1.8rem, 7vw, 2.5rem);
-	}
-	.community-table
-		.seat-grid:not(.with-center)
-		.seat-card:is([data-position="top"], [data-position="bottom"]) {
-		width: calc(50% - 0.35rem);
-	}
-	.opening-hero {
-		display: block;
-		min-height: 0;
-		padding: 1.5rem;
-	}
-	.opening-illustration {
-		display: none;
-	}
-	.opening-modes {
-		grid-template-columns: 1fr;
-	}
-	.opening-card {
-		padding: 1rem;
-	}
-	.opening-card-description {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.75rem;
-	}
-	.opening-card-description h3 {
-		display: none;
-	}
-	.opening-card-description p {
-		margin: 0;
-	}
-	.mode-symbol {
-		font-size: 1rem;
-		line-height: inherit;
-	}
-	.opening-card .button,
-	.opening-card button {
-		margin-top: 0.5rem;
-	}
-	.setup-back {
-		display: none;
-	}
-	.create-solo-row {
-		font-size: 1rem;
-	}
-	.create-solo-row .button {
-		padding: 0.6rem 0.8rem;
-	}
-	.setup-mode .seat-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		grid-template-areas: "top top" "left right" "bottom bottom";
-	}
-	.setup-mode
-		.seat-grid:not(.with-center)
-		.seat-card:is([data-position="top"], [data-position="bottom"]) {
-		width: 100%;
 	}
 }
 
@@ -1055,11 +869,6 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 	overflow-y: auto;
 	margin: 0;
 	padding: 0.7rem 1rem;
-}
-
-.player-editor h3 {
-	margin: 0 0 0.4rem;
-	font-size: 1em;
 }
 
 .player-editor [role="status"] {
@@ -1095,19 +904,6 @@ body:has(.community-screen) main:not([data-screen="table"]) {
 	border-top: 1px solid var(--muted);
 }
 
-/* On a phone the top and bottom cards are as wide as the left and right cards, so that each card keeps one row. */
-@media (max-width: 600px) {
-	:is(.create, .player-editor) .seat-card {
-		padding: 0.5rem;
-	}
-
-	:is(.create, .player-editor)
-		.seat-grid:not(.with-center)
-		.seat-card:is([data-position="top"], [data-position="bottom"]) {
-		width: calc(50% - 0.35rem);
-	}
-}
-
 table {
 	border-collapse: collapse;
 	width: 100%;
@@ -1121,6 +917,75 @@ td {
 
 td label {
 	margin: 0;
+}
+
+.seat-card label {
+	display: block;
+}
+
+.create-header h1,
+.create-options label,
+.create-solo-row label {
+	margin: 0;
+}
+
+.create-solo-row label {
+	white-space: nowrap;
+}
+
+.seat-roles label {
+	margin: 0;
+	white-space: nowrap;
+}
+
+.opening-hero h1 {
+	margin: 0.4rem 0;
+	font:
+		400 clamp(2.5rem, 5vw, 4.5rem) / 1.05 "Libre Caslon Display",
+		Georgia,
+		serif;
+}
+
+.create-solo-row label {
+	white-space: normal;
+	font-weight: 600;
+}
+
+.community-intro h1 {
+	margin: 0;
+	font:
+		400 clamp(2.5rem, 5vw, 3.5rem) / 1.05 "Libre Caslon Display",
+		Georgia,
+		serif;
+}
+
+@media (min-width: 601px) {
+	:is(.create-screen, .community-screen) {
+		font-size: 0.9375rem;
+		line-height: 1.55;
+	}
+	.opening-hero h1 {
+		font-size: clamp(2.5rem, 4.45vw, 4rem);
+		line-height: 0.99;
+		letter-spacing: -0.017em;
+	}
+	.create-mode > h2 {
+		font-size: 1.875rem;
+		line-height: 1.1;
+	}
+	.opening-card h3 {
+		font-size: 1.75rem;
+		line-height: 1.15;
+	}
+	.mode-symbol {
+		font-size: 1.75rem;
+		line-height: 1.15;
+	}
+}
+
+.player-editor h3 {
+	margin: 0 0 0.4rem;
+	font-size: 1em;
 }
 
 .errors {
@@ -1314,11 +1179,6 @@ main:has(> .room) {
 	align-items: baseline;
 }
 
-.table-status h3,
-.table-status p {
-	margin: 0.15rem 0;
-}
-
 .table-status h3 {
 	font-size: 1.05rem;
 }
@@ -1358,14 +1218,6 @@ main:has(> .room) {
 /* The narrow sidebar of a phone held sideways fits the heading and both lines in its width. */
 .room[data-layout="sideways"] .table-status-head {
 	gap: 0.3rem;
-}
-
-.room[data-layout="sideways"] .table-status-head h3 {
-	font-size: 1.3rem;
-}
-
-.room[data-layout="sideways"] .table-vulnerability {
-	line-height: 1.05;
 }
 
 .table-prompt {
@@ -1512,10 +1364,6 @@ main:has(> .room) {
 	margin: 0 0 0.6rem;
 }
 
-.scoring p {
-	margin: 0.4rem 0;
-}
-
 .scoring-contract {
 	font-size: 1.4rem;
 	font-weight: 600;
@@ -1569,12 +1417,6 @@ main:has(> .room) {
 /* The lines of the auction summary have the text size of the bid tiles. */
 .auction-end :is(.scoring-contract, .auction-end-vulnerability) {
 	font-size: 1.15rem;
-}
-
-.room[data-layout="sideways"]
-	.auction-end
-	:is(.scoring-contract, .auction-end-vulnerability) {
-	font-size: 0.85rem;
 }
 
 .scoring[hidden],
@@ -1774,11 +1616,6 @@ main:has(> .room) {
 	flex-direction: column;
 }
 
-/* The active side hand has no sheet: its suit rows sit on the felt. */
-.seat[data-turn="true"] .hand.hand-stack {
-	background: transparent;
-}
-
 /* A row is as wide as its own cards, so the trump frame ends after the last trump card. */
 .hand-stack > .suit-row {
 	position: relative;
@@ -1812,11 +1649,6 @@ main:has(> .room) {
 
 .hand-stack .suit-row > .card:last-child {
 	width: var(--card-w);
-}
-
-.hand-stack .suit-row:last-child .card {
-	height: var(--card-h);
-	overflow: visible;
 }
 
 /* The trump group is a wrapper that keeps the card fan; its own frame and label mark the trump suit. */
@@ -1893,119 +1725,6 @@ main:has(> .room) {
 
 .hand-stack .face > .pip {
 	margin-top: -0.25em;
-}
-
-/* Grow a card only when its markers need more space, with 3px at the far edge. */
-:root:is(
-	[data-suit-font-size="L"],
-	[data-suit-font-size="XL"],
-	[data-suit-font-size="XXL"],
-	[data-suit-font-size="XXXL"]
-) {
-	/* Each side-hand strip must expose both lines before the next suit row starts. */
-	.hand-stack {
-		--side-min-strip: calc(
-			var(--rank-size) *
-			var(--suit-font-scale) *
-			1.85 +
-			0.1rem +
-			4px
-		);
-	}
-
-	.hand-stack .suit-row .card {
-		min-height: var(--side-min-strip);
-	}
-
-	.card .face {
-		min-width: calc(1.3em + 0.2rem + 4px);
-		min-height: calc(2.2em + 0.1rem + 4px);
-	}
-
-	/* The last card of a hand or of a trump group is as wide as its grown face, so the frame ends after the face. */
-	.hand-row > .suit-group > :last-child,
-	.hand-row > :last-child:not(.suit-group) {
-		min-width: calc(
-			var(--rank-size) *
-			var(--suit-font-scale) *
-			1.3 +
-			0.2rem +
-			4px
-		);
-	}
-
-	.played {
-		min-width: calc(1.5em + 6px);
-		min-height: calc(2em + 6px);
-	}
-
-	.bridge-table:is(
-			[data-played-card-style="corners-upright"],
-			[data-played-card-style="corners-oriented"]
-		)
-		.played {
-		min-height: calc(1.5em + 6px);
-	}
-
-	.bid-calls {
-		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
-	}
-
-	.mobile-bid-overlay .bid-calls {
-		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
-	}
-
-	.mobile-auction-bids .auction .bid-mark {
-		line-height: 1.25;
-	}
-
-	.auction-scroll .auction {
-		min-width: calc(13em * var(--suit-font-scale));
-	}
-
-	.mobile-board-center .trick {
-		--rank-size: 0.95rem;
-		--card-h: max(
-			3.1rem,
-			calc(var(--rank-size) * var(--suit-font-scale) * 3.5 + 0.16rem + 2px)
-		);
-		--card-w: calc(var(--card-h) * 5 / 7);
-		grid-template-columns: repeat(3, var(--card-w));
-		grid-template-rows: var(--card-h) 0 var(--card-h);
-	}
-
-	.bridge-table .mobile-board-center .played {
-		min-width: 0;
-		min-height: 0;
-	}
-
-	.mobile-auction-board {
-		--side-marker-width: max(
-			var(--phone-hand-card-h),
-			calc(0.7rem * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
-		);
-		grid-template-columns: minmax(var(--side-marker-width), 1fr) max-content minmax(
-				var(--side-marker-width),
-				1fr
-			);
-	}
-
-	:is(.mobile-board-top, .mobile-auction-hand) .hand-row:not(.backs) {
-		min-height: max(
-			3.2rem,
-			calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.7rem + 4px)
-		);
-	}
-
-	:is(.mobile-board-left, .mobile-board-right) .hand-stack {
-		max-width: 100%;
-		min-width: 0;
-	}
-
-	:is(.mobile-board-left, .mobile-board-right) .hand-stack .trump-label {
-		max-width: 100%;
-		overflow-wrap: anywhere;
-	}
 }
 
 /* Side hands: the rank sits above the suit symbol on one vertical axis, in a card as narrow as the marker. */
@@ -2087,46 +1806,8 @@ main:has(> .room) {
 	transform: translateY(-25%);
 }
 
-/* A side card shows only its strip, so it does not lift: the border marks it as playable. */
-.hand-stack .card:enabled:focus-visible .face {
-	transform: none;
-}
-
-/* The dummy hand is at the top: its playable cards move down into the table instead. */
-.seat.pos-top .hand-row .card:focus-visible .face {
-	transform: translateY(25%);
-}
-
-@media (hover: hover) {
-	:where(.bridge-table:not([data-direct-card-play]))
-		.hand-row
-		.card:enabled
-		.face {
-		transition: transform var(--card-hover-duration, 0ms) ease-out;
-	}
-
-	.hand-row .card:enabled:hover .face {
-		transform: translateY(-25%);
-	}
-
-	.hand-stack .card:enabled:hover .face {
-		transform: none;
-	}
-
-	.seat.pos-top .hand-row .card:enabled:hover .face {
-		transform: translateY(25%);
-	}
-}
-
 .bridge-table[data-direct-card-play] .hand .card:enabled {
 	touch-action: manipulation;
-}
-
-.bridge-table[data-direct-card-play]
-	.hand
-	.card:enabled:is(:hover, :focus-visible)
-	.face {
-	transform: none;
 }
 
 /* Video tiles: reserved while video is off. */
@@ -2169,10 +1850,6 @@ main:has(> .room) {
 	background: var(--video-bg);
 	object-fit: scale-down;
 	border-radius: 0.4rem 0.4rem 0 0;
-}
-
-.tile video[hidden] {
-	display: none;
 }
 
 .tile-audio-indicator {
@@ -2465,14 +2142,6 @@ main:has(> .room) {
 	white-space: nowrap;
 }
 
-:root:not(:lang(en)) .room[data-form="desktop"] .room-bot-controls button {
-	font-size: 0.55rem;
-}
-
-:root:lang(fr) .room[data-form="desktop"] .room-bot-controls button {
-	font-size: 0.53rem;
-}
-
 .room[data-form="compact"]:has(.bridge-table .mobile-auction:not([hidden]))
 	.room-bot-controls {
 	gap: 0.4rem;
@@ -2482,10 +2151,6 @@ main:has(> .room) {
 	> :not([hidden]) {
 	flex: 1 1 0;
 	min-width: 0;
-}
-.room[data-form="compact"] .room-bot-controls button {
-	width: 100%;
-	white-space: normal;
 }
 
 .autoplay-control:not([hidden]) {
@@ -2568,17 +2233,6 @@ dialog {
 	gap: 0.4rem;
 }
 
-/* On an upright phone the connected players and the bot switches are in the Host controls, at the dialog's text size. */
-.host-players .mobile-auction-players {
-	margin-top: 0.75rem;
-	font-size: inherit;
-}
-
-/* The switches keep the phone's flat look; the dialog sits outside the room's phone rules. */
-.host-players .mobile-player-control button {
-	box-shadow: none;
-}
-
 .host-controls-close {
 	display: flex;
 	justify-content: flex-end;
@@ -2633,11 +2287,6 @@ dialog {
 	align-items: center;
 	gap: 0.4rem;
 	margin: 0.4rem 0;
-}
-
-.settings-dialog .settings-row input {
-	flex: 1;
-	min-width: 10rem;
 }
 
 /* The calculation of the points: one line each, and only OK. */
@@ -2698,11 +2347,6 @@ dialog {
 	margin-top: 0.5rem;
 }
 
-.guide-content h3 {
-	margin: 1rem 0 0.3rem;
-	font-size: 1rem;
-}
-
 .guide-content ul {
 	margin: 0.3rem 0;
 	padding-left: 1.2rem;
@@ -2755,10 +2399,6 @@ dialog {
 	cursor: pointer;
 }
 
-.mobile-bot-fold[open] > summary {
-	margin-bottom: 0.3rem;
-}
-
 .mobile-player-control {
 	display: flex;
 	align-items: center;
@@ -2766,17 +2406,9 @@ dialog {
 	gap: 0.5rem;
 }
 
-.mobile-player-control button {
-	margin: 0;
-}
-
 /* Phone hands and board labels stay flat; only the center's played cards cast shadows. */
 .room[data-form="compact"] .hand .face {
 	box-shadow: none;
-}
-
-.room[data-form="compact"] .hand .card:enabled .face {
-	box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .room[data-form="compact"]
@@ -2802,6 +2434,17 @@ dialog {
 	color: var(--fg);
 }
 
+.bridge-table .auction {
+	--fg: var(--sheet-fg);
+	--muted: var(--sheet-muted);
+	--line: var(--sheet-line);
+	--panel: var(--sheet-bg);
+	--red-suit: var(--sheet-red);
+	--call-green: var(--sheet-call-green);
+	--call-orange: var(--sheet-call-orange);
+	color: var(--fg);
+}
+
 .auction th,
 .auction td,
 .scores th,
@@ -2822,26 +2465,6 @@ dialog {
 	border-spacing: 0.25rem;
 	background: var(--sheet-bg);
 	color: var(--sheet-fg);
-}
-
-.bridge-table .auction th,
-.bridge-table .auction td {
-	padding: 0.5rem 0.6rem;
-	border: 0;
-}
-
-.bridge-table .auction th {
-	position: sticky;
-	top: 0;
-	z-index: 1;
-	padding: 0.15rem 0.2rem;
-	background: var(--sheet-bg);
-	font-size: 0.82rem;
-	font-weight: 600;
-	line-height: 1.1;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
 /* The bidding system sits below the player's name; a click opens its guide. */
@@ -2869,22 +2492,6 @@ dialog {
 	cursor: pointer;
 }
 
-/* A call that the guide describes keeps the look of a call, without a line; its title and click show the meaning. */
-.auction button.auction-call {
-	min-height: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-
-.auction button.auction-call:has(.bid-mark, .call-pass) {
-	white-space: nowrap;
-}
-
 /* The meaning of a call, under the call; placeMeaning in table.ts sets its place and width. */
 .call-meaning {
 	position: fixed;
@@ -2901,13 +2508,6 @@ dialog {
 	line-height: 1.3;
 	text-align: start;
 	white-space: normal;
-}
-
-.bridge-table .auction td {
-	padding: 0.2rem 0.1rem;
-	border-radius: 0.4rem;
-	background: var(--sheet-cell);
-	font-weight: 600;
 }
 
 /* The bid mark stays clear while the history uses a compact, scrollable viewport. */
@@ -2950,23 +2550,6 @@ dialog {
 	display: none;
 }
 
-/* Preserve the trick's original height and the center gap, even when the played cards are positioned on the felt. */
-.room[data-form="desktop"] .bridge-table[data-phase="play"] .center {
-	min-height: calc(var(--card-h) * 2 + var(--card-w) + 1.2rem);
-}
-
-.room[data-layout="sideways"] .bridge-table[data-phase="play"] .center {
-	min-height: calc(3.9rem * 2 + 2.8rem + 1.2rem);
-}
-
-/* Played cards stay fixed on the felt as the hands above and below them shrink. */
-.room[data-form="desktop"] .bridge-table[data-phase="play"] .trick {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-}
-
 .bridge-table.trick-collection-overlay {
 	position: fixed;
 	z-index: 10000;
@@ -2994,7 +2577,6 @@ dialog {
 	height: 100%;
 }
 
-.card-flight-rotor > .played,
 .card-flight-back {
 	position: absolute;
 	inset: 0;
@@ -3065,6 +2647,13 @@ dialog {
 	font-weight: 700;
 	font-size: calc(var(--rank-size) * var(--suit-font-scale));
 	line-height: 1;
+}
+
+.card-flight-rotor > .played {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
 }
 
 .played-legacy {
@@ -3250,6 +2839,12 @@ dialog {
 	display: flex;
 }
 
+.community-art span + span {
+	margin-left: -0.35rem;
+	color: var(--opening-red);
+	transform: rotate(12deg);
+}
+
 .call-self-off .icon {
 	width: 2.5rem;
 	height: 2.5rem;
@@ -3270,11 +2865,6 @@ dialog {
 	justify-content: center;
 	min-height: 0;
 	padding: 0 0.4rem;
-}
-
-.call-decoration .call-join {
-	flex: 1;
-	font-size: 0.9rem;
 }
 
 /* Leave call names the action first; the phone icon follows. */
@@ -3321,6 +2911,154 @@ dialog {
 	margin-bottom: 0.6rem;
 }
 
+.setup-mode .seat-card select {
+	width: 100%;
+	font-size: 0.875rem;
+}
+
+@media (max-width: 600px) {
+	.create-header {
+		display: grid;
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
+		gap: 0.5rem;
+		min-height: 0;
+		margin-bottom: 1rem;
+	}
+	.opening-brand {
+		gap: 0.35rem;
+		font-size: clamp(1.15rem, 5.5vw, 1.5rem);
+		white-space: nowrap;
+	}
+	.opening-brand-mark {
+		width: 1.5rem;
+		height: 1.75rem;
+		font-size: 1.2rem;
+	}
+	.create-header .language-control {
+		width: 100%;
+		min-width: 0;
+		margin: 0;
+		justify-content: flex-end;
+	}
+	.create-header .language-control label {
+		min-width: 0;
+		max-width: 100%;
+		margin: 0;
+	}
+	.create-header .language-control select {
+		width: 100%;
+		min-width: 0;
+	}
+	.help-sections {
+		grid-template-columns: 1fr;
+	}
+	.community-content {
+		margin-top: 0.75rem;
+	}
+	.community-intro {
+		grid-template-columns: 4rem minmax(0, 1fr);
+		margin-bottom: 1rem;
+	}
+	.community-intro .community-art {
+		width: 4rem;
+		height: 4rem;
+	}
+	.community-players-heading {
+		display: none;
+	}
+	.community-intro h1 {
+		margin: 0;
+		font-size: clamp(1.8rem, 7vw, 2.5rem);
+	}
+	.community-table
+		.seat-grid:not(.with-center)
+		.seat-card:is([data-position="top"], [data-position="bottom"]) {
+		width: calc(50% - 0.35rem);
+	}
+	.opening-hero {
+		display: block;
+		min-height: 0;
+		padding: 1.5rem;
+	}
+	.opening-illustration {
+		display: none;
+	}
+	.opening-modes {
+		grid-template-columns: 1fr;
+	}
+	.opening-card {
+		padding: 1rem;
+	}
+	.opening-card-description {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+	.opening-card-description h3 {
+		display: none;
+	}
+	.opening-card-description p {
+		margin: 0;
+	}
+	.mode-symbol {
+		font-size: 1rem;
+		line-height: inherit;
+	}
+	.opening-card .button,
+	.opening-card button {
+		margin-top: 0.5rem;
+	}
+	.setup-back {
+		display: none;
+	}
+	.create-solo-row {
+		font-size: 1rem;
+	}
+	.create-solo-row .button {
+		padding: 0.6rem 0.8rem;
+	}
+	.setup-mode .seat-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas: "top top" "left right" "bottom bottom";
+	}
+	.setup-mode
+		.seat-grid:not(.with-center)
+		.seat-card:is([data-position="top"], [data-position="bottom"]) {
+		width: 100%;
+	}
+}
+
+/* On a phone the top and bottom cards are as wide as the left and right cards, so that each card keeps one row. */
+@media (max-width: 600px) {
+	:is(.create, .player-editor) .seat-card {
+		padding: 0.5rem;
+	}
+
+	:is(.create, .player-editor)
+		.seat-grid:not(.with-center)
+		.seat-card:is([data-position="top"], [data-position="bottom"]) {
+		width: calc(50% - 0.35rem);
+	}
+}
+
+.table-status h3,
+.table-status p {
+	margin: 0.15rem 0;
+}
+
+.scoring p {
+	margin: 0.4rem 0;
+}
+
+.guide-content h3 {
+	margin: 1rem 0 0.3rem;
+	font-size: 1rem;
+}
+
+.mobile-player-control button {
+	margin: 0;
+}
+
 .camera-setup video {
 	display: block;
 	width: 100%;
@@ -3349,6 +3087,10 @@ dialog {
 	font-size: 0.8rem;
 }
 
+.community-table .seat-card .note {
+	margin-top: 0.4rem;
+}
+
 /* Outside the call the switches are the second row of the sheet; in the call they are the caption bar of the own tile. */
 .call-switches.tile-caption {
 	display: flex;
@@ -3364,11 +3106,6 @@ dialog {
 	position: static;
 	width: 100%;
 	background: none;
-}
-
-.call-switches .call-toggle {
-	height: calc(100% - 0.2rem);
-	padding: 0 0.5rem;
 }
 
 .call-toggle,
@@ -3388,6 +3125,16 @@ dialog {
 	font-size: 0.8rem;
 }
 
+.call-decoration .call-join {
+	flex: 1;
+	font-size: 0.9rem;
+}
+
+.call-switches .call-toggle {
+	height: calc(100% - 0.2rem);
+	padding: 0 0.5rem;
+}
+
 .call-toggle .icon,
 .call-join .icon,
 .call-mirror .icon {
@@ -3403,11 +3150,6 @@ dialog {
 	border-color: var(--accent);
 	background: var(--accent);
 	color: var(--accent-fg);
-}
-
-/* Inside the call the phone icon turns down: it leaves. */
-.call-join[data-in-call="true"] .icon {
-	transform: rotate(135deg);
 }
 
 /* Join is big green text with a green phone; Leave call is the same in red. The icon takes the text colour. */
@@ -3593,13 +3335,6 @@ button.call-join[data-in-call="true"] {
 	background: var(--sheet-cell);
 }
 
-.bid-levels button[aria-pressed="true"],
-.bid-calls button[aria-pressed="true"],
-.claim-counts button[aria-pressed="true"] {
-	border-color: var(--gold);
-	box-shadow: inset 0 0 0 2px var(--gold);
-}
-
 .bid-calls .strain-NT {
 	color: var(--bid-nt);
 }
@@ -3610,34 +3345,6 @@ button.call-join[data-in-call="true"] {
 
 .bid-calls .redouble {
 	color: var(--red-suit);
-}
-
-/* Unavailable actions use a disabled gray surface, including the red Undo button. */
-.play-controls button:disabled {
-	border-color: var(--line);
-	background: var(--control-disabled-bg);
-	color: var(--control-disabled-fg);
-	opacity: 1;
-}
-
-/* A call that is not legal now is crossed out in gray, so it reads as not selectable. */
-.bid-box:not(.not-turn) .bid-levels button:disabled,
-.bid-box:not(.not-turn) .bid-calls button:disabled {
-	background-color: color-mix(in srgb, var(--sheet-cell) 80%, var(--sheet-fg));
-	color: var(--control-disabled-fg);
-	opacity: 1;
-	filter: grayscale(1) brightness(0.6);
-	background-image: linear-gradient(
-		to bottom right,
-		transparent 47%,
-		var(--sheet-fg) 47%,
-		var(--sheet-fg) 53%,
-		transparent 53%
-	);
-}
-
-.bid-box:not(.not-turn) :is(.bid-guide, .bid-actions) button:disabled {
-	filter: grayscale(1) brightness(0.6);
 }
 
 .bid-calls .pass {
@@ -3655,26 +3362,8 @@ button.call-join[data-in-call="true"] {
 }
 
 /*
- * Not the viewer's call: the levels and suits stay visible, but grayed out and inactive.
- */
-.bid-box.not-turn .bid-levels,
-.bid-box.not-turn .bid-calls {
-	opacity: 0.4;
-	pointer-events: none;
-}
-
-.bid-box.not-turn .bid-actions button:disabled {
-	opacity: 0.4;
-}
-
-/*
  * Off turn the panel is grayed out with a separate background layer and filters on its controls.
  */
-.room[data-form="desktop"] .bid-box.not-turn {
-	position: relative;
-	isolation: isolate;
-}
-
 .room[data-form="desktop"] .bid-box.not-turn::before,
 .mobile-bid-overlay:has(.bid-box.not-turn)::before {
 	content: "";
@@ -3694,18 +3383,6 @@ button.call-join[data-in-call="true"] {
 	.bid-actions
 	> :not(button:enabled) {
 	filter: grayscale(1) brightness(0.6);
-}
-
-.room[data-form="desktop"] .bridge-table[data-phase="auction"] .center {
-	position: relative;
-	z-index: 10;
-}
-
-.room[data-form="desktop"] .bridge-table[data-phase="auction"] .history-panel {
-	padding: 0.35rem;
-	border-radius: 0.45rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
 }
 
 /* On the desktop felt the bid box, the bidding history, the network meters and Join call cast the video tiles' shadow. */
@@ -3806,12 +3483,6 @@ button.call-join[data-in-call="true"] {
 :is(.exit-dialog, .undo-confirm-dialog, .claim-confirm-dialog)::backdrop {
 	background: var(--scrim);
 }
-:is(.exit-dialog, .undo-confirm-dialog, .claim-confirm-dialog)
-	.approval-actions
-	button {
-	flex-basis: 0;
-	min-width: 0;
-}
 
 /* Absent players: a notice in the middle of a desktop felt that lets clicks through, or a panel below a phone's board. */
 .waiting-overlay {
@@ -3898,11 +3569,6 @@ button.call-join[data-in-call="true"] {
 	padding: 1.25rem;
 }
 
-.call-confirm .approval-actions button {
-	justify-content: center;
-	font-size: 1.1rem;
-}
-
 .call-choice-switches {
 	display: grid;
 	gap: 0.5rem;
@@ -3923,6 +3589,11 @@ button.call-join[data-in-call="true"] {
 	height: 1.5rem;
 }
 
+/* Inside the call the phone icon turns down: it leaves. */
+.call-join[data-in-call="true"] .icon {
+	transform: rotate(135deg);
+}
+
 /* The host's call request: a row for each player, with that player's four call switches. */
 .call-request-dialog {
 	max-width: min(34rem, calc(100% - 2rem));
@@ -3936,22 +3607,6 @@ button.call-join[data-in-call="true"] {
 .call-request-players td {
 	padding: 0.2rem 0.25rem;
 	text-align: center;
-}
-
-.call-request-players thead th {
-	border-bottom: 1px solid var(--line);
-}
-
-.call-request-players th[scope="row"] {
-	font-weight: 400;
-	text-align: start;
-	overflow-wrap: anywhere;
-}
-
-.call-request-players th[scope="row"] label {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
 }
 
 .call-request-players .call-toggle {
@@ -4006,11 +3661,6 @@ button.call-join[data-in-call="true"] {
 	border-radius: 0.45rem;
 }
 
-.mobile-auction .approval h2 {
-	margin-bottom: 0.4rem;
-	font-size: 1.05rem;
-}
-
 .mobile-auction .approval-question {
 	font-size: 1rem;
 }
@@ -4020,48 +3670,12 @@ button.call-join[data-in-call="true"] {
 	margin-top: 0.75rem;
 }
 
-.mobile-auction .approval-actions button {
-	flex-basis: 6rem;
-	min-height: 2.75rem;
-}
-
 /* The seat to call or play gets a red frame, unless the settings turn it off; its pills sit in the frame corners. */
 .seat[data-turn-frame="true"] {
 	position: relative;
 	outline: 4px solid var(--turn-frame);
 	outline-offset: 4px;
 	border-radius: 12px;
-}
-
-/* Keep the turn frame the size of a card after the last card leaves a hand. */
-:is(
-	.seat[data-turn-frame="true"] > .hand,
-	.mobile-board-name[data-turn-frame="true"] + .hand
-):empty {
-	min-width: var(--card-w);
-	min-height: var(--card-h);
-}
-
-:is(
-	.seat[data-turn-frame="true"] > .hand,
-	.mobile-board-name[data-turn-frame="true"] + .hand
-):not(.backs):empty {
-	min-width: max(
-		var(--card-w),
-		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
-	);
-	min-height: max(
-		var(--card-h),
-		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
-	);
-}
-
-:is(
-	.seat[data-turn-frame="true"] > .hand-column.backs,
-	.mobile-board-name[data-turn-frame="true"] + .hand-column.backs
-):empty {
-	min-width: var(--card-h);
-	min-height: calc(var(--card-h) * 5 / 7);
 }
 
 /* Redraw the frame above the hand, so card shadows cannot cover it. */
@@ -4145,12 +3759,6 @@ button.call-join[data-in-call="true"] {
 	margin-bottom: 0;
 }
 
-/* On the desktop a populated row keeps the pill's height. */
-.room[data-form="desktop"] .seat-tags {
-	display: flex;
-	min-height: calc(1.2rem + 2px);
-}
-
 .room .seat.pos-bottom .seat-tags:empty,
 .room .seat[data-local-turn="true"] .seat-tags:empty {
 	display: none;
@@ -4201,11 +3809,6 @@ button.call-join[data-in-call="true"] {
 	text-align: right;
 }
 
-.scores .total > * {
-	font-weight: 700;
-	border-top: 2px solid var(--line);
-}
-
 /* The History dialog: one line for each board, which opens to the four hands and the play. */
 .board-history-dialog {
 	box-sizing: border-box;
@@ -4232,6 +3835,18 @@ button.call-join[data-in-call="true"] {
 
 .board-history-head h2 {
 	margin: 0;
+}
+
+.community-table .seat-card h2 {
+	margin: 0 0 0.4rem;
+	font:
+		600 1rem / 1.3 "DM Sans",
+		sans-serif;
+}
+
+.mobile-auction .approval h2 {
+	margin-bottom: 0.4rem;
+	font-size: 1.05rem;
 }
 
 .board-history-list {
@@ -4277,11 +3892,6 @@ button.call-join[data-in-call="true"] {
 	list-style: none;
 }
 
-/* A board reads as one text: its cards and calls have the size of the words around them. */
-.board-history-list :is(.card-notation, .bid-mark, .call-pass) {
-	font-size: 1em;
-}
-
 /* The auction of a board, as the table shows it while bidding: a column for each player, read by rows. */
 .board-history-auction {
 	align-self: flex-start;
@@ -4301,10 +3911,41 @@ button.call-join[data-in-call="true"] {
 	overflow-wrap: anywhere;
 }
 
-.board-history-tricks .trick-winner {
-	font-weight: 700;
-	text-decoration: underline;
-	text-underline-offset: 0.2em;
+.call-request-players thead th {
+	border-bottom: 1px solid var(--line);
+}
+
+.bridge-table .auction th,
+.bridge-table .auction td {
+	padding: 0.5rem 0.6rem;
+	border: 0;
+}
+
+.bridge-table .auction th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 0.15rem 0.2rem;
+	background: var(--sheet-bg);
+	font-size: 0.82rem;
+	font-weight: 600;
+	line-height: 1.1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bridge-table .auction td {
+	padding: 0.2rem 0.1rem;
+	border-radius: 0.4rem;
+	background: var(--sheet-cell);
+	font-weight: 600;
+}
+
+.call-request-players th[scope="row"] {
+	font-weight: 400;
+	text-align: start;
+	overflow-wrap: anywhere;
 }
 
 .board-history-open {
@@ -4323,10 +3964,6 @@ button.call-join[data-in-call="true"] {
 	max-width: 22rem;
 }
 
-.room[data-form="compact"] .table-sidebar {
-	max-width: none;
-}
-
 .room-controls {
 	display: flex;
 	flex-direction: column;
@@ -4343,12 +3980,26 @@ button.call-join[data-in-call="true"] {
 	margin-left: auto;
 }
 
+body:has(.community-screen) > .language-control {
+	display: none;
+}
+
+.tile video[hidden] {
+	display: none;
+}
+
 .room-header-controls .build-version {
 	display: none;
 }
 
 .room-header-controls .language-control label {
 	margin: 0;
+}
+
+.call-request-players th[scope="row"] label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 .room-header-controls .language-control select {
@@ -4448,11 +4099,6 @@ button.call-join[data-in-call="true"] {
 	padding-block: 0.15rem;
 }
 
-.side-guide .guide-jumps button {
-	padding-block: 0.1rem;
-	font-size: 0.75rem;
-}
-
 .side-guide .guide-content ul {
 	margin-block: 0.2rem;
 }
@@ -4460,10 +4106,6 @@ button.call-join[data-in-call="true"] {
 .side-guide .guide-content h2 {
 	margin: 0.3rem 0 0.2rem;
 	font-size: 0.85rem;
-}
-
-.side-guide .guide-content p {
-	margin-block: 0.4rem;
 }
 
 /* The contract header: "1♣ by North · Anna", the largest type in the sidebar. */
@@ -4478,12 +4120,6 @@ button.call-join[data-in-call="true"] {
 	line-height: 1.2;
 }
 
-.contract-head .by,
-.contract-head .declarer {
-	font-size: 1.1rem;
-	font-weight: 400;
-}
-
 /* The labels in the first row; the contract and the numbers below them in the second row, on one baseline. */
 .tricks-counts {
 	display: grid;
@@ -4491,29 +4127,6 @@ button.call-join[data-in-call="true"] {
 	align-items: last baseline;
 	column-gap: 0.5rem;
 	text-align: center;
-}
-
-.tricks-counts .bid {
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-/* A long translated word hyphenates, or breaks, rather than spill out of its column. */
-.tricks-counts .count-label {
-	display: block;
-	font-size: 0.95rem;
-	hyphens: auto;
-	overflow-wrap: break-word;
-}
-
-/* The sidebar header's contract matches the trick labels and keeps that size across font settings. */
-.table-sidebar .contract-head .bid {
-	font-size: 0.95rem;
-}
-
-/* The trick guide's contract has the size of the numbers beside it, at each font setting. */
-.tricks-counts :is(.bid, strong) {
-	font-size: 2rem;
 }
 
 .tricks-needed {
@@ -4554,8 +4167,8 @@ button.call-join[data-in-call="true"] {
 	display: flex;
 }
 
-[data-waiting="true"] .table-sidebar > :not(.room-controls, .sidebar-end) {
-	display: none;
+.room[data-form="compact"] .table-sidebar {
+	max-width: none;
 }
 
 main[data-screen="table"][data-form="desktop"] > .room {
@@ -4592,18 +4205,6 @@ main[data-screen="table"][data-form="desktop"] > .room > .table-side {
 }
 
 main[data-screen="table"][data-form="desktop"]
-	> .room
-	> .table-side
-	> .table-sidebar {
-	flex: 1 1 0;
-	min-height: 0;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: thin;
-	padding-inline-end: 0.5rem;
-}
-
-main[data-screen="table"][data-form="desktop"]
 	> .room[data-layout="desktop"]
 	> .table-side
 	> .chat-panel {
@@ -4633,11 +4234,6 @@ main[data-screen="table"][data-form="desktop"]
 	overscroll-behavior: contain;
 	scrollbar-width: thin;
 	list-style: none;
-}
-
-/* Few lines sit beside the composer; a flex-end alignment would cut the scroll range of a long thread. */
-.chat-thread > :first-child {
-	margin-top: auto;
 }
 
 .chat-line {
@@ -4694,22 +4290,12 @@ main[data-screen="table"][data-form="desktop"]
 	font-weight: 600;
 }
 
-.chat-draft:focus-visible {
-	border-color: var(--accent);
-	outline: 2px solid var(--accent);
-	outline-offset: -1px;
-}
-
 .chat-keys,
 .chat-note {
 	flex: none;
 	margin: 0;
 	color: var(--muted);
 	font-size: 0.85em;
-}
-
-.chat-panel:not([data-expanded="true"]) .chat-keys {
-	display: none;
 }
 
 /* A dashed sign marks everything private: the line, the field and the selected receiver. */
@@ -4725,28 +4311,10 @@ main[data-screen="table"][data-form="desktop"]
 	font-weight: 700;
 }
 
-.chat-line button.chat-from {
-	min-width: 0;
-	min-height: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	text-align: start;
-	text-decoration: underline dotted;
-	text-underline-offset: 0.15em;
-}
-
 .chat-again {
 	margin-inline-start: 0.5em;
 	padding: 0 0.5em;
 	font-size: inherit;
-}
-
-.chat-draft[data-audience="whisper"] {
-	outline: 2px dashed var(--accent);
-	outline-offset: -1px;
 }
 
 .chat-draft[data-audience="whisper"]:focus-visible {
@@ -4763,11 +4331,6 @@ main[data-screen="table"][data-form="desktop"]
 	margin: 0;
 	padding: 0;
 	border: 0;
-}
-
-.chat-panel[data-expanded="true"] .chat-to:not([hidden]),
-.chat-sheet .chat-to:not([hidden]) {
-	display: flex;
 }
 
 .chat-to > legend {
@@ -4796,9 +4359,9 @@ main[data-screen="table"][data-form="desktop"]
 	pointer-events: none;
 }
 
-.chat-to-choice:has(input:checked) {
-	border-color: currentColor;
-	font-weight: 700;
+.settings-dialog .settings-row input {
+	flex: 1;
+	min-width: 10rem;
 }
 
 .chat-to-choice[data-audience="whisper"]:has(input:checked) {
@@ -4808,12 +4371,6 @@ main[data-screen="table"][data-form="desktop"]
 .chat-to-choice:has(input:focus-visible) {
 	outline: 2px solid var(--accent);
 	outline-offset: 1px;
-}
-
-.chat-to-choice:has(input:disabled) {
-	color: var(--muted);
-	text-decoration: line-through;
-	cursor: not-allowed;
 }
 
 .chat-to-reason {
@@ -4882,25 +4439,6 @@ main[data-screen="table"][data-form="desktop"]
 	line-height: 1.25;
 }
 
-.room[data-layout="desktop"] .tile-message {
-	display: flex;
-}
-
-.tile-message[data-size="medium"] {
-	font-size: 0.95rem;
-}
-
-.tile-message[data-size="long"] {
-	font-size: 0.8rem;
-	line-height: 1.3;
-}
-
-.tile-message[data-audience="whisper"],
-.chat-bubble[data-audience="whisper"] {
-	outline: 2px dashed var(--sheet-fg);
-	outline-offset: -2px;
-}
-
 .tile-message-audience {
 	flex: none;
 	font-size: 0.75rem;
@@ -4943,10 +4481,6 @@ main[data-screen="table"][data-form="desktop"]
 	box-shadow: 0 0.25rem 0.75rem var(--shadow);
 	font-size: 0.95rem;
 	line-height: 1.3;
-}
-
-.room:is([data-layout="compact"], [data-layout="sideways"]) > .chat-bubble {
-	display: flex;
 }
 
 .room[data-layout="sideways"] > .chat-bubble {
@@ -5009,15 +4543,6 @@ main[data-screen="table"][data-form="desktop"]
 	margin: 0;
 }
 
-.room:is([data-layout="compact"], [data-layout="sideways"]) .mobile-chat {
-	display: inline-flex;
-}
-
-.room[data-layout="sideways"] .sideways-controls .mobile-chat {
-	width: 2.5rem;
-	height: 2.5rem;
-}
-
 .chat-badge {
 	position: absolute;
 	top: -0.3rem;
@@ -5036,13 +4561,6 @@ main[data-screen="table"][data-form="desktop"]
 
 .chat-badge:empty {
 	display: none;
-}
-
-.chat-badge[data-audience="whisper"] {
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-	outline: 2px dashed var(--sheet-fg);
-	outline-offset: -2px;
 }
 
 .chat-sheet {
@@ -5107,6 +4625,113 @@ main[data-screen="table"][data-form="desktop"]
 	padding: 0 0.8rem;
 }
 
+.setup-mode .seat-presets button {
+	width: auto;
+	min-height: 2.75rem;
+}
+
+/* The switches keep the phone's flat look; the dialog sits outside the room's phone rules. */
+.host-players .mobile-player-control button {
+	box-shadow: none;
+}
+
+/* A call that the guide describes keeps the look of a call, without a line; its title and click show the meaning. */
+.auction button.auction-call {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.bid-levels button[aria-pressed="true"],
+.bid-calls button[aria-pressed="true"],
+.claim-counts button[aria-pressed="true"] {
+	border-color: var(--gold);
+	box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+/* Unavailable actions use a disabled gray surface, including the red Undo button. */
+.play-controls button:disabled {
+	border-color: var(--line);
+	background: var(--control-disabled-bg);
+	color: var(--control-disabled-fg);
+	opacity: 1;
+}
+
+/* A call that is not legal now is crossed out in gray, so it reads as not selectable. */
+.bid-box:not(.not-turn) .bid-levels button:disabled,
+.bid-box:not(.not-turn) .bid-calls button:disabled {
+	background-color: color-mix(in srgb, var(--sheet-cell) 80%, var(--sheet-fg));
+	color: var(--control-disabled-fg);
+	opacity: 1;
+	filter: grayscale(1) brightness(0.6);
+	background-image: linear-gradient(
+		to bottom right,
+		transparent 47%,
+		var(--sheet-fg) 47%,
+		var(--sheet-fg) 53%,
+		transparent 53%
+	);
+}
+
+.bid-box:not(.not-turn) :is(.bid-guide, .bid-actions) button:disabled {
+	filter: grayscale(1) brightness(0.6);
+}
+
+.bid-box.not-turn .bid-actions button:disabled {
+	opacity: 0.4;
+}
+
+:is(.exit-dialog, .undo-confirm-dialog, .claim-confirm-dialog)
+	.approval-actions
+	button {
+	flex-basis: 0;
+	min-width: 0;
+}
+
+.call-confirm .approval-actions button {
+	justify-content: center;
+	font-size: 1.1rem;
+}
+
+.mobile-auction .approval-actions button {
+	flex-basis: 6rem;
+	min-height: 2.75rem;
+}
+
+.side-guide .guide-jumps button {
+	padding-block: 0.1rem;
+	font-size: 0.75rem;
+}
+
+.chat-line button.chat-from {
+	min-width: 0;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	text-align: start;
+	text-decoration: underline dotted;
+	text-underline-offset: 0.15em;
+}
+
+.chat-to-choice:has(input:checked) {
+	border-color: currentColor;
+	font-weight: 700;
+}
+
+.chat-to-choice:has(input:disabled) {
+	color: var(--muted);
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
 .chat-sheet-compose {
 	align-items: flex-end;
 }
@@ -5116,6 +4741,1065 @@ main[data-screen="table"][data-form="desktop"]
 	padding: 0 0.8rem;
 }
 
+main[data-screen="table"][data-form="desktop"] {
+	max-width: none;
+}
+
+html:has(main[data-screen="table"][data-form="desktop"]),
+body:has(main[data-screen="table"][data-form="desktop"]) {
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+body:has(main[data-screen="table"][data-form="desktop"]) {
+	background: var(--frame-bg);
+}
+
+/*
+ * Compact: the stage fills the dynamic viewport while a board is on the table. The far hands and the center
+ * scroll inside their area; the own hand, the game controls and the icon row always stay on the screen.
+ */
+
+[data-form="compact"] .stage,
+[data-form="compact"] .room-extra,
+[data-form="compact"] > .scores {
+	padding: 0 0.5rem;
+}
+
+[data-form="compact"] .stage {
+	display: flex;
+	flex-direction: column;
+	padding-top: 0.3rem;
+}
+
+[data-form="compact"] .bridge-table {
+	--card-h: 3.6rem;
+	--card-w: 2.5rem;
+	--card-step: min(1.6rem, (100% - var(--card-w) - 3 * var(--suit-gap)) / 12);
+	--suit-gap: 0.5rem;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+[data-form="compact"] .table-status h3 {
+	font-size: 0.9rem;
+}
+
+.room[data-layout="sideways"] .table-status-head h3 {
+	font-size: 1.3rem;
+}
+
+/* A phone shows the board status only between boards; its two vulnerability lines sit side by side. */
+[data-form="compact"] .table-vulnerability {
+	flex-direction: row;
+	gap: 0.6rem;
+}
+
+.room[data-layout="sideways"] .table-vulnerability {
+	line-height: 1.05;
+}
+
+[data-form="compact"] .table-status .note {
+	font-size: 0.75rem;
+}
+
+/* The phone keeps one grid: the top seat, the left and right seats beside the centre, and the own seat. */
+[data-form="compact"] .video-row,
+[data-form="compact"] .col {
+	display: contents;
+}
+
+[data-form="compact"] .video-slot {
+	display: none;
+}
+
+[data-form="compact"] .call-slot {
+	order: 1;
+}
+
+[data-form="compact"] .body {
+	--card-h: 2.6rem;
+	--card-w: 1.8rem;
+	--rank-size: 0.7rem;
+	--card-step: 1.15rem;
+	--card-vstep: 0.95rem;
+	--back-step: 0.3rem;
+	--back-vstep: 0.3rem;
+	display: grid;
+	flex: 1 1 auto;
+	grid-template-columns: 3.6rem minmax(0, 1fr) 3.6rem;
+	grid-template-areas:
+		"top top top"
+		"left center right"
+		"bottom bottom bottom";
+	gap: 0.4rem;
+	align-content: start;
+	min-height: 0;
+	overflow: auto;
+}
+
+/* On a phone's result screen the hands lie in the middle of the felt, so the result between them is in its middle. */
+[data-form="compact"] .bridge-table[data-phase="complete"] .body {
+	align-content: safe center;
+}
+
+[data-form="compact"] .place-right {
+	justify-content: flex-start;
+}
+
+[data-form="compact"] .place-bottom {
+	flex: none;
+}
+
+[data-form="compact"] .seat-label .tag {
+	font-size: 0.65rem;
+	padding: 0 0.3rem;
+}
+
+[data-form="compact"] .call-state {
+	display: inline-flex;
+}
+
+[data-form="compact"] .call-state .call-retry {
+	padding: 0 0.3rem;
+	font-size: inherit;
+}
+
+[data-form="compact"] .call-alert {
+	display: block;
+	flex: none;
+}
+
+[data-form="compact"] .tile,
+[data-form="compact"] .call-panel,
+[data-form="compact"] .play-controls {
+	display: none;
+}
+
+[data-form="compact"] .center {
+	gap: 0.4rem;
+}
+
+[data-form="compact"] .auction th,
+[data-form="compact"] .auction td {
+	padding: 0.1rem 0.15rem;
+}
+
+[data-form="compact"] .game-slot {
+	align-items: stretch;
+	max-height: 7.4rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+[data-form="compact"] .scoring {
+	width: 80%;
+	padding: 0.35rem 0.5rem;
+}
+
+[data-form="compact"] .auction-end {
+	width: max-content;
+}
+
+[data-form="compact"]
+	.auction-end
+	:is(.scoring-contract, .auction-end-vulnerability) {
+	margin: 0.1rem 0;
+	font-size: 0.9rem;
+}
+
+.room[data-layout="sideways"]
+	.auction-end
+	:is(.scoring-contract, .auction-end-vulnerability) {
+	font-size: 0.85rem;
+}
+
+[data-form="compact"] .bid-box {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.icon-group {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.game-group {
+	margin-left: auto;
+}
+
+.icon-separator {
+	align-self: stretch;
+	width: 1px;
+	margin: 0.4rem 0.25rem;
+	background: var(--line);
+}
+
+[data-form="compact"] .icon-row button {
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+}
+
+.mobile-auction-topbar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem;
+}
+
+.mobile-room-controls:empty {
+	display: none;
+}
+
+.mobile-auction-topbar .icon-group {
+	gap: 0.35rem;
+}
+
+.mobile-auction-topbar .icon-group button,
+.mobile-auction-settings,
+.mobile-auction-exit,
+.mobile-auction-share {
+	min-width: 2.6rem;
+	min-height: 2.5rem;
+	margin: 0;
+}
+
+.mobile-auction-share {
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+	padding: 0 0.55rem;
+	gap: 0.3rem;
+}
+
+.invitation-copied {
+	position: absolute;
+	top: 1rem;
+	left: 50%;
+	z-index: 1100;
+	max-width: calc(100% - 2rem);
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	box-shadow: 0 0.5rem 2rem var(--shadow);
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.visually-hidden,
+.room[data-form="desktop"] .tile-caption-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.mobile-round-status {
+	flex: none;
+	padding: 0.15rem 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 0.35rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	font-size: 1.08rem;
+	line-height: 1.2;
+}
+
+/* The round line opens and folds the previous game statistics; the mark before it shows which. */
+.mobile-round-status > summary {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	white-space: nowrap;
+	align-items: center;
+	cursor: pointer;
+}
+
+.mobile-round-status > summary::before {
+	content: "▸";
+	font-size: 0.7em;
+}
+
+.mobile-round-status[open] > summary::before {
+	content: "▾";
+}
+
+.mobile-round-record[data-own-side="true"] .mobile-round-label {
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+/* The points of one side, and below them whether that side is vulnerable. */
+.mobile-round-side {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.mobile-round-vulnerability {
+	font-size: 0.72rem;
+	line-height: 1.1;
+}
+
+.mobile-round-record[data-own-side="true"][data-result="positive"] strong {
+	color: var(--sheet-success);
+}
+
+.mobile-round-record[data-own-side="true"][data-result="negative"] strong {
+	color: var(--sheet-error);
+}
+
+.mobile-round-record[data-own-side="true"][data-result="zero"] strong {
+	color: var(--sheet-neutral);
+}
+
+.mobile-auction-board {
+	--phone-hand-card-h: max(
+		3.1rem,
+		calc(0.95rem * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
+	);
+	position: relative;
+	display: grid;
+	flex: none;
+	align-content: stretch;
+	grid-template-columns: minmax(2.6rem, 1fr) minmax(0, 1fr) minmax(2.6rem, 1fr);
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	grid-template-areas:
+		"top top top"
+		"left center right"
+		"bottom bottom bottom";
+	align-items: center;
+	gap: 0.2rem 0.25rem;
+	min-height: 0;
+	height: calc-size(auto, size * var(--mobile-board-growth, 1));
+	padding: 0.2rem;
+	border-radius: 0.45rem;
+	background: var(--felt);
+	background-image: var(--felt-texture);
+	background-size: var(--felt-texture-size) var(--felt-texture-size);
+	color: var(--felt-fg);
+}
+
+.bridge-table[data-phase="complete"] .mobile-auction-board {
+	--mobile-board-growth: 1;
+}
+
+/* The bidding overlay already determines the space it needs. Before the first board, nothing grows in the middle. */
+.bridge-table:is([data-phase="waiting"], [data-phase="auction"])
+.mobile-auction-board {
+	--mobile-board-growth: 1;
+}
+
+/* On browsers without intrinsic-size calculations, put the extra room in the middle row. */
+@supports not (height: calc-size(auto, size * 1.1)) {
+	.mobile-board-center {
+		padding-block: calc(50vw * (var(--mobile-board-growth, 1) - 1));
+	}
+}
+
+.mobile-board-top {
+	grid-area: top;
+	width: 100%;
+	min-width: 0;
+	overflow: visible;
+}
+
+.mobile-board-top .hand-row {
+	--card-h: 3.1rem;
+	--card-w: 2.1rem;
+	--card-step: 1rem;
+	--rank-size: 0.95rem;
+	--back-card-w: calc(var(--card-h) * 5 / 7);
+	--back-step: calc((100% - var(--back-card-w)) / 12);
+	--suit-gap: 0.9rem;
+	width: 100%;
+	justify-content: safe center;
+}
+
+.mobile-board-left,
+.mobile-board-right {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	align-items: center;
+	justify-content: center;
+	min-width: 0;
+	align-self: stretch;
+	overflow: hidden;
+}
+
+:is(.mobile-board-left, .mobile-board-right) .hand {
+	flex: 1 1 auto;
+	min-height: 0;
+	justify-content: space-between;
+}
+
+/* Hidden side cards stay together in the middle of the column, as the top hand's backs do: the hand is only as tall as its cards. */
+:is(.mobile-board-left, .mobile-board-right) .hand-column.backs {
+	flex: none;
+	justify-content: flex-start;
+}
+
+.mobile-board-left {
+	grid-area: left;
+	align-items: flex-start;
+}
+
+.mobile-board-right {
+	grid-area: right;
+	align-items: flex-end;
+}
+
+/* An opponent's name above their hand, in the look of the seat names. */
+.mobile-board-name {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	max-width: 100%;
+	margin-bottom: 0.15rem;
+	color: var(--felt);
+	font-size: 0.7rem;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+.mobile-board-name-text {
+	min-width: 0;
+	padding: 0 0.3rem;
+	border-radius: 0.3rem;
+	background: var(--felt-fg);
+}
+
+.mobile-board-name .hcp-pill {
+	position: static;
+	flex: none;
+	transform: none;
+}
+
+.mobile-board-name[data-turn="true"] {
+	color: var(--turn-name);
+}
+
+.mobile-board-name[data-turn-frame="true"] + .hand::after,
+.mobile-auction-hand .seat[data-turn-frame="true"] .hand::after {
+	content: "";
+	position: absolute;
+	inset: -2px;
+	z-index: 5;
+	outline: 3px solid var(--turn-frame);
+	border-radius: calc(0.4rem + 2px);
+	pointer-events: none;
+}
+
+:is(.mobile-board-left, .mobile-board-right)
+	.mobile-board-name[data-turn-frame="true"]
+	+ .hand::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	border: 3px solid var(--turn-frame);
+	outline: none;
+	border-radius: 0.4rem;
+	pointer-events: none;
+}
+
+.mobile-board-center {
+	grid-area: center;
+}
+
+.mobile-board-center > .scoring {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 11;
+	width: min(34%, 13rem);
+	transform: translate(-50%, -50%);
+}
+
+.mobile-board-center .scoring-actions {
+	flex-wrap: wrap;
+}
+
+.mobile-board-center .scoring-actions button {
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
+/* The trick's tracks are narrower than the middle column; they stay on the middle line of the board. */
+.mobile-board-center .trick {
+	--card-h: 2.8rem;
+	--card-w: 2rem;
+	--rank-size: 0.85rem;
+	justify-content: center;
+	gap: 0.1rem;
+}
+
+.mobile-board-left .hand-column,
+.mobile-board-right .hand-column {
+	--card-h: var(--phone-hand-card-h);
+	--card-w: 1.8rem;
+	--back-vstep: calc(var(--card-h) * 5 / 14);
+}
+
+/*
+ * A visible side hand fans each suit in a row, as on the desktop. The step uses the column's width (cqi), because a
+ * percentage would refer to the row, which takes its width from those same cards. The column is narrow, so the ranks
+ * are smaller and the strips derived from them are set again here.
+ */
+:is(.mobile-board-left, .mobile-board-right):has(.hand-stack) {
+	container-type: inline-size;
+}
+
+:is(.mobile-board-left, .mobile-board-right) .hand-stack {
+	--rank-size: 0.7rem;
+	--card-h: max(
+		2.6rem,
+		calc(
+			(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px) *
+			7 / 5
+		),
+		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
+	);
+	--card-w: calc(var(--card-h) * 5 / 7);
+	--side-strip: calc(var(--rank-size) * 2.6);
+	justify-content: flex-start;
+	--card-step: min(
+		calc(var(--rank-size) * 1.2 + 0.3rem),
+		(100cqi - 6px - var(--card-w)) /
+		max(1, var(--longest-suit) - 1)
+	);
+}
+
+/*
+ * A visible side hand is only as large as its cards, so its turn frame stays around them. Each suit row shows its
+ * full cards when the column is tall enough; in a shorter column the rows shrink to their strips and overlap.
+ * The padding is the width of the turn frame, which is drawn inside the hand: it does not cover the cards or the label.
+ */
+:is(.mobile-board-left, .mobile-board-right) .hand.hand-stack {
+	flex: 0 1 auto;
+	padding: 3px;
+}
+
+/* The active side hand has no sheet: its suit rows sit on the felt. */
+.seat[data-turn="true"] .hand.hand-stack {
+	background: transparent;
+}
+
+:is(.mobile-board-left, .mobile-board-right) .hand-stack > .suit-row {
+	flex: 0 1 var(--card-h);
+}
+
+/* The rows and the trump label of a right-hand player start at the board edge, away from the trick. */
+.mobile-board-right .hand-stack > :is(.suit-row, .trump-label) {
+	align-self: flex-end;
+}
+
+/* Later rows cover the cards of earlier rows, but not the trump frame: it marks only the shown part of its row. */
+:is(.mobile-board-left, .mobile-board-right) .hand-stack .suit-row.trump {
+	z-index: auto;
+}
+
+/* On a phone the trump frame touches the trump cards: it is as tall as their faces, not as the row. */
+:is(.mobile-auction-hand, .mobile-board-top) .suit-group.trump {
+	align-self: flex-start;
+	height: max(
+		var(--card-h),
+		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
+	);
+}
+
+:is(.mobile-auction-hand, .mobile-board-top) .suit-group.trump::after,
+:is(.mobile-board-left, .mobile-board-right)
+	.hand-stack
+	.suit-row.trump::after {
+	outline-offset: 0;
+}
+
+.mobile-auction-bids {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-height: 0;
+	padding: 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 0.45rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+}
+
+.mobile-auction-controls {
+	flex: none;
+	padding: 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 0.45rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+}
+
+/* The auction controls occupy the board's middle row, above the player's hand. */
+.mobile-bid-overlay {
+	grid-area: 2 / 1 / 3 / 4;
+	position: relative;
+	z-index: 6;
+	align-self: center;
+	justify-self: center;
+	width: min(100%, 30rem);
+	min-width: 0;
+	padding: 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 0.45rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+}
+
+/* The overlay's grayed background layer shows through; see the desktop bid box rule. */
+.mobile-bid-overlay .bid-box.not-turn {
+	background: transparent;
+}
+
+.room[data-form="desktop"] .bid-box.not-turn {
+	position: relative;
+	isolation: isolate;
+}
+
+.mobile-tricks {
+	flex: none;
+	padding: 0.25rem 0.35rem;
+	border: 1px solid var(--line);
+	border-radius: 0.45rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+}
+
+/* A phone is narrow: the longest translated label must still fit its column. */
+.mobile-tricks .tricks-counts {
+	column-gap: 0.3rem;
+}
+
+.mobile-auction-bids .history-panel {
+	gap: 0.2rem;
+}
+
+.room[data-form="desktop"] .bridge-table[data-phase="auction"] .history-panel {
+	padding: 0.35rem;
+	border-radius: 0.45rem;
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+}
+
+/* The fold's title is the history's title, at the size of the panel titles; a click on it opens or folds the history. */
+.bids-fold > summary {
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.mobile-bot-fold[open] > summary {
+	margin-bottom: 0.3rem;
+}
+
+.mobile-auction-bids .bids-fold > summary {
+	font-size: 0.75rem;
+}
+
+.bids-fold > summary[aria-disabled="true"] {
+	cursor: default;
+}
+
+.bids-fold[open] > summary {
+	margin-bottom: 0.2rem;
+}
+
+[data-form="compact"] .mobile-auction-bids .auction th {
+	font-size: 0.82rem;
+}
+
+.mobile-bid-overlay .bid-box {
+	gap: 0.2rem;
+	padding: 0;
+}
+
+.mobile-bid-overlay .bid-levels {
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 0.2rem;
+}
+
+.mobile-bid-overlay .bid-guide {
+	gap: 0.2rem;
+}
+
+.mobile-bid-overlay .bid-calls {
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 0.2rem;
+}
+
+/*
+ * Not the viewer's call: the levels and suits stay visible, but grayed out and inactive.
+ */
+.bid-box.not-turn .bid-levels,
+.bid-box.not-turn .bid-calls {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+.mobile-bid-overlay .bid-guide button,
+.mobile-bid-overlay .bid-levels button,
+.mobile-bid-overlay .bid-calls button,
+.mobile-bid-overlay .bid-actions button {
+	min-height: 2.15rem;
+	padding: 0.15rem;
+	font-size: calc(0.9rem * var(--bid-symbol-scale, 1));
+}
+
+.mobile-bid-overlay .bid-actions .confirm {
+	min-height: 2.3rem;
+}
+
+.mobile-auction-hand {
+	grid-area: bottom;
+	flex: none;
+	min-width: 0;
+	width: 100%;
+	padding: 0.2rem 0;
+	background: transparent;
+	color: var(--felt-fg);
+}
+
+.mobile-auction-hand .seat[data-turn-frame="true"] {
+	outline: none;
+	outline-offset: 0;
+}
+
+.mobile-auction-hand .seat-tags,
+.mobile-auction-hand .trump-label {
+	display: none;
+}
+
+/* On the desktop a populated row keeps the pill's height. */
+.room[data-form="desktop"] .seat-tags {
+	display: flex;
+	min-height: calc(1.2rem + 2px);
+}
+
+[data-waiting="true"] .table-sidebar > :not(.room-controls, .sidebar-end) {
+	display: none;
+}
+
+.chat-panel:not([data-expanded="true"]) .chat-keys {
+	display: none;
+}
+
+.chat-sheet .chat-to:not([hidden]),
+.chat-panel[data-expanded="true"] .chat-to:not([hidden]) {
+	display: flex;
+}
+
+.room[data-layout="desktop"] .tile-message {
+	display: flex;
+}
+
+.room:is([data-layout="compact"], [data-layout="sideways"]) > .chat-bubble {
+	display: flex;
+}
+
+.room:is([data-layout="compact"], [data-layout="sideways"]) .mobile-chat {
+	display: inline-flex;
+}
+
+.mobile-room-controls
+	.room-bot-controls:not(:has(> :not([hidden], .settings-button))) {
+	display: none;
+}
+
+:is(.mobile-board-left, .mobile-board-right) .hand-stack .trump-label {
+	position: relative;
+}
+
+/* On a phone the points pill sits at the right end of the name line, above the cards; when the line is full, it moves
+   to a line of its own above the names. */
+.mobile-auction-hand .seat {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	column-gap: 0.25rem;
+}
+
+[data-form="compact"] .place-left .seat,
+[data-form="compact"] .place-right .seat {
+	max-width: none;
+}
+
+[data-form="compact"] .place-bottom .seat,
+[data-form="compact"] .place-bottom .hand {
+	width: 100%;
+}
+
+/* The hand of the player to act gets the red frame of the desktop seat. */
+.mobile-board-name[data-turn-frame="true"] + .hand,
+.mobile-auction-hand .seat[data-turn-frame="true"] .hand {
+	position: relative;
+	outline: 3px solid var(--turn-frame);
+	outline-offset: 2px;
+	border-radius: 0.4rem;
+}
+
+/* The side columns clip what leaves them, so a side hand draws its frame over the edge of its cards. */
+:is(.mobile-board-left, .mobile-board-right)
+	.mobile-board-name[data-turn-frame="true"]
+	+ .hand {
+	position: relative;
+	outline: none;
+}
+
+.bridge-table[data-phase="complete"]
+	.mobile-auction-hand
+	.seat-tags:has(.trump-label) {
+	display: flex;
+	justify-content: center;
+}
+
+/*
+ * The card step divides the row's width. The row is a container and the step uses its width (cqi), because a
+ * percentage inside the trump frame would refer to the frame, which takes its width from those same cards.
+ * The step is never wider than a card face, so the cards of a suit touch and only the suit gap separates suits.
+ */
+:is(.mobile-auction-hand, .mobile-board-top) .hand-row,
+.room[data-layout="sideways"]
+	:is(.place-top, .place-bottom)
+	.hand-row:not(.backs) {
+	container-type: inline-size;
+	--touching-step: max(
+		var(--card-w),
+		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
+	);
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="1-1"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 2.1rem) / 12));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="2-1"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 3rem) / 12));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="2-2"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 5.1rem) / 11));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="3-1"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 3.9rem) / 12));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="3-2"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 6rem) / 11));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="4-1"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 4.8rem) / 12));
+}
+
+:is(
+		.mobile-auction-hand,
+		.mobile-board-top,
+		.room[data-layout="sideways"] .place-top,
+		.room[data-layout="sideways"] .place-bottom
+	)
+	.hand-row[data-mobile-card-layout="4-2"] {
+	--card-step: min(var(--touching-step), calc((100cqi - 6.9rem) / 11));
+}
+
+.mobile-auction-hand .hand-row .suit-group {
+	flex: none;
+}
+
+/* Fit the widened ten strips and the full ends of the trump group and hand within the phone. */
+:root:root :is(.mobile-auction-hand, .mobile-board-top) .hand-row:not(.backs) {
+	--card-w: max(
+		2.1rem,
+		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
+	);
+	--phone-ten-width: calc(
+		var(--rank-size) *
+		var(--suit-font-scale) *
+		1.3 +
+		0.2rem +
+		1px
+	);
+	--phone-available-width: calc(
+		100cqi -
+		var(--phone-gap-count, 0) *
+		var(--suit-gap) -
+		var(--phone-fixed-ends, 1) *
+		var(--card-w)
+	);
+	--card-step: max(
+		0px,
+		min(
+			calc(
+				var(--phone-available-width) /
+				max(1, 13 - var(--phone-fixed-ends, 1))
+			),
+			calc(
+				(
+					var(--phone-available-width) -
+					var(--phone-ten-strips, 0) *
+					var(--phone-ten-width)
+				) /
+				max(1, 13 - var(--phone-fixed-ends, 1) - var(--phone-ten-strips, 0))
+			)
+		)
+	);
+}
+
+.mobile-auction-players {
+	flex: none;
+	font-size: 0.72rem;
+	line-height: 1.3;
+}
+
+/* On an upright phone the connected players and the bot switches are in the Host controls, at the dialog's text size. */
+.host-players .mobile-auction-players {
+	margin-top: 0.75rem;
+	font-size: inherit;
+}
+
+.scores .total > * {
+	font-weight: 700;
+	border-top: 2px solid var(--line);
+}
+
+/* A board reads as one text: its cards and calls have the size of the words around them. */
+.board-history-list :is(.card-notation, .bid-mark, .call-pass) {
+	font-size: 1em;
+}
+
+.board-history-tricks .trick-winner {
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.contract-head .by,
+.contract-head .declarer {
+	font-size: 1.1rem;
+	font-weight: 400;
+}
+
+.tricks-counts .bid {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* A long translated word hyphenates, or breaks, rather than spill out of its column. */
+.tricks-counts .count-label {
+	display: block;
+	font-size: 0.95rem;
+	hyphens: auto;
+	overflow-wrap: break-word;
+}
+
+/* The sidebar header's contract matches the trick labels and keeps that size across font settings. */
+.table-sidebar .contract-head .bid {
+	font-size: 0.95rem;
+}
+
+/* The trick guide's contract has the size of the numbers beside it, at each font setting. */
+.tricks-counts :is(.bid, strong) {
+	font-size: 2rem;
+}
+
+/* Few lines sit beside the composer; a flex-end alignment would cut the scroll range of a long thread. */
+.chat-thread > :first-child {
+	margin-top: auto;
+}
+
+.chat-draft:focus-visible {
+	border-color: var(--accent);
+	outline: 2px solid var(--accent);
+	outline-offset: -1px;
+}
+
+.chat-draft[data-audience="whisper"] {
+	outline: 2px dashed var(--accent);
+	outline-offset: -1px;
+}
+
+.tile-message[data-size="medium"] {
+	font-size: 0.95rem;
+}
+
+.tile-message[data-size="long"] {
+	font-size: 0.8rem;
+	line-height: 1.3;
+}
+
+.tile-message[data-audience="whisper"],
+.chat-bubble[data-audience="whisper"] {
+	outline: 2px dashed var(--sheet-fg);
+	outline-offset: -2px;
+}
+
+.chat-badge[data-audience="whisper"] {
+	background: var(--sheet-bg);
+	color: var(--sheet-fg);
+	outline: 2px dashed var(--sheet-fg);
+	outline-offset: -2px;
+}
+
 .chat-sheet .chat-draft {
 	flex: 1 1 0;
 	width: auto;
@@ -5123,15 +5807,204 @@ main[data-screen="table"][data-form="desktop"]
 	font-size: max(1rem, 16px);
 }
 
-/* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
-main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
-	grid-column: 2;
-	grid-row: 1;
+[data-form="compact"] .you {
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+[data-form="compact"] .table-status {
+	gap: 0 0.6rem;
+	font-size: 0.8rem;
+	line-height: 1.3;
+}
+
+[data-form="compact"] .felt {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 0.4rem;
 	min-height: 0;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: thin;
-	padding-inline-end: 0.5rem;
+	padding: 0.4rem;
+	margin: 0.3rem 0;
+}
+
+[data-form="compact"] .seat-label {
+	gap: 0.15rem 0.25rem;
+	font-size: 0.7rem;
+}
+
+[data-form="compact"] .auction {
+	width: 100%;
+	min-width: 0;
+	table-layout: fixed;
+	font-size: 0.7rem;
+	overflow-wrap: anywhere;
+}
+
+[data-form="compact"] .dock {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.3rem;
+	margin-top: auto;
+}
+
+[data-form="compact"] .mobile-scoring-outcome {
+	display: block;
+	font-size: 1.1rem;
+	line-height: 1.1;
+}
+
+[data-form="compact"] .mobile-scoring-detail {
+	margin: 0.1rem 0;
+	font-size: 0.9rem;
+	font-weight: 700;
+}
+
+[data-form="compact"] .scoring-countdown {
+	margin: 0.15rem 0 0;
+	font-size: 0.75rem;
+}
+
+[data-form="compact"] .icon-row {
+	display: flex;
+	flex: none;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: calc(3rem + env(safe-area-inset-bottom));
+	padding-bottom: env(safe-area-inset-bottom);
+	border-top: 1px solid var(--line);
+}
+
+.mobile-round-status .scores {
+	width: 100%;
+	margin: 0.3rem 0 0.1rem;
+	font-size: 0.9rem;
+}
+
+.mobile-board-top .mobile-board-name {
+	width: fit-content;
+	margin-inline: auto;
+}
+
+.mobile-tricks .tricks-counts > * {
+	min-width: 0;
+}
+
+.mobile-tricks .tricks-counts .count-label {
+	font-size: 0.8rem;
+}
+
+.mobile-auction-bids .auction-scroll {
+	max-height: calc(6.2rem * var(--suit-font-scale));
+}
+
+.mobile-auction-hand .seat .seat-label {
+	margin-bottom: 0.15rem;
+}
+
+.mobile-auction-hand .seat > * {
+	flex-basis: 100%;
+	order: 2;
+}
+
+.mobile-auction-hand .seat > .seat-label {
+	flex: 0 1 auto;
+	order: 0;
+	min-width: 0;
+	margin-inline: 0;
+	justify-content: center;
+}
+
+/* The points pill sits over the top of a seat, so the name row starts below it; without the pill, no row is kept. */
+.seat[data-visible="true"]:has(> .hcp-pill) .seat-label {
+	padding-top: 1.9rem;
+}
+
+.mobile-auction-hand .seat[data-visible="true"] .seat-label {
+	padding-top: 0;
+}
+
+.mobile-auction-hand .hcp-pill {
+	position: static;
+	flex: none;
+	order: 1;
+	margin-bottom: 0.15rem;
+	margin-left: 0;
+}
+
+.mobile-auction-hand .hand-row {
+	--card-h: 3.1rem;
+	--card-w: 2.1rem;
+	--card-step: 1rem;
+	--rank-size: 0.95rem;
+	/* Before the first board, the own backs spread over the row, as the top hand's backs do. */
+	--back-card-w: calc(var(--card-h) * 5 / 7);
+	--back-step: calc((100% - var(--back-card-w)) / 12);
+	--suit-gap: 0.9rem;
+	box-sizing: border-box;
+	width: 100%;
+	justify-content: safe center;
+	min-height: 3.2rem;
+	overflow: visible;
+}
+
+.mobile-auction-players p {
+	margin: 0;
+}
+
+.community-table .seat-card p {
+	margin: 0;
+}
+
+.side-guide .guide-content p {
+	margin-block: 0.4rem;
+}
+
+.mobile-auction-controls .play-controls {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.3rem;
+	width: 100%;
+}
+
+.mobile-auction-controls .play-controls button {
+	min-width: 0;
+	min-height: 2.4rem;
+	margin: 0;
+	padding: 0.15rem;
+	font-size: 0.82rem;
+}
+
+.mobile-auction-controls .claim-panel {
+	gap: 0.3rem;
+	margin-top: 0.35rem;
+	padding-top: 0.35rem;
+	border-top: 1px solid var(--line);
+}
+
+.mobile-auction-controls .claim-panel .panel-title {
+	font-size: 0.8rem;
+}
+
+.mobile-auction-controls .claim-panel p,
+.mobile-auction-controls .claim-panel button {
+	margin: 0;
+}
+
+.mobile-auction-controls .claim-panel button {
+	min-height: 2.4rem;
+}
+
+.room[data-form="compact"] .room-bot-controls button {
+	width: 100%;
+	white-space: normal;
+}
+
+.auction button.auction-call:has(.bid-mark, .call-pass) {
+	white-space: nowrap;
 }
 
 @media screen {
@@ -5368,21 +6241,6 @@ main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
 }
 
 main[data-screen="table"][data-form="desktop"] {
-	max-width: none;
-}
-
-html:has(main[data-screen="table"][data-form="desktop"]),
-body:has(main[data-screen="table"][data-form="desktop"]) {
-	width: 100%;
-	height: 100%;
-	overflow: hidden;
-}
-
-body:has(main[data-screen="table"][data-form="desktop"]) {
-	background: var(--frame-bg);
-}
-
-main[data-screen="table"][data-form="desktop"] {
 	position: fixed;
 	top: 50%;
 	left: 50%;
@@ -5406,1189 +6264,16 @@ main[data-screen="table"][data-form="desktop"] {
 	background-size: 1024px 1024px;
 }
 
-/*
- * Compact: the stage fills the dynamic viewport while a board is on the table. The far hands and the center
- * scroll inside their area; the own hand, the game controls and the icon row always stay on the screen.
- */
-
 main:has(> .room[data-form="compact"]) {
 	width: auto;
 	margin-inline: auto;
 	padding: 0;
 }
 
-[data-form="compact"] .stage,
-[data-form="compact"] .room-extra,
-[data-form="compact"] > .scores {
-	padding: 0 0.5rem;
-}
-
-[data-form="compact"] .stage {
-	display: flex;
-	flex-direction: column;
-	padding-top: 0.3rem;
-}
-
-[data-form="compact"] .stage:has(.felt:not([hidden])) {
-	height: 100dvh;
-}
-
-/* The mobile game is content-sized, so a folded control does not leave a viewport of blank space below it. */
-[data-form="compact"] .stage:has(.mobile-auction:not([hidden])) {
-	height: auto;
-}
-
-[data-form="compact"] .you {
-	margin: 0;
-	font-size: 0.85rem;
-}
-
-[data-form="compact"] .bridge-table {
-	--card-h: 3.6rem;
-	--card-w: 2.5rem;
-	--card-step: min(1.6rem, (100% - var(--card-w) - 3 * var(--suit-gap)) / 12);
-	--suit-gap: 0.5rem;
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
-	min-height: 0;
-}
-
-[data-form="compact"] .table-status {
-	gap: 0 0.6rem;
-	font-size: 0.8rem;
-	line-height: 1.3;
-}
-
-[data-form="compact"] .table-status h3 {
-	font-size: 0.9rem;
-}
-
-/* A phone shows the board status only between boards; its two vulnerability lines sit side by side. */
-[data-form="compact"] .table-vulnerability {
-	flex-direction: row;
-	gap: 0.6rem;
-}
-
-[data-form="compact"] .table-status .note {
-	font-size: 0.75rem;
-}
-
-[data-form="compact"] .felt {
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
-	gap: 0.4rem;
-	min-height: 0;
-	padding: 0.4rem;
-	margin: 0.3rem 0;
-}
-
-/* The phone keeps one grid: the top seat, the left and right seats beside the centre, and the own seat. */
-[data-form="compact"] .video-row,
-[data-form="compact"] .col {
-	display: contents;
-}
-
-[data-form="compact"] .video-slot {
-	display: none;
-}
-
-[data-form="compact"] .call-slot {
-	order: 1;
-}
-
-[data-form="compact"] .body {
-	--card-h: 2.6rem;
-	--card-w: 1.8rem;
-	--rank-size: 0.7rem;
-	--card-step: 1.15rem;
-	--card-vstep: 0.95rem;
-	--back-step: 0.3rem;
-	--back-vstep: 0.3rem;
-	display: grid;
-	flex: 1 1 auto;
-	grid-template-columns: 3.6rem minmax(0, 1fr) 3.6rem;
-	grid-template-areas:
-		"top top top"
-		"left center right"
-		"bottom bottom bottom";
-	gap: 0.4rem;
-	align-content: start;
-	min-height: 0;
-	overflow: auto;
-}
-
-/* On a phone's result screen the hands lie in the middle of the felt, so the result between them is in its middle. */
-[data-form="compact"] .bridge-table[data-phase="complete"] .body {
-	align-content: safe center;
-}
-
-[data-form="compact"] .place-left .seat,
-[data-form="compact"] .place-right .seat {
-	max-width: none;
-}
-
-[data-form="compact"] .place-right {
-	justify-content: flex-start;
-}
-
-[data-form="compact"] .place-bottom {
-	flex: none;
-}
-
-[data-form="compact"] .place-bottom .seat,
-[data-form="compact"] .place-bottom .hand {
-	width: 100%;
-}
-
-[data-form="compact"]
-	.bridge-table[data-phase="complete"]
-	.place-bottom
-	.hand-row {
-	justify-content: safe center;
-}
-
-[data-form="compact"]
-	.bridge-table[data-phase="complete"]
-	.place-bottom
-	.seat-label {
-	justify-content: center;
-}
-
-[data-form="compact"]
-	.bridge-table[data-phase="complete"]
-	.place-bottom
-	.hcp-pill {
-	left: 50%;
-	transform: translateX(-50%);
-}
-
-[data-form="compact"] .seat-label {
-	gap: 0.15rem 0.25rem;
-	font-size: 0.7rem;
-}
-
-/* The points pill sits over the top of a seat, so the name row starts below it; without the pill, no row is kept. */
-.seat[data-visible="true"]:has(> .hcp-pill) .seat-label {
-	padding-top: 1.9rem;
-}
-
-[data-form="compact"] .seat-label .tag {
-	font-size: 0.65rem;
-	padding: 0 0.3rem;
-}
-
-[data-form="compact"] .call-state {
-	display: inline-flex;
-}
-
-[data-form="compact"] .call-state .call-retry {
-	padding: 0 0.3rem;
-	font-size: inherit;
-}
-
-[data-form="compact"] .call-alert {
-	display: block;
-	flex: none;
-}
-
-[data-form="compact"] .tile,
-[data-form="compact"] .call-panel,
-[data-form="compact"] .play-controls {
-	display: none;
-}
-
-[data-form="compact"] .center {
-	gap: 0.4rem;
-}
-
-[data-form="compact"] .auction {
-	width: 100%;
-	min-width: 0;
-	table-layout: fixed;
-	font-size: 0.7rem;
-	overflow-wrap: anywhere;
-}
-
-[data-form="compact"] .auction th,
-[data-form="compact"] .auction td {
-	padding: 0.1rem 0.15rem;
-}
-
-/* During play the contract line names the contract; the trick needs the room. */
-[data-form="compact"] .bridge-table[data-phase="play"] .auction {
-	display: none;
-}
-
-[data-form="compact"] .dock {
-	display: flex;
-	flex: none;
-	flex-direction: column;
-	align-items: stretch;
-	gap: 0.3rem;
-	margin-top: auto;
-}
-
-[data-form="compact"] .game-slot {
-	align-items: stretch;
-	max-height: 7.4rem;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
-
-[data-form="compact"] .scoring {
-	width: 80%;
-	padding: 0.35rem 0.5rem;
-}
-
-[data-form="compact"] .mobile-scoring-outcome {
-	display: block;
-	font-size: 1.1rem;
-	line-height: 1.1;
-}
-
-[data-form="compact"] .mobile-scoring-detail {
-	margin: 0.1rem 0;
-	font-size: 0.9rem;
-	font-weight: 700;
-}
-
-[data-form="compact"] .scoring-countdown {
-	margin: 0.15rem 0 0;
-	font-size: 0.75rem;
-}
-
-[data-form="compact"] .auction-end {
-	width: max-content;
-}
-
-[data-form="compact"]
-	.auction-end
-	:is(.scoring-contract, .auction-end-vulnerability) {
-	margin: 0.1rem 0;
-	font-size: 0.9rem;
-}
-
-[data-form="compact"] .bid-box {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25rem;
-}
-
-[data-form="compact"] .icon-row {
-	display: flex;
-	flex: none;
-	flex-wrap: nowrap;
-	align-items: center;
-	gap: 0.25rem;
-	min-height: calc(3rem + env(safe-area-inset-bottom));
-	padding-bottom: env(safe-area-inset-bottom);
-	border-top: 1px solid var(--line);
-}
-
-.icon-group {
-	display: flex;
-	gap: 0.25rem;
-}
-
-.game-group {
-	margin-left: auto;
-}
-
-.icon-separator {
-	align-self: stretch;
-	width: 1px;
-	margin: 0.4rem 0.25rem;
-	background: var(--line);
-}
-
-[data-form="compact"] .icon-row button {
-	justify-content: center;
-	width: 2.75rem;
-	height: 2.75rem;
-	padding: 0;
-}
-
-[data-form="compact"]
-	.bridge-table:is(
-		[data-phase="waiting"],
-		[data-phase="auction"],
-		[data-phase="play"],
-		[data-phase="complete"]
-	)
-	.mobile-auction {
-	display: flex;
-	flex: 1 1 auto;
-	flex-direction: column;
-	gap: 0.45rem;
-	min-height: 0;
-	padding: 0.25rem;
-}
-
-.mobile-auction-topbar {
-	display: flex;
-	flex: none;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.4rem;
-}
-
-.mobile-room-controls:empty {
-	display: none;
-}
-
-.mobile-room-controls
-	.room-bot-controls:not(:has(> :not([hidden], .settings-button))) {
-	display: none;
-}
-
-.mobile-auction-topbar .icon-group {
-	gap: 0.35rem;
-}
-
-.mobile-auction-topbar .icon-group button,
-.mobile-auction-settings,
-.mobile-auction-exit,
-.mobile-auction-share {
-	min-width: 2.6rem;
-	min-height: 2.5rem;
-	margin: 0;
-}
-
-.mobile-auction-share {
-	display: inline-flex;
-	align-items: center;
-	flex: none;
-	padding: 0 0.55rem;
-	gap: 0.3rem;
-}
-
-.invitation-copied {
-	position: absolute;
-	top: 1rem;
-	left: 50%;
-	z-index: 1100;
-	max-width: calc(100% - 2rem);
-	padding: 0.75rem 1rem;
-	border: 1px solid var(--line);
-	border-radius: 0.5rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-	box-shadow: 0 0.5rem 2rem var(--shadow);
-	transform: translateX(-50%);
-	pointer-events: none;
-}
-
-.visually-hidden,
-.room[data-form="desktop"] .tile-caption-status {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-	border: 0;
-}
-
-.mobile-round-status {
-	flex: none;
-	padding: 0.15rem 0.35rem;
-	border: 1px solid var(--line);
-	border-radius: 0.35rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-	font-size: 1.08rem;
-	line-height: 1.2;
-}
-
-/* The round line opens and folds the previous game statistics; the mark before it shows which. */
-.mobile-round-status > summary {
-	display: flex;
-	justify-content: space-between;
-	gap: 0.5rem;
-	white-space: nowrap;
-	align-items: center;
-	cursor: pointer;
-}
-
-.mobile-round-status > summary::before {
-	content: "▸";
-	font-size: 0.7em;
-}
-
-.mobile-round-status[open] > summary::before {
-	content: "▾";
-}
-
-.mobile-round-status .scores {
-	width: 100%;
-	margin: 0.3rem 0 0.1rem;
-	font-size: 0.9rem;
-}
-
-.mobile-round-record[data-own-side="true"] .mobile-round-label {
-	font-weight: 700;
-	text-decoration: underline;
-}
-
-/* The points of one side, and below them whether that side is vulnerable. */
-.mobile-round-side {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
-
-.mobile-round-vulnerability {
-	font-size: 0.72rem;
-	line-height: 1.1;
-}
-
-.mobile-round-record[data-own-side="true"][data-result="positive"] strong {
-	color: var(--sheet-success);
-}
-
-.mobile-round-record[data-own-side="true"][data-result="negative"] strong {
-	color: var(--sheet-error);
-}
-
-.mobile-round-record[data-own-side="true"][data-result="zero"] strong {
-	color: var(--sheet-neutral);
-}
-
-.mobile-auction-board {
-	--phone-hand-card-h: max(
-		3.1rem,
-		calc(0.95rem * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
-	);
-	position: relative;
-	display: grid;
-	flex: none;
-	align-content: stretch;
-	grid-template-columns: minmax(2.6rem, 1fr) minmax(0, 1fr) minmax(2.6rem, 1fr);
-	grid-template-rows: auto minmax(0, 1fr) auto;
-	grid-template-areas:
-		"top top top"
-		"left center right"
-		"bottom bottom bottom";
-	align-items: center;
-	gap: 0.2rem 0.25rem;
-	min-height: 0;
-	height: calc-size(auto, size * var(--mobile-board-growth, 1));
-	padding: 0.2rem;
-	border-radius: 0.45rem;
-	background: var(--felt);
-	background-image: var(--felt-texture);
-	background-size: var(--felt-texture-size) var(--felt-texture-size);
-	color: var(--felt-fg);
-}
-
-/* Reserve the space of a full side hand so completing tricks does not move the center. */
-.bridge-table:is([data-phase="play"], [data-phase="complete"])
-.mobile-auction-board {
-	grid-template-rows: auto minmax(
-			calc(
-				var(--phone-hand-card-h) *
-				5 +
-				var(--mobile-side-name-height, 0.9rem) +
-				0.3rem
-			),
-			1fr
-		) auto;
-}
-
-.bridge-table[data-phase="complete"] .mobile-auction-board {
-	--mobile-board-growth: 1;
-}
-
-.bridge-table:is([data-phase="play"], [data-phase="complete"])
-	.mobile-board-top
-	.hand-row {
-	min-height: max(
-		3.2rem,
-		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.7rem + 4px)
-	);
-}
-
-/* The bidding overlay already determines the space it needs. Before the first board, nothing grows in the middle. */
-.bridge-table:is([data-phase="waiting"], [data-phase="auction"])
-.mobile-auction-board {
-	--mobile-board-growth: 1;
-}
-
-/* On browsers without intrinsic-size calculations, put the extra room in the middle row. */
-@supports not (height: calc-size(auto, size * 1.1)) {
-	.mobile-board-center {
-		padding-block: calc(50vw * (var(--mobile-board-growth, 1) - 1));
-	}
-}
-
-.mobile-board-top {
-	grid-area: top;
-	width: 100%;
-	min-width: 0;
-	overflow: visible;
-}
-
-.mobile-board-top .hand-row {
-	--card-h: 3.1rem;
-	--card-w: 2.1rem;
-	--card-step: 1rem;
-	--rank-size: 0.95rem;
-	--back-card-w: calc(var(--card-h) * 5 / 7);
-	--back-step: calc((100% - var(--back-card-w)) / 12);
-	--suit-gap: 0.9rem;
-	width: 100%;
-	justify-content: safe center;
-}
-
-:is(.mobile-board-top, .mobile-auction-hand) .hand-row > .back:last-child {
-	width: var(--back-card-w);
-}
-
-.mobile-board-left,
-.mobile-board-right {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-	align-items: center;
-	justify-content: center;
-	min-width: 0;
-	align-self: stretch;
-	overflow: hidden;
-}
-
-:is(.mobile-board-left, .mobile-board-right) .hand {
-	flex: 1 1 auto;
-	min-height: 0;
-	justify-content: space-between;
-}
-
-/* Hidden side cards stay together in the middle of the column, as the top hand's backs do: the hand is only as tall as its cards. */
-:is(.mobile-board-left, .mobile-board-right) .hand-column.backs {
-	flex: none;
-	justify-content: flex-start;
-}
-
-.mobile-board-left {
-	grid-area: left;
-	align-items: flex-start;
-}
-
-.mobile-board-right {
-	grid-area: right;
-	align-items: flex-end;
-}
-
-/* An opponent's name above their hand, in the look of the seat names. */
-.mobile-board-name {
-	display: flex;
-	align-items: center;
-	gap: 0.25rem;
-	max-width: 100%;
-	margin-bottom: 0.15rem;
-	color: var(--felt);
-	font-size: 0.7rem;
-	font-weight: 600;
-	line-height: 1.3;
-	overflow-wrap: anywhere;
-}
-
-.mobile-board-name-text {
-	min-width: 0;
-	padding: 0 0.3rem;
-	border-radius: 0.3rem;
-	background: var(--felt-fg);
-}
-
-.mobile-board-name .hcp-pill {
-	position: static;
-	flex: none;
-	transform: none;
-}
-
-.mobile-board-top .mobile-board-name {
-	width: fit-content;
-	margin-inline: auto;
-}
-
-.mobile-board-name[data-turn="true"] {
-	color: var(--turn-name);
-}
-
-/* The hand of the player to act gets the red frame of the desktop seat. */
-.mobile-auction-hand .seat[data-turn-frame="true"] .hand,
-.mobile-board-name[data-turn-frame="true"] + .hand {
-	position: relative;
-	outline: 3px solid var(--turn-frame);
-	outline-offset: 2px;
-	border-radius: 0.4rem;
-}
-
-.mobile-auction-hand .seat[data-turn-frame="true"] .hand::after,
-.mobile-board-name[data-turn-frame="true"] + .hand::after {
-	content: "";
-	position: absolute;
-	inset: -2px;
-	z-index: 5;
-	outline: 3px solid var(--turn-frame);
-	border-radius: calc(0.4rem + 2px);
-	pointer-events: none;
-}
-
-/* The side columns clip what leaves them, so a side hand draws its frame over the edge of its cards. */
-:is(.mobile-board-left, .mobile-board-right)
-	.mobile-board-name[data-turn-frame="true"]
-	+ .hand {
-	position: relative;
-	outline: none;
-}
-
-:is(.mobile-board-left, .mobile-board-right)
-	.mobile-board-name[data-turn-frame="true"]
-	+ .hand::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 5;
-	border: 3px solid var(--turn-frame);
-	outline: none;
-	border-radius: 0.4rem;
-	pointer-events: none;
-}
-
-.mobile-board-center {
-	grid-area: center;
-}
-
-.mobile-board-center > .scoring {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	z-index: 11;
-	width: min(34%, 13rem);
-	transform: translate(-50%, -50%);
-}
-
-.mobile-board-center .scoring-actions {
-	flex-wrap: wrap;
-}
-
-.mobile-board-center .scoring-actions button {
-	max-width: 100%;
-	overflow-wrap: anywhere;
-}
-
-/* The trick's tracks are narrower than the middle column; they stay on the middle line of the board. */
-.mobile-board-center .trick {
-	--card-h: 2.8rem;
-	--card-w: 2rem;
-	--rank-size: 0.85rem;
-	justify-content: center;
-	gap: 0.1rem;
-}
-
-.mobile-board-left .hand-column,
-.mobile-board-right .hand-column {
-	--card-h: var(--phone-hand-card-h);
-	--card-w: 1.8rem;
-	--back-vstep: calc(var(--card-h) * 5 / 14);
-}
-
-/*
- * A visible side hand fans each suit in a row, as on the desktop. The step uses the column's width (cqi), because a
- * percentage would refer to the row, which takes its width from those same cards. The column is narrow, so the ranks
- * are smaller and the strips derived from them are set again here.
- */
-:is(.mobile-board-left, .mobile-board-right):has(.hand-stack) {
-	container-type: inline-size;
-}
-
-:is(.mobile-board-left, .mobile-board-right) .hand-stack {
-	--rank-size: 0.7rem;
-	--card-h: max(
-		2.6rem,
-		calc(
-			(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px) *
-			7 / 5
-		),
-		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
-	);
-	--card-w: calc(var(--card-h) * 5 / 7);
-	--side-strip: calc(var(--rank-size) * 2.6);
-	justify-content: flex-start;
-	--card-step: min(
-		calc(var(--rank-size) * 1.2 + 0.3rem),
-		(100cqi - 6px - var(--card-w)) /
-		max(1, var(--longest-suit) - 1)
-	);
-}
-
-/*
- * A visible side hand is only as large as its cards, so its turn frame stays around them. Each suit row shows its
- * full cards when the column is tall enough; in a shorter column the rows shrink to their strips and overlap.
- * The padding is the width of the turn frame, which is drawn inside the hand: it does not cover the cards or the label.
- */
-:is(.mobile-board-left, .mobile-board-right) .hand.hand-stack {
-	flex: 0 1 auto;
-	padding: 3px;
-}
-
-:is(.mobile-board-left, .mobile-board-right) .hand-stack > .suit-row {
-	flex: 0 1 var(--card-h);
-}
-
-/* The rows and the trump label of a right-hand player start at the board edge, away from the trick. */
-.mobile-board-right .hand-stack > :is(.suit-row, .trump-label) {
-	align-self: flex-end;
-}
-
-:is(.mobile-board-left, .mobile-board-right) .hand-stack .suit-row .card {
-	overflow: visible;
-}
-
-/* Later rows cover the cards of earlier rows, but not the trump frame: it marks only the shown part of its row. */
-:is(.mobile-board-left, .mobile-board-right) .hand-stack .suit-row.trump {
-	z-index: auto;
-}
-
-:is(.mobile-board-left, .mobile-board-right) .hand-stack .trump-label {
-	position: relative;
-}
-
-/* On a phone the trump frame touches the trump cards: it is as tall as their faces, not as the row. */
-:is(.mobile-auction-hand, .mobile-board-top) .suit-group.trump {
-	align-self: flex-start;
-	height: max(
-		var(--card-h),
-		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
-	);
-}
-
-:is(.mobile-auction-hand, .mobile-board-top) .suit-group.trump::after,
-:is(.mobile-board-left, .mobile-board-right)
-	.hand-stack
-	.suit-row.trump::after {
-	outline-offset: 0;
-}
-
-.mobile-auction-bids {
-	display: flex;
-	flex: none;
-	flex-direction: column;
-	gap: 0.3rem;
-	min-height: 0;
-	padding: 0.35rem;
-	border: 1px solid var(--line);
-	border-radius: 0.45rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-}
-
-.mobile-auction-controls {
-	flex: none;
-	padding: 0.35rem;
-	border: 1px solid var(--line);
-	border-radius: 0.45rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-}
-
-/* The auction controls occupy the board's middle row, above the player's hand. */
-.mobile-bid-overlay {
-	grid-area: 2 / 1 / 3 / 4;
-	position: relative;
-	z-index: 6;
-	align-self: center;
-	justify-self: center;
-	width: min(100%, 30rem);
-	min-width: 0;
-	padding: 0.35rem;
-	border: 1px solid var(--line);
-	border-radius: 0.45rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-}
-
-/* The overlay's grayed background layer shows through; see the desktop bid box rule. */
-.mobile-bid-overlay .bid-box.not-turn {
-	background: transparent;
-}
-
-.mobile-tricks {
-	flex: none;
-	padding: 0.25rem 0.35rem;
-	border: 1px solid var(--line);
-	border-radius: 0.45rem;
-	background: var(--sheet-bg);
-	color: var(--sheet-fg);
-}
-
-.mobile-tricks .tricks-counts > * {
-	min-width: 0;
-}
-
-/* A phone is narrow: the longest translated label must still fit its column. */
-.mobile-tricks .tricks-counts {
-	column-gap: 0.3rem;
-}
-
-.mobile-tricks .tricks-counts .count-label {
-	font-size: 0.8rem;
-}
-
-.mobile-auction-bids .history-panel {
-	gap: 0.2rem;
-}
-
-/* The fold's title is the history's title, at the size of the panel titles; a click on it opens or folds the history. */
-.bids-fold > summary {
-	font-size: 0.95rem;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.mobile-auction-bids .bids-fold > summary {
-	font-size: 0.75rem;
-}
-
-.bids-fold > summary[aria-disabled="true"] {
-	cursor: default;
-}
-
-.bids-fold[open] > summary {
-	margin-bottom: 0.2rem;
-}
-
-.mobile-auction-bids .auction-scroll {
-	max-height: calc(6.2rem * var(--suit-font-scale));
-}
-
-[data-form="compact"]
-	.bridge-table[data-phase="auction"]
-	.mobile-auction-bids
-	.auction {
-	border-spacing: 0.125rem;
-	font-size: 1.02rem;
-}
-
-[data-form="compact"]
-	.bridge-table[data-phase="play"]
-	.mobile-auction-bids
-	.auction {
-	display: table;
-	border-spacing: 0.125rem;
-	font-size: 1.02rem;
-}
-
-[data-form="compact"] .mobile-auction-bids .auction th {
-	font-size: 0.82rem;
-}
-
 /* A phone shows more bidding rounds: the bid cells are 30% lower than the text's line allows, and closer together. */
 [data-form="compact"] .mobile-auction-bids .auction td {
 	padding-block: 0.08rem;
 	line-height: 1;
-}
-
-/* At the original size, the larger bid mark stays within the compact cell. */
-[data-form="compact"] .mobile-auction-bids .auction .bid-mark {
-	line-height: 0.8;
-	vertical-align: top;
-}
-
-.mobile-bid-overlay .bid-box {
-	gap: 0.2rem;
-	padding: 0;
-}
-
-.mobile-bid-overlay .bid-levels {
-	grid-template-columns: repeat(7, minmax(0, 1fr));
-	gap: 0.2rem;
-}
-
-.mobile-bid-overlay .bid-guide {
-	gap: 0.2rem;
-}
-
-.mobile-bid-overlay .bid-calls {
-	grid-template-columns: repeat(8, minmax(0, 1fr));
-	gap: 0.2rem;
-}
-
-.mobile-bid-overlay .bid-guide button,
-.mobile-bid-overlay .bid-levels button,
-.mobile-bid-overlay .bid-calls button,
-.mobile-bid-overlay .bid-actions button {
-	min-height: 2.15rem;
-	padding: 0.15rem;
-	font-size: calc(0.9rem * var(--bid-symbol-scale, 1));
-}
-
-.mobile-bid-overlay .bid-actions .confirm {
-	min-height: 2.3rem;
-}
-
-.mobile-auction-hand {
-	grid-area: bottom;
-	flex: none;
-	min-width: 0;
-	width: 100%;
-	padding: 0.2rem 0;
-	background: transparent;
-	color: var(--felt-fg);
-}
-
-.mobile-auction-hand .seat .seat-label {
-	margin-bottom: 0.15rem;
-}
-
-.mobile-auction-hand .seat[data-visible="true"] .seat-label {
-	padding-top: 0;
-}
-
-.mobile-auction-hand .seat[data-turn-frame="true"] {
-	outline: none;
-	outline-offset: 0;
-}
-
-.mobile-auction-hand .seat-tags,
-.mobile-auction-hand .trump-label {
-	display: none;
-}
-
-/* On a phone the points pill sits at the right end of the name line, above the cards; when the line is full, it moves
-   to a line of its own above the names. */
-.mobile-auction-hand .seat {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: center;
-	column-gap: 0.25rem;
-}
-
-.mobile-auction-hand .seat > * {
-	flex-basis: 100%;
-	order: 2;
-}
-
-.mobile-auction-hand .seat > .seat-label {
-	flex: 0 1 auto;
-	order: 0;
-	min-width: 0;
-	margin-inline: 0;
-	justify-content: center;
-}
-
-.mobile-auction-hand .hcp-pill {
-	position: static;
-	flex: none;
-	order: 1;
-	margin-bottom: 0.15rem;
-	margin-left: 0;
-}
-
-.bridge-table[data-phase="complete"]
-	.mobile-auction-hand
-	.seat-tags:has(.trump-label) {
-	display: flex;
-	justify-content: center;
-}
-
-.bridge-table[data-phase="complete"] .mobile-auction-hand .trump-label {
-	display: block;
-}
-
-.mobile-auction-hand .hand-row {
-	--card-h: 3.1rem;
-	--card-w: 2.1rem;
-	--card-step: 1rem;
-	--rank-size: 0.95rem;
-	/* Before the first board, the own backs spread over the row, as the top hand's backs do. */
-	--back-card-w: calc(var(--card-h) * 5 / 7);
-	--back-step: calc((100% - var(--back-card-w)) / 12);
-	--suit-gap: 0.9rem;
-	box-sizing: border-box;
-	width: 100%;
-	justify-content: safe center;
-	min-height: 3.2rem;
-	overflow: visible;
-}
-
-/*
- * The card step divides the row's width. The row is a container and the step uses its width (cqi), because a
- * percentage inside the trump frame would refer to the frame, which takes its width from those same cards.
- * The step is never wider than a card face, so the cards of a suit touch and only the suit gap separates suits.
- */
-:is(.mobile-auction-hand, .mobile-board-top) .hand-row,
-.room[data-layout="sideways"]
-	:is(.place-top, .place-bottom)
-	.hand-row:not(.backs) {
-	container-type: inline-size;
-	--touching-step: max(
-		var(--card-w),
-		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
-	);
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="1-1"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 2.1rem) / 12));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="2-1"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 3rem) / 12));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="2-2"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 5.1rem) / 11));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="3-1"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 3.9rem) / 12));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="3-2"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 6rem) / 11));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="4-1"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 4.8rem) / 12));
-}
-
-:is(
-		.mobile-auction-hand,
-		.mobile-board-top,
-		.room[data-layout="sideways"] .place-top,
-		.room[data-layout="sideways"] .place-bottom
-	)
-	.hand-row[data-mobile-card-layout="4-2"] {
-	--card-step: min(var(--touching-step), calc((100cqi - 6.9rem) / 11));
-}
-
-.mobile-auction-hand .hand-row .suit-group {
-	flex: none;
-}
-
-/* Fit the widened ten strips and the full ends of the trump group and hand within the phone. */
-:root:root :is(.mobile-auction-hand, .mobile-board-top) .hand-row:not(.backs) {
-	--card-w: max(
-		2.1rem,
-		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
-	);
-	--phone-ten-width: calc(
-		var(--rank-size) *
-		var(--suit-font-scale) *
-		1.3 +
-		0.2rem +
-		1px
-	);
-	--phone-available-width: calc(
-		100cqi -
-		var(--phone-gap-count, 0) *
-		var(--suit-gap) -
-		var(--phone-fixed-ends, 1) *
-		var(--card-w)
-	);
-	--card-step: max(
-		0px,
-		min(
-			calc(
-				var(--phone-available-width) /
-				max(1, 13 - var(--phone-fixed-ends, 1))
-			),
-			calc(
-				(
-					var(--phone-available-width) -
-					var(--phone-ten-strips, 0) *
-					var(--phone-ten-width)
-				) /
-				max(1, 13 - var(--phone-fixed-ends, 1) - var(--phone-ten-strips, 0))
-			)
-		)
-	);
-}
-
-.mobile-auction-players {
-	flex: none;
-	font-size: 0.72rem;
-	line-height: 1.3;
-}
-
-.mobile-auction-players p {
-	margin: 0;
-}
-
-.mobile-auction-controls .play-controls {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 0.3rem;
-	width: 100%;
-}
-
-.mobile-auction-controls .play-controls button {
-	min-width: 0;
-	min-height: 2.4rem;
-	margin: 0;
-	padding: 0.15rem;
-	font-size: 0.82rem;
-}
-
-.mobile-auction-controls .claim-panel {
-	gap: 0.3rem;
-	margin-top: 0.35rem;
-	padding-top: 0.35rem;
-	border-top: 1px solid var(--line);
-}
-
-.mobile-auction-controls .claim-panel .panel-title {
-	font-size: 0.8rem;
-}
-
-.mobile-auction-controls .claim-panel p,
-.mobile-auction-controls .claim-panel button {
-	margin: 0;
-}
-
-.mobile-auction-controls .claim-panel button {
-	min-height: 2.4rem;
 }
 
 .room[data-form="compact"]:has(
@@ -6638,25 +6323,9 @@ main:has(> .room[data-form="compact"]) {
 	align-items: flex-end;
 }
 
-/* Show full side-card faces; the later suit rows cover the earlier ones. */
-.room[data-form="desktop"] .hand-stack .suit-row .card {
-	overflow: visible;
-}
-
 /* Later rows cover the cards of earlier rows, but not the trump frame: it marks only the shown part of its row. */
 .room[data-form="desktop"] .hand-stack .suit-row.trump {
 	z-index: auto;
-}
-
-/* A trump label after an earlier suit row lies on that row's card faces; it is drawn over them, with no backing. */
-.room[data-form="desktop"] .hand-stack .trump-label {
-	position: relative;
-}
-
-.room[data-form="desktop"] .place-left .seat,
-.room[data-form="desktop"] .place-right .seat {
-	max-width: none;
-	width: max-content;
 }
 
 /*
@@ -6669,11 +6338,6 @@ main:has(> .room[data-form="compact"]) {
 	align-items: center;
 }
 
-.room[data-layout="desktop"] .seat > * {
-	grid-column: 1 / -1;
-	order: 3;
-}
-
 .room[data-layout="desktop"] :is(.place-left, .place-right) .seat > .seat-tags {
 	order: 0;
 }
@@ -6681,12 +6345,6 @@ main:has(> .room[data-form="compact"]) {
 .room[data-layout="desktop"] .seat > .seat-label {
 	grid-column: 1;
 	order: 1;
-}
-
-.room[data-layout="desktop"]
-	.seat[data-visible="true"]:has(> .hcp-pill)
-	.seat-label {
-	padding-top: 0;
 }
 
 .room[data-layout="desktop"] .seat > .hcp-pill {
@@ -6722,17 +6380,6 @@ main:has(> .room[data-form="compact"]) {
 .room[data-form="desktop"] {
 	--tile-caption-h: 1.75rem;
 	--tile-decoration-h: 1.5rem;
-}
-
-.room[data-form="desktop"] :is(.video-row .tile, .call-panel) {
-	width: calc(var(--card-h) * 4 / 3 * 1.4);
-	height: calc(var(--card-h) * 1.4);
-}
-
-.room[data-form="desktop"] .tile-caption:not(.call-switches) {
-	height: var(--tile-caption-h);
-	font-size: 1.275rem;
-	line-height: var(--tile-caption-h);
 }
 
 .room[data-form="desktop"] .tile-bot-control {
@@ -6811,14 +6458,6 @@ main[data-screen="table"][data-layout="sideways"]
 	top: 0;
 }
 
-.room[data-layout="sideways"]
-	:is(.place-top, .place-bottom)
-	:is(.seat:has(> .hand:not(.backs)), .hand:not(.backs)) {
-	align-self: stretch;
-	box-sizing: border-box;
-	width: 100%;
-}
-
 /* A top or own seat has one row of points pill, name, tags and turn pill above its cards, as on a phone held upright. */
 .room[data-layout="sideways"] :is(.place-top, .place-bottom) .seat {
 	display: flex;
@@ -6827,23 +6466,33 @@ main[data-screen="table"][data-layout="sideways"]
 	gap: 0.15rem 0.4rem;
 }
 
-.room[data-layout="sideways"] :is(.place-top, .place-bottom) .seat > * {
-	flex-basis: 100%;
-	order: 1;
-}
-
-.room[data-layout="sideways"]
-	:is(.place-top, .place-bottom)
-	.seat
-	> :is(.hcp-pill, .seat-label, .seat-tags) {
-	flex: 0 1 auto;
-	order: 0;
-	min-width: 0;
-	margin-bottom: 0;
-}
-
 .room[data-layout="sideways"] :is(.place-top, .place-bottom) .hcp-pill {
 	position: static;
+}
+
+[data-form="compact"]
+	.bridge-table[data-phase="complete"]
+	.place-bottom
+	.hcp-pill {
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.room[data-layout="sideways"] .place-right .seat-label {
+	justify-content: flex-end;
+}
+
+[data-form="compact"]
+	.bridge-table[data-phase="complete"]
+	.place-bottom
+	.seat-label {
+	justify-content: center;
+}
+
+.room[data-layout="desktop"]
+	.seat[data-visible="true"]:has(> .hcp-pill)
+	.seat-label {
+	padding-top: 0;
 }
 
 .room[data-layout="sideways"]
@@ -6851,24 +6500,6 @@ main[data-screen="table"][data-layout="sideways"]
 	.seat[data-visible="true"]
 	.seat-label {
 	padding-top: 0;
-}
-
-/*
- * A side seat stays in its strip beside the bidding windows: a tag wraps below the name, and the right seat's cards
- * keep to the felt's edge.
- */
-.room[data-layout="sideways"] :is(.place-left, .place-right) .seat {
-	max-width: 6.4rem;
-}
-
-.room[data-layout="sideways"] .place-right .seat {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-}
-
-.room[data-layout="sideways"] .place-right .seat-label {
-	justify-content: flex-end;
 }
 
 /*
@@ -6899,12 +6530,6 @@ main[data-screen="table"][data-layout="sideways"]
 	padding-top: 0;
 }
 
-.room[data-layout="sideways"] :is(.place-left, .place-right) .seat > .hcp-pill {
-	position: static;
-	order: 1;
-	margin-bottom: 0.25rem;
-}
-
 .room[data-layout="sideways"] :is(.place-left, .place-right) .seat > .hand {
 	order: 2;
 }
@@ -6919,8 +6544,9 @@ main[data-screen="table"][data-layout="sideways"] .center {
 	padding-inline: 7rem;
 }
 
-main[data-screen="table"][data-layout="sideways"] .bid-row > .bid-box {
-	flex-grow: 1;
+.room[data-form="desktop"] .bridge-table[data-phase="auction"] .center {
+	position: relative;
+	z-index: 10;
 }
 
 /* The bid box has the phone's rows: the seven levels in one row, then the suits and the calls in two rows. */
@@ -6929,9 +6555,8 @@ main[data-screen="table"][data-layout="sideways"] .bid-row > .bid-box {
 	padding: 0.3rem;
 }
 
-.room[data-layout="sideways"] .bid-levels {
-	grid-template-columns: repeat(7, minmax(0, 1fr));
-	gap: 0.2rem;
+main[data-screen="table"][data-layout="sideways"] .bid-row > .bid-box {
+	flex-grow: 1;
 }
 
 .room[data-layout="sideways"] .bid-calls {
@@ -6945,11 +6570,412 @@ main[data-screen="table"][data-layout="sideways"] .bid-row > .bid-box {
 }
 
 /* The bidding history fits the half of the centre and the narrow sidebar, also against the large suit fonts' least width. */
-.room[data-layout="sideways"] .auction,
+.room[data-layout="sideways"] .auction {
+	width: 100%;
+	min-width: 0;
+	table-layout: fixed;
+}
+
+/* Grow a card only when its markers need more space, with 3px at the far edge. */
+:root:is(
+	[data-suit-font-size="L"],
+	[data-suit-font-size="XL"],
+	[data-suit-font-size="XXL"],
+	[data-suit-font-size="XXXL"]
+) {
+	/* Each side-hand strip must expose both lines before the next suit row starts. */
+	.hand-stack {
+		--side-min-strip: calc(
+			var(--rank-size) *
+			var(--suit-font-scale) *
+			1.85 +
+			0.1rem +
+			4px
+		);
+	}
+
+	.hand-stack .suit-row .card {
+		min-height: var(--side-min-strip);
+	}
+
+	.card .face {
+		min-width: calc(1.3em + 0.2rem + 4px);
+		min-height: calc(2.2em + 0.1rem + 4px);
+	}
+
+	/* The last card of a hand or of a trump group is as wide as its grown face, so the frame ends after the face. */
+	.hand-row > .suit-group > :last-child,
+	.hand-row > :last-child:not(.suit-group) {
+		min-width: calc(
+			var(--rank-size) *
+			var(--suit-font-scale) *
+			1.3 +
+			0.2rem +
+			4px
+		);
+	}
+
+	.played {
+		min-width: calc(1.5em + 6px);
+		min-height: calc(2em + 6px);
+	}
+
+	.bridge-table:is(
+			[data-played-card-style="corners-upright"],
+			[data-played-card-style="corners-oriented"]
+		)
+		.played {
+		min-height: calc(1.5em + 6px);
+	}
+
+	.bid-calls {
+		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
+	}
+
+	.mobile-bid-overlay .bid-calls {
+		grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
+	}
+
+	.mobile-auction-bids .auction .bid-mark {
+		line-height: 1.25;
+	}
+
+	.auction-scroll .auction {
+		min-width: calc(13em * var(--suit-font-scale));
+	}
+
+	.mobile-board-center .trick {
+		--rank-size: 0.95rem;
+		--card-h: max(
+			3.1rem,
+			calc(var(--rank-size) * var(--suit-font-scale) * 3.5 + 0.16rem + 2px)
+		);
+		--card-w: calc(var(--card-h) * 5 / 7);
+		grid-template-columns: repeat(3, var(--card-w));
+		grid-template-rows: var(--card-h) 0 var(--card-h);
+	}
+
+	.mobile-auction-board {
+		--side-marker-width: max(
+			var(--phone-hand-card-h),
+			calc(0.7rem * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
+		);
+		grid-template-columns: minmax(var(--side-marker-width), 1fr) max-content minmax(
+				var(--side-marker-width),
+				1fr
+			);
+	}
+
+	:is(.mobile-board-top, .mobile-auction-hand) .hand-row:not(.backs) {
+		min-height: max(
+			3.2rem,
+			calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.7rem + 4px)
+		);
+	}
+
+	:is(.mobile-board-left, .mobile-board-right) .hand-stack {
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	:is(.mobile-board-left, .mobile-board-right) .hand-stack .trump-label {
+		max-width: 100%;
+		overflow-wrap: anywhere;
+	}
+}
+
+.hand-stack .suit-row:last-child .card {
+	height: var(--card-h);
+	overflow: visible;
+}
+
+:root:is(
+		[data-suit-font-size="L"],
+		[data-suit-font-size="XL"],
+		[data-suit-font-size="XXL"],
+		[data-suit-font-size="XXXL"]
+	)
+	.bridge-table
+	.mobile-board-center
+	.played {
+	min-width: 0;
+	min-height: 0;
+}
+
+/* A side card shows only its strip, so it does not lift: the border marks it as playable. */
+.hand-stack .card:enabled:focus-visible .face {
+	transform: none;
+}
+
+/* The dummy hand is at the top: its playable cards move down into the table instead. */
+.seat.pos-top .hand-row .card:focus-visible .face {
+	transform: translateY(25%);
+}
+
+@media (hover: hover) {
+	:where(.bridge-table:not([data-direct-card-play]))
+		.hand-row
+		.card:enabled
+		.face {
+		transition: transform var(--card-hover-duration, 0ms) ease-out;
+	}
+
+	.hand-row .card:enabled:hover .face {
+		transform: translateY(-25%);
+	}
+
+	.hand-stack .card:enabled:hover .face {
+		transform: none;
+	}
+
+	.seat.pos-top .hand-row .card:enabled:hover .face {
+		transform: translateY(25%);
+	}
+}
+
+.room[data-form="compact"] .hand .card:enabled .face {
+	box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.bridge-table[data-direct-card-play]
+	.hand
+	.card:enabled:is(:hover, :focus-visible)
+	.face {
+	transform: none;
+}
+
+/* Preserve the trick's original height and the center gap, even when the played cards are positioned on the felt. */
+.room[data-form="desktop"] .bridge-table[data-phase="play"] .center {
+	min-height: calc(var(--card-h) * 2 + var(--card-w) + 1.2rem);
+}
+
+.room[data-layout="sideways"] .bridge-table[data-phase="play"] .center {
+	min-height: calc(3.9rem * 2 + 2.8rem + 1.2rem);
+}
+
+/* Played cards stay fixed on the felt as the hands above and below them shrink. */
+.room[data-form="desktop"] .bridge-table[data-phase="play"] .trick {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+/* Keep the turn frame the size of a card after the last card leaves a hand. */
+:is(
+	.seat[data-turn-frame="true"] > .hand,
+	.mobile-board-name[data-turn-frame="true"] + .hand
+):empty {
+	min-width: var(--card-w);
+	min-height: var(--card-h);
+}
+
+:is(
+	.seat[data-turn-frame="true"] > .hand,
+	.mobile-board-name[data-turn-frame="true"] + .hand
+):not(.backs):empty {
+	min-width: max(
+		var(--card-w),
+		calc(var(--rank-size) * var(--suit-font-scale) * 1.3 + 0.2rem + 4px)
+	);
+	min-height: max(
+		var(--card-h),
+		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.1rem + 4px)
+	);
+}
+
+:is(
+	.seat[data-turn-frame="true"] > .hand-column.backs,
+	.mobile-board-name[data-turn-frame="true"] + .hand-column.backs
+):empty {
+	min-width: var(--card-h);
+	min-height: calc(var(--card-h) * 5 / 7);
+}
+
+.room[data-layout="sideways"] .sideways-controls .mobile-chat {
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+[data-form="compact"] .stage:has(.felt:not([hidden])) {
+	height: 100dvh;
+}
+
+/* The mobile game is content-sized, so a folded control does not leave a viewport of blank space below it. */
+[data-form="compact"] .stage:has(.mobile-auction:not([hidden])) {
+	height: auto;
+}
+
+/* During play the contract line names the contract; the trick needs the room. */
+[data-form="compact"] .bridge-table[data-phase="play"] .auction {
+	display: none;
+}
+
+[data-form="compact"]
+	.bridge-table:is(
+		[data-phase="waiting"],
+		[data-phase="auction"],
+		[data-phase="play"],
+		[data-phase="complete"]
+	)
+	.mobile-auction {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 0.45rem;
+	min-height: 0;
+	padding: 0.25rem;
+}
+
+/* Reserve the space of a full side hand so completing tricks does not move the center. */
+.bridge-table:is([data-phase="play"], [data-phase="complete"])
+.mobile-auction-board {
+	grid-template-rows: auto minmax(
+			calc(
+				var(--phone-hand-card-h) *
+				5 +
+				var(--mobile-side-name-height, 0.9rem) +
+				0.3rem
+			),
+			1fr
+		) auto;
+}
+
+.bridge-table:is([data-phase="play"], [data-phase="complete"])
+	.mobile-board-top
+	.hand-row {
+	min-height: max(
+		3.2rem,
+		calc(var(--rank-size) * var(--suit-font-scale) * 2.2 + 0.7rem + 4px)
+	);
+}
+
+[data-form="compact"]
+	.bridge-table[data-phase="complete"]
+	.place-bottom
+	.hand-row {
+	justify-content: safe center;
+}
+
+:is(.mobile-board-top, .mobile-auction-hand) .hand-row > .back:last-child {
+	width: var(--back-card-w);
+}
+
+:is(.mobile-board-left, .mobile-board-right) .hand-stack .suit-row .card {
+	overflow: visible;
+}
+
+/* At the original size, the larger bid mark stays within the compact cell. */
+[data-form="compact"] .mobile-auction-bids .auction .bid-mark {
+	line-height: 0.8;
+	vertical-align: top;
+}
+
+.bridge-table[data-phase="complete"] .mobile-auction-hand .trump-label {
+	display: block;
+}
+
+/* Show full side-card faces; the later suit rows cover the earlier ones. */
+.room[data-form="desktop"] .hand-stack .suit-row .card {
+	overflow: visible;
+}
+
+/* A trump label after an earlier suit row lies on that row's card faces; it is drawn over them, with no backing. */
+.room[data-form="desktop"] .hand-stack .trump-label {
+	position: relative;
+}
+
+.room[data-form="desktop"] .place-left .seat,
+.room[data-form="desktop"] .place-right .seat {
+	max-width: none;
+	width: max-content;
+}
+
+.room[data-layout="desktop"] .seat > * {
+	grid-column: 1 / -1;
+	order: 3;
+}
+
+.room[data-form="desktop"] :is(.video-row .tile, .call-panel) {
+	width: calc(var(--card-h) * 4 / 3 * 1.4);
+	height: calc(var(--card-h) * 1.4);
+}
+
+.room[data-form="desktop"] .tile-caption:not(.call-switches) {
+	height: var(--tile-caption-h);
+	font-size: 1.275rem;
+	line-height: var(--tile-caption-h);
+}
+
+.room[data-layout="sideways"]
+	:is(.place-top, .place-bottom)
+	:is(.seat:has(> .hand:not(.backs)), .hand:not(.backs)) {
+	align-self: stretch;
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.room[data-layout="sideways"] :is(.place-top, .place-bottom) .seat > * {
+	flex-basis: 100%;
+	order: 1;
+}
+
+.room[data-layout="sideways"]
+	:is(.place-top, .place-bottom)
+	.seat
+	> :is(.hcp-pill, .seat-label, .seat-tags) {
+	flex: 0 1 auto;
+	order: 0;
+	min-width: 0;
+	margin-bottom: 0;
+}
+
+/*
+ * A side seat stays in its strip beside the bidding windows: a tag wraps below the name, and the right seat's cards
+ * keep to the felt's edge.
+ */
+.room[data-layout="sideways"] :is(.place-left, .place-right) .seat {
+	max-width: 6.4rem;
+}
+
+.room[data-layout="sideways"] .place-right .seat {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+}
+
+.room[data-layout="sideways"] :is(.place-left, .place-right) .seat > .hcp-pill {
+	position: static;
+	order: 1;
+	margin-bottom: 0.25rem;
+}
+
+.room[data-layout="sideways"] .bid-levels {
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 0.2rem;
+}
+
 main[data-screen="table"][data-layout="sideways"] .auction-scroll .auction {
 	width: 100%;
 	min-width: 0;
 	table-layout: fixed;
+}
+
+[data-form="compact"]
+	.bridge-table[data-phase="auction"]
+	.mobile-auction-bids
+	.auction {
+	border-spacing: 0.125rem;
+	font-size: 1.02rem;
+}
+
+[data-form="compact"]
+	.bridge-table[data-phase="play"]
+	.mobile-auction-bids
+	.auction {
+	display: table;
+	border-spacing: 0.125rem;
+	font-size: 1.02rem;
 }
 
 .room[data-layout="sideways"]
@@ -6964,6 +6990,29 @@ main[data-screen="table"][data-layout="sideways"] .auction-scroll .auction {
 	min-height: 0;
 	overflow-y: auto;
 	font-size: 0.85rem;
+}
+
+/* The canvas has a fixed height, so a sidebar taller than the canvas scrolls; its content keeps clear of the canvas edge. */
+main[data-screen="table"][data-form="desktop"] > .room > .table-sidebar {
+	grid-column: 2;
+	grid-row: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	padding-inline-end: 0.5rem;
+}
+
+main[data-screen="table"][data-form="desktop"]
+	> .room
+	> .table-side
+	> .table-sidebar {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	padding-inline-end: 0.5rem;
 }
 
 .room[data-layout="sideways"] .room-control-row {
@@ -6987,6 +7036,14 @@ main[data-screen="table"][data-layout="sideways"] .auction-scroll .auction {
 	width: 2.5rem;
 	height: 2.5rem;
 	padding: 0;
+}
+
+:root:not(:lang(en)) .room[data-form="desktop"] .room-bot-controls button {
+	font-size: 0.55rem;
+}
+
+:root:lang(fr) .room[data-form="desktop"] .room-bot-controls button {
+	font-size: 0.53rem;
 }
 
 [data-form="compact"]
@@ -7074,11 +7131,6 @@ body:has(main[data-screen="table"]) > .language-control {
 	color: var(--suit-S);
 }
 
-/* White suits need a dark card surface when the dark appearance is selected. */
-:root[data-scheme="dark"] :is(.card[data-suit] .face, .played[data-suit]) {
-	background-color: var(--sheet-bg);
-}
-
 /*
  * Transparent paper grain keeps the card surface colour from the selected theme. A card in flight or in a collected
  * trick lies outside the scaled table, so it takes the table's scale as --paper-scale and keeps the grain it shows on
@@ -7091,6 +7143,11 @@ body:has(main[data-screen="table"]) > .language-control {
 	background-size: var(--paper-tile) var(--paper-tile);
 	background-position: calc(var(--paper-x, 0) * -1 * var(--paper-tile))
 		calc(var(--paper-y, 0) * -1 * var(--paper-tile));
+}
+
+/* White suits need a dark card surface when the dark appearance is selected. */
+:root[data-scheme="dark"] :is(.card[data-suit] .face, .played[data-suit]) {
+	background-color: var(--sheet-bg);
 }
 
 .suit-color-preview {
