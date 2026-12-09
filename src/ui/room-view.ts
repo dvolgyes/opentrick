@@ -1916,7 +1916,8 @@ export function showRoom(
 		const terminal = view.seat !== seat || TERMINAL.has(view.status);
 		// A bot that the host chose plays the seat alone, and a bot sends no audio, so the page leaves the call. The
 		// call stays off when the seat comes back.
-		const inCallSeats = callSeats(view.hostSeat, view.roster);
+		const callRoster = controller.callRoster();
+		const inCallSeats = callSeats(view.hostSeat, callRoster);
 		const onlyBots =
 			view.roster !== null &&
 			![...inCallSeats].some((participant) => participant !== seat);
@@ -1949,7 +1950,7 @@ export function showRoom(
 		}
 		const callRecords = recordedInCall(
 			state?.media ?? {},
-			view.roster,
+			callRoster,
 			inCallSeats,
 		);
 		const snapshot = {
@@ -2096,7 +2097,7 @@ export function showRoom(
 			present: others(snapshot.expected),
 			recorded: others([
 				...snapshot.expected,
-				...callRecorded(state?.media ?? {}, view.roster),
+				...callRecorded(state?.media ?? {}, callRoster),
 			]),
 		};
 		// The other players see this player's bidding system below the name.

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { chatModule, chatPayload } from "../../src/game/chat";
 import { deriveHolder, tagSeat } from "../../src/p2p/keys";
 import {
+	HOST_LOST_MS,
 	HOSTED_SEED_WAIT_MS,
 	SEED_WAIT_MS,
 	WHISPER_ACK_MS,
@@ -736,8 +737,17 @@ describe("four table controllers", () => {
 			const { online } = page.controller.callSnapshot();
 			for (const seat of ["S", "W"] as const) {
 				const bound = page.controller.callConnection(seat)?.peer;
-				if (!online.has(seat) || bound !== peers[seat])
-					lost.push(`${seat}: online ${online.has(seat)}, peer ${bound}`);
+				const listed = page.controller
+					.callRoster()
+					?.peers.find((binding) => binding.seat === seat)?.peer;
+				if (
+					!online.has(seat) ||
+					bound !== peers[seat] ||
+					listed !== peers[seat]
+				)
+					lost.push(
+						`${seat}: online ${online.has(seat)}, peer ${bound}, listed ${listed}`,
+					);
 			}
 		};
 		await sim.mesh.until(() => {
@@ -762,6 +772,30 @@ describe("four table controllers", () => {
 		expect(north.page?.peer).not.toBe(before);
 		expect(page.controller.callConnection("N")?.peer).toBe(north.page?.peer);
 		expect(lost).toEqual([]);
+	});
+
+	it("drop a host whose page is gone from the call's view of the seats while no host exists", async () => {
+		const sim = new Sim(1);
+		for (const seat of SEATS) await sim.addBrowser(seat, "N");
+		const [north, east] = sim.browsers;
+		if (!north || !east) throw new Error("no browsers");
+		await sim.create(north);
+		for (const browser of sim.browsers) await sim.open(browser);
+		await sim.mesh.until(() => sim.unsettled() === null, 2 * SEED_WAIT_MS);
+		const page = east.page;
+		if (!page) throw new Error("no page of East");
+		const listed = (): string[] =>
+			(page.controller.callRoster()?.peers ?? [])
+				.map((binding) => binding.seat)
+				.sort();
+		await sim.mesh.until(() => listed().length === 4, 2 * SEED_WAIT_MS);
+
+		sim.crash(north);
+		await sim.mesh.until(
+			() => page.controller.view().roster === null,
+			2 * HOST_LOST_MS,
+		);
+		expect(listed()).toEqual(["E", "S", "W"]);
 	});
 
 	it(`end with one host and four bound seats for ${SEEDS} seeds`, async () => {

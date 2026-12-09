@@ -19,8 +19,21 @@ function roster(auth: Authority, peers: readonly Binding[]): Roster {
 const ALL = [bound("N"), bound("E"), bound("S"), bound("W")];
 
 describe("RosterBindings", () => {
-	it("has no bindings before a roster", () => {
+	it("has no roster and no bindings before a roster", () => {
+		expect(new RosterBindings().roster(0)).toBeNull();
 		expect(new RosterBindings().at(0)).toEqual([]);
+	});
+
+	it("gives the latest roster with the kept bindings", () => {
+		const bindings = new RosterBindings();
+		bindings.take(roster(AUTH_1, ALL), 0);
+		const next = { ...roster(AUTH_2, [bound("E")]), bots: ["W" as const] };
+		bindings.take(next, 1_000);
+		expect(bindings.roster(1_000)).toEqual({
+			...next,
+			peers: [bound("E"), bound("N"), bound("S"), bound("W")],
+		});
+		expect(bindings.roster(1_000 + HOST_LOST_MS)).toEqual(next);
 	});
 
 	it("keeps the seats that a new host has not listed yet", () => {

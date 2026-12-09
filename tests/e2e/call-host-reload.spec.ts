@@ -82,6 +82,31 @@ function southFrames(
 	}, samples);
 }
 
+/** Counts from now on how often the page hides the "In call" mark of one of the seats. */
+async function hiddenMarks(
+	page: Page,
+	seats: readonly SeatKey[],
+): Promise<() => Promise<number>> {
+	await page.evaluate((seats) => {
+		const marks = { hidden: 0 };
+		(window as unknown as { __marks: typeof marks }).__marks = marks;
+		for (const seat of seats) {
+			const mark = document.querySelector(
+				`[data-testid="call-presence-${seat}"]`,
+			);
+			if (!(mark instanceof HTMLElement)) throw new Error(`no mark ${seat}`);
+			new MutationObserver(() => {
+				if (mark.hidden) marks.hidden++;
+			}).observe(mark, { attributes: true, attributeFilter: ["hidden"] });
+		}
+	}, seats);
+	return () =>
+		page.evaluate(
+			() =>
+				(window as unknown as { __marks: { hidden: number } }).__marks.hidden,
+		);
+}
+
 test.beforeAll(async ({ browser, baseURL }) => {
 	if (!baseURL) throw new Error("baseURL is not configured");
 	const rig = { relayHubs: buildRelayHubs() };
@@ -152,6 +177,9 @@ test("South's video reaches East without a gap while the host North reloads", as
 		{ timeout: CONNECT_MS },
 	);
 
+	for (const seat of ["E", "S"] as const)
+		await expect(tab.W.getByTestId(`call-presence-${seat}`)).toBeVisible();
+	const hidden = await hiddenMarks(tab.W, ["E", "S"]);
 	const peersBefore = (await counts(tab.E)).peers;
 	// 16 samples, 8 s: North's page is away for part of this time, then hosts again.
 	const [during] = await Promise.all([
@@ -162,6 +190,10 @@ test("South's video reaches East without a gap while the host North reloads", as
 	expect(
 		during.signaling,
 		"East and South stayed at the table, so their media is not negotiated again",
+	).toBe(0);
+	expect(
+		await hidden(),
+		"West, not in the call, keeps the In call marks of East and South",
 	).toBe(0);
 	for (const [index, count] of during.frames.entries()) {
 		if (index === 0) continue;

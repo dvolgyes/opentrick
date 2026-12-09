@@ -38,12 +38,17 @@ export class RosterBindings {
 			kept !== null && peers.length > 0 ? { peers, until: kept.until } : null;
 	}
 
+	/** The latest roster with the bindings at the monotonic time `now`. Null before a roster. */
+	roster(now: number): Roster | null {
+		const roster = this.#roster;
+		const kept = this.#kept;
+		return roster !== null && kept !== null && now < kept.until
+			? { ...roster, peers: [...roster.peers, ...kept.peers] }
+			: roster;
+	}
+
 	/** The bindings at the monotonic time `now`: those of the latest roster first. */
 	at(now: number): readonly Binding[] {
-		const peers = this.#roster?.peers ?? [];
-		const kept = this.#kept;
-		return kept !== null && now < kept.until
-			? [...peers, ...kept.peers]
-			: peers;
+		return this.roster(now)?.peers ?? [];
 	}
 }

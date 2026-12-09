@@ -477,6 +477,24 @@ export class TableController {
 	}
 
 	/**
+	 * The roster for the call's view of the seats. A follower has no roster during a host change, and the first
+	 * rosters of a new host lack pages; the latest roster with the kept bindings covers both. While no host
+	 * exists, nobody removes a page that left, so only this page and the pages with a link to it count. Null
+	 * before a roster.
+	 */
+	callRoster(): Roster | null {
+		if (this.#closed()) return null;
+		this.#bindings();
+		const roster = this.#rosters.roster(this.#now());
+		if (roster === null || this.#liveRoster() !== null) return roster;
+		const linked = new Set([this.#mesh?.self, ...(this.#mesh?.peers() ?? [])]);
+		return {
+			...roster,
+			peers: roster.peers.filter((binding) => linked.has(binding.peer)),
+		};
+	}
+
+	/**
 	 * Cleans up expired tables, restores an explicit URL seat, and joins the mesh.
 	 * A valid setup URL can revive a tombstoned room when this browser has no remaining replica.
 	 */
@@ -1318,14 +1336,18 @@ export class TableController {
 
 	#bindings(): readonly Binding[] {
 		if (this.#closed()) return [];
-		const replication = this.#replication;
-		const engine = replication?.engine;
-		const roster =
-			engine && !engine.stopped
-				? engine.roster()
-				: (replication?.follower.roster ?? null);
+		const roster = this.#liveRoster();
 		if (roster) this.#rosters.take(roster, this.#now());
 		return this.#rosters.at(this.#now());
+	}
+
+	/** The roster of this page's host engine or of the host that it follows; null while no host exists. */
+	#liveRoster(): Roster | null {
+		const replication = this.#replication;
+		const engine = replication?.engine;
+		return engine && !engine.stopped
+			? engine.roster()
+			: (replication?.follower.roster ?? null);
 	}
 
 	/** The seat and generation that the host bound to this page. */
