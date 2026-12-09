@@ -460,6 +460,66 @@ describe("voice box", () => {
 	});
 });
 
+describe("call status on the video tile", () => {
+	const inCall = (statuses: Partial<Record<Seat, "out" | "waiting">>) => ({
+		available: true as const,
+		view: {
+			status: "subscribed" as const,
+			canJoin: false,
+			form: "desktop" as const,
+			media: {
+				send: ["audio", "video"] as const,
+				receive: ["audio", "video"] as const,
+			},
+			requested: {
+				inCall: true,
+				send: { audio: true, video: false },
+				receive: { audio: true, video: true },
+			},
+			mic: "on" as const,
+			camera: "off" as const,
+			localVideo: undefined,
+			problem: undefined,
+			remotes: Object.entries(statuses).map(([seat, status]) => ({
+				seat: seat as Seat,
+				status,
+				audio: undefined,
+				video: undefined,
+				peerSendsAudio: false,
+				peerReceivesAudio: false,
+				peerSendsVideo: false,
+				fault: undefined,
+			})),
+		},
+	});
+	const status = (root: HTMLElement, seat: Seat) =>
+		root.querySelector(`[data-testid='tile-${seat}'] .tile-caption-status`)
+			?.textContent;
+
+	it("shows Not in call and Waiting only at a seat with a player", () => {
+		const view = playView();
+		const { root, section } = renderView(
+			{
+				...view,
+				seats: view.seats.map((player) => ({
+					...player,
+					bot: player.seat === "S" || player.seat === "E",
+				})),
+			},
+			"desktop",
+		);
+		section.renderCall(
+			inCall({ S: "out", E: "out", W: "waiting" }),
+			{},
+			undefined,
+			new Set(["E", "W"]),
+		);
+		expect(status(root, "S")).toBe(" · Not in call");
+		expect(status(root, "E")).toBeUndefined();
+		expect(status(root, "W")).toBeUndefined();
+	});
+});
+
 describe("call presence on the video tile", () => {
 	it("shows a viewer outside the call the microphone and camera of a player in it, large and centred on the tile", () => {
 		const { root, section } = renderView(playView(), "desktop");

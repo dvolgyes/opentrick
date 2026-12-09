@@ -835,6 +835,16 @@ export function botPlays(roster: Roster | null, seat: Seat): boolean {
 	);
 }
 
+/** The seats without a player who can join the call: a bot that the host chose plays it alone, or nobody holds it. */
+export function vacantSeats(
+	roster: Roster | null,
+	held: ReadonlySet<Seat>,
+): ReadonlySet<Seat> {
+	return new Set(
+		SEATS.filter((seat) => botPlays(roster, seat) || !held.has(seat)),
+	);
+}
+
 /** The seats whose own page is at the table and plays it, so that page can be in the call. A bot sends no audio. */
 export function callSeats(
 	hostSeat: Seat | null,

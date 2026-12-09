@@ -118,11 +118,12 @@ export interface TableSection {
 	/** Shows on the phone's chat button how many messages are new; `whisper` when the newest is a whisper. */
 	unread(count: number, whisper: boolean): void;
 	setCountdown(seconds: number | undefined): void;
-	/** Update the local controls and the call status of the other seats. */
+	/** Update the local controls and the call status of the other seats. `vacant`: the seats without a player. */
 	renderCall(
 		display: CallDisplay,
 		presence?: Readonly<Partial<Record<Seat, RemoteCallPresence>>>,
 		peers?: CallPeers,
+		vacant?: ReadonlySet<Seat>,
 	): void;
 	/** The host asks this player to join the call with `switches`; the player still confirms. */
 	proposeCall(switches: Switches): void;
@@ -1445,6 +1446,7 @@ export function tableSection(
 	let playerAutoplayStatus = "";
 	let remoteCallPresence: Readonly<Partial<Record<Seat, RemoteCallPresence>>> =
 		{};
+	let callVacant: ReadonlySet<Seat> = new Set();
 	const autoplayButton = button(
 		"",
 		() => {
@@ -2340,7 +2342,7 @@ export function tableSection(
 			renderVoicebox(spot, seat, remote, view?.form);
 			const status =
 				view !== undefined && remote !== undefined
-					? remoteCallStatus(remote, view, t)
+					? remoteCallStatus(remote, view, t, callVacant.has(seat))
 					: undefined;
 			spot.tile.dataset.call = remote?.status ?? "unknown";
 			const presence = remoteCallPresence[seat];
@@ -2394,9 +2396,11 @@ export function tableSection(
 		display: CallDisplay,
 		presence: Readonly<Partial<Record<Seat, RemoteCallPresence>>> = {},
 		peers?: CallPeers,
+		vacant: ReadonlySet<Seat> = new Set(),
 	): void {
 		callDisplay = display;
 		remoteCallPresence = presence;
+		callVacant = vacant;
 		call.render(display, peers);
 		renderCallStates();
 	}

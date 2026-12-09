@@ -351,10 +351,15 @@ function connectedText(
 	return muted ? t("Video reception off; mic off") : t("Video reception off");
 }
 
+/**
+ * The call status of a remote seat. A `vacant` seat has no player, because a bot plays it alone or nobody holds
+ * it: nobody there can join, so it shows a status only while it is part of the call.
+ */
 export function remoteCallStatus(
 	remote: RemoteView,
 	view: CallView,
 	t: Translate = english,
+	vacant = false,
 ): RemoteCallStatus {
 	const status = (text: string | undefined, retry = false) => ({
 		text,
@@ -365,9 +370,9 @@ export function remoteCallStatus(
 		case "unknown":
 			return status(undefined);
 		case "waiting":
-			return status(t("Waiting"));
+			return status(vacant ? undefined : t("Waiting"));
 		case "out":
-			return status(t("Not in call"));
+			return status(vacant ? undefined : t("Not in call"));
 		case "unreachable":
 			return status(t("In the call; no direct connection yet"));
 		case "unanswered":

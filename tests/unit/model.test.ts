@@ -38,6 +38,7 @@ import {
 	recordedInCall,
 	roomView,
 	TEXT,
+	vacantSeats,
 } from "../../src/ui/model";
 
 const TABLE_ID = "Table_ID-0123456789abc";
@@ -824,6 +825,25 @@ describe("seats", () => {
 		expect([...callSeats("W", roster)].sort()).toEqual(["E", "W"]);
 		expect(SEATS.filter((seat) => botPlays(roster, seat))).toEqual(["N"]);
 		expect([...callSeats(null, null)]).toEqual([]);
+	});
+
+	it("counts a seat as vacant when a bot that the host chose plays it alone or nobody holds it", () => {
+		const roster: Roster = {
+			k: "roster",
+			auth: AUTH,
+			seats: [
+				{ seat: "N", holder: "h-n", gen: 1, acked: 0 },
+				{ seat: "E", holder: "h-e", gen: 1, acked: 0 },
+				{ seat: "S", holder: null, gen: 0, acked: 0 },
+				{ seat: "W", holder: "h-w", gen: 1, acked: 0 },
+			],
+			peers: [{ peer: "peer-e", seat: "E", gen: 1 }],
+			bots: ["N", "E"],
+			autoplaySeats: ["E"],
+		};
+		const held = heldSeats(roster.seats);
+		expect([...vacantSeats(roster, held)].sort()).toEqual(["N", "S"]);
+		expect([...vacantSeats(null, held)]).toEqual(["S"]);
 	});
 
 	it("takes a seat's call record only when it is in the call, belongs to the current holder, and the seat can call", () => {

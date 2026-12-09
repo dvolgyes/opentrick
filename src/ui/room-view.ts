@@ -116,6 +116,7 @@ import {
 	submitText,
 	TEXT,
 	type TranscriptLine,
+	vacantSeats,
 } from "./model";
 import { networkPanel } from "./network";
 import { pageReport, type TableFacts } from "./page-report";
@@ -295,6 +296,7 @@ export function showRoom(
 	let botsPaused = readBotsPaused();
 	let remoteCallPresence: Partial<Record<Seat, RemoteCallPresence>> = {};
 	let callPeers = NO_PEERS;
+	let callVacant: ReadonlySet<Seat> = new Set();
 	const botSeatOverrides = new Map<Seat, boolean>();
 	let botSettings = initialBotSettings;
 	let announcedLegacyBidder = false;
@@ -1672,7 +1674,7 @@ export function showRoom(
 							rejoin: memory?.rejoin,
 							cameraAvailable: camera?.available,
 						};
-		table.renderCall(display, remoteCallPresence, callPeers);
+		table.renderCall(display, remoteCallPresence, callPeers, callVacant);
 		audio.render(display.available ? display.view.remotes : []);
 	}
 
@@ -2100,6 +2102,10 @@ export function showRoom(
 				...callRecorded(state?.media ?? {}, callRoster),
 			]),
 		};
+		callVacant = vacantSeats(
+			callRoster,
+			heldSeats(view.table?.seats ?? view.roster?.seats ?? []),
+		);
 		// The other players see this player's bidding system below the name.
 		const ownSystem = readSettings(deps.browser).pointSystem;
 		if (

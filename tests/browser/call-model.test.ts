@@ -533,6 +533,16 @@ describe("remote call status (handover §7)", () => {
 		]);
 	});
 
+	it("shows no status for a seat without a player's page that is not in the call", () => {
+		const vacant = (state: RemoteStatus) =>
+			remoteCallStatus(remote("E", state), inCall(), undefined, true);
+		expect(vacant("waiting").text).toBeUndefined();
+		expect(vacant("out").text).toBeUndefined();
+		expect(vacant("connecting").text).toBe("Connecting");
+		expect(vacant("connected").text).toBe("Audio only");
+		expect(vacant("unavailable").retry).toBe(true);
+	});
+
 	it("a connected seat says why no audio arrives", () => {
 		expect(status(remote("E", "connected"))).toEqual({
 			text: "Audio only",
