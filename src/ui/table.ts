@@ -205,6 +205,8 @@ export type PlayedCardStyle =
 const PLAYED_CARD_STYLE: PlayedCardStyle = "corners-oriented";
 
 const TRICK_SWEEP_MS = 1000;
+/** The free felt between a side seat and the result banner, in CSS pixels. */
+const RESULT_GAP = 8;
 // A phone's compact trick grid has less space between cards than the desktop grid.
 const PHONE_LANDING_OUTWARD = 0.25;
 
@@ -1599,6 +1601,33 @@ export function tableSection(
 		} else {
 			if (element.firstElementChild !== status) element.prepend(status);
 		}
+	}
+
+	const resultWatch = new ResizeObserver(fitResult);
+	resultWatch.observe(felt);
+	/**
+	 * Keeps the result banner on the felt clear of the side seats. A side seat reaches into the felt by the length of
+	 * its longest suit. The banner stays on the middle of the felt, so the longer reach limits both of its sides.
+	 * The limit is a length of the felt before the desktop table scales it; the banner is never narrower than its
+	 * longest word or button (src/ui/style.css).
+	 */
+	function fitResult(): void {
+		scoring.style.removeProperty("max-width");
+		if (scoring.hidden || scoring.parentElement !== felt) return;
+		const box = felt.getBoundingClientRect();
+		if (box.width === 0) return;
+		const parts = (place: HTMLElement): DOMRect[] =>
+			[...place.querySelectorAll(".seat, .seat-label, .suit-row")]
+				.filter((part) => part.getClientRects().length > 0)
+				.map((part) => part.getBoundingClientRect());
+		const reach = Math.max(
+			0,
+			...parts(places.left).map((part) => part.right - box.left),
+			...parts(places.right).map((part) => box.right - part.left),
+		);
+		const scale = box.width / felt.offsetWidth;
+		const free = (box.width - 2 * reach) / scale - 2 * RESULT_GAP;
+		scoring.style.maxWidth = `${Math.max(0, free)}px`;
 	}
 
 	// The guide starts below the board status, which changes height with its prompt and moves with the controls above.
@@ -4454,6 +4483,7 @@ export function tableSection(
 		)
 			sidebar.append(...sidebarChildren);
 		placeSideGuide(view);
+		fitResult();
 		options.playPresentationChanged?.();
 	}
 
@@ -4607,6 +4637,7 @@ export function tableSection(
 			collectingTrick !== undefined,
 		dispose: () => {
 			mobileSideNameObserver.disconnect();
+			resultWatch.disconnect();
 			clearFlights();
 			deferredFlights.length = 0;
 			finishCollection(false);

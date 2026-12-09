@@ -311,9 +311,25 @@ export function expectSameMiddle(panel: HTMLElement, board: HTMLElement): void {
 	expect(Math.abs(y - boardY), "vertical").toBeLessThan(4);
 }
 
-/** Renders the result of a board as the model shows it: every hand with its 13 cards again, and no trick. */
-export function renderResult(layout: Layout): HTMLElement {
+/**
+ * Renders the result of a board as the model shows it: every hand with its 13 cards again, and no trick. With
+ * `sideSpades`, each side hand has that many spades, and its other cards are hearts.
+ */
+export function renderResult(layout: Layout, sideSpades?: number): HTMLElement {
 	const ranks = "AKQJT98765432";
+	const suitRow = (suit: "S" | "H", symbol: string, held: string) => ({
+		suit,
+		symbol,
+		trump: false,
+		cards: [...held].map((rank) => card(`${suit}${rank}` as Card)),
+	});
+	const side = {
+		visible: true as const,
+		suits: [
+			suitRow("S", "♠", ranks.slice(0, sideSpades)),
+			suitRow("H", "♥", ranks.slice(sideSpades)),
+		],
+	};
 	const deal = {
 		visible: true as const,
 		suits: (["S", "H", "D", "C"] as const).map((suit, index) => ({
@@ -331,7 +347,14 @@ export function renderResult(layout: Layout): HTMLElement {
 			...base,
 			phase: "complete",
 			trick: undefined,
-			seats: base.seats.map((player) => ({ ...player, hand: deal })),
+			seats: base.seats.map((player) => ({
+				...player,
+				hand:
+					sideSpades !== undefined &&
+					(player.position === "left" || player.position === "right")
+						? side
+						: deal,
+			})),
 			scoring: {
 				contract: { level: 4, strain: "H", doubling: "X" },
 				compactOutcome: "WON",

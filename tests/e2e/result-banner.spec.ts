@@ -1,13 +1,30 @@
 import { expect, type Page, test } from "@playwright/test";
 import { mockBotBidding } from "./bot-mock";
+import { dealOf, fixDeal } from "./fixed-deal";
 
 /** Half a pixel absorbs subpixel rounding of the layout. */
 const SUBPIXEL = 0.5;
 
-/** Starts a solo board that the bots play to its end, and returns the result banner. */
+/**
+ * West has nine hearts and East has eight clubs. The rows of these suits reach far into the felt, so the banner has
+ * the least room between the side hands.
+ */
+const LONG_SIDE_SUITS = dealOf({
+	N: "AKQ.AQ2.AKQJ.654",
+	E: "J.K.T98.AKQJT987",
+	S: "T987654..7652.32",
+	W: "32.JT9876543.43.",
+});
+
+/** Starts a solo board with long side suits that the bots play to its end, and returns the result banner. */
 async function playToResult(page: Page) {
+	await fixDeal(page, LONG_SIDE_SUITS);
 	await page.addInitScript(() => {
-		localStorage.setItem("opentrick.settings.play-time-ms", "1000");
+		localStorage.setItem("opentrick.settings.play-time-ms", "50");
+		localStorage.setItem("opentrick.settings.bot-card-delay-ms", "0");
+		localStorage.setItem("opentrick.settings.bot-bid-delay-ms", "0");
+		localStorage.setItem("opentrick.settings.auction-pause-ms", "0");
+		localStorage.setItem("opentrick.settings.trick-winner-pause-ms", "0");
 		localStorage.setItem("opentrick.settings.card-play-animation", "0");
 		localStorage.setItem("opentrick.settings.trick-animation", "0");
 	});
@@ -20,6 +37,12 @@ async function playToResult(page: Page) {
 	await page.getByTestId("autoplay-confirm-enable").click();
 	const banner = page.getByTestId("scoring");
 	await expect(banner).toBeVisible({ timeout: 110_000 });
+	await expect(
+		page.getByTestId("hand-W").locator('[data-suit="H"] .card'),
+	).toHaveCount(9);
+	await expect(
+		page.getByTestId("hand-E").locator('[data-suit="C"] .card'),
+	).toHaveCount(8);
 	return banner;
 }
 

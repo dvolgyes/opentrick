@@ -2150,6 +2150,44 @@ describe("turn pill", () => {
 		},
 	);
 
+	it.each<Layout>(["desktop", "sideways"])(
+		"keeps the %s result between side hands with a long suit",
+		async (layout) => {
+			await page.viewport(1000, 700);
+			try {
+				const felt = (): DOMRect => {
+					const board = document.querySelector<HTMLElement>(".felt");
+					if (!board) throw new Error("no board");
+					return board.getBoundingClientRect();
+				};
+				const usual = renderResult(layout).getBoundingClientRect().width;
+				const result = renderResult(layout, 11);
+				const box = result.getBoundingClientRect();
+				const rows = (place: string): DOMRect[] =>
+					[
+						...document.querySelectorAll<HTMLElement>(
+							`.place-${place} .suit-row`,
+						),
+					].map((row) => row.getBoundingClientRect());
+				expect(rows("left").length).toBe(2);
+				expect(rows("right").length).toBe(2);
+				const leftEnd = Math.max(...rows("left").map((row) => row.right));
+				const rightStart = Math.min(...rows("right").map((row) => row.left));
+				expect(leftEnd).toBeGreaterThan(
+					felt().left + (felt().width - usual) / 2,
+				);
+				expect(box.left).toBeGreaterThanOrEqual(leftEnd);
+				expect(box.right).toBeLessThanOrEqual(rightStart);
+				expect(
+					Math.abs(box.left + box.width / 2 - (felt().left + felt().width / 2)),
+				).toBeLessThan(1);
+				expect(result.scrollWidth).toBeLessThanOrEqual(result.clientWidth);
+			} finally {
+				await page.viewport(414, 896);
+			}
+		},
+	);
+
 	// The vitest page has no full-screen table frame, so the desktop felt is only as tall as its content here; the
 	// desktop clearance is checked on the real page (tests/e2e/result-banner.spec.ts).
 	it.each([
