@@ -17,7 +17,7 @@ repos:
         name: biome check
         language: system
         entry: npx --no-install biome check --no-errors-on-unmatched --files-ignore-unknown=true
-        types_or: [ts, javascript, json]
+        types_or: [ts, javascript, json, css]
       - id: no-html-sinks
         name: user text must not reach HTML sinks (use textContent)
         language: pygrep
@@ -71,4 +71,4 @@ repos:
         language: system
         entry: npm run --silent test
         pass_filenames: false
-        types_or: [ts, json]
+        types_or: [ts, json, css]
