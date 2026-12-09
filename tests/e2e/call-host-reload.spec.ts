@@ -29,11 +29,14 @@ test.describe.configure({ mode: "serial" });
 
 const players = {} as Record<SeatKey, Player>;
 
-/** East's video frames from South in samples 500 ms apart, and the id of the track that shows them. */
+/**
+ * East's video frames from South in samples 500 ms apart, the id of the track that shows them, and how often the
+ * connection that carries the track changed its signaling state meanwhile: each new negotiation changes it twice.
+ */
 function southFrames(
 	page: Page,
 	samples: number,
-): Promise<{ track: string | null; frames: number[] }> {
+): Promise<{ track: string | null; frames: number[]; signaling: number }> {
 	return page.evaluate(async (count) => {
 		const probe = (window as unknown as { __callProbe: CallProbe }).__callProbe;
 		const trackOfSouth = (): string | null => {
@@ -61,12 +64,21 @@ function southFrames(
 			return total;
 		};
 		const track = trackOfSouth();
+		const carrier = probe.peers.find((peer) =>
+			peer.getReceivers().some((receiver) => receiver.track.id === track),
+		);
+		let signaling = 0;
+		const watch = new AbortController();
+		carrier?.addEventListener("signalingstatechange", () => signaling++, {
+			signal: watch.signal,
+		});
 		const result: number[] = [];
 		for (let index = 0; index < count; index++) {
 			result.push(await frames(track));
 			await new Promise((resolve) => setTimeout(resolve, 500));
 		}
-		return { track, frames: result };
+		watch.abort();
+		return { track, frames: result, signaling };
 	}, samples);
 }
 
@@ -147,6 +159,10 @@ test("South's video reaches East without a gap while the host North reloads", as
 		tab.N.waitForTimeout(500).then(() => tab.N.reload()),
 	]);
 	expect(during.track).not.toBeNull();
+	expect(
+		during.signaling,
+		"East and South stayed at the table, so their media is not negotiated again",
+	).toBe(0);
 	for (const [index, count] of during.frames.entries()) {
 		if (index === 0) continue;
 		expect(

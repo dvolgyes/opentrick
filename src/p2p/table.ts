@@ -13,6 +13,7 @@ import {
 	type Seat,
 } from "../protocol";
 import type { MaybeStorage, SeatLocks, SeatMemory } from "../session";
+import { RosterBindings } from "./bindings";
 import { MeshCallTransport } from "./call-transport";
 import {
 	ConnectionChecks,
@@ -321,11 +322,7 @@ export class TableController {
 	#mesh: TableMesh | null = null;
 	#claimName: string | undefined;
 	#newerDate: string | undefined;
-	/**
-	 * The latest roster from the host engine or the followed host. A follower has none during a host change; the
-	 * call keeps its links meanwhile, and the generation checks drop stale bindings.
-	 */
-	#lastRoster: Roster | null = null;
+	readonly #rosters = new RosterBindings();
 	#replication: Replication | null = null;
 	#autoplayHandler: (seat: Seat, enabled: boolean) => Promise<AutoplayStatus> =
 		async () => "unavailable";
@@ -1327,8 +1324,8 @@ export class TableController {
 			engine && !engine.stopped
 				? engine.roster()
 				: (replication?.follower.roster ?? null);
-		if (roster) this.#lastRoster = roster;
-		return this.#lastRoster?.peers ?? [];
+		if (roster) this.#rosters.take(roster, this.#now());
+		return this.#rosters.at(this.#now());
 	}
 
 	/** The seat and generation that the host bound to this page. */

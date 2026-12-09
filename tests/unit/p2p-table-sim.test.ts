@@ -718,6 +718,52 @@ describe("four table controllers", () => {
 		expect(sim.hostTable()?.rev).toBeGreaterThanOrEqual(running);
 	});
 
+	it("keep the call's view of the other seats at a page while the host's page reloads", async () => {
+		const sim = new Sim(1);
+		for (const seat of SEATS) await sim.addBrowser(seat, "N");
+		const [north, east, south, west] = sim.browsers;
+		if (!north || !east || !south || !west) throw new Error("no browsers");
+		await sim.create(north);
+		for (const browser of sim.browsers) await sim.open(browser);
+		await sim.mesh.until(() => sim.unsettled() === null, 2 * SEED_WAIT_MS);
+		const page = east.page;
+		const peers = { S: south.page?.peer, W: west.page?.peer };
+		const before = north.page?.peer;
+		if (!page || !peers.S || !peers.W || !before) throw new Error("no pages");
+		expect(page.controller.callConnection("N")?.peer).toBe(before);
+		const lost: string[] = [];
+		const check = (): void => {
+			const { online } = page.controller.callSnapshot();
+			for (const seat of ["S", "W"] as const) {
+				const bound = page.controller.callConnection(seat)?.peer;
+				if (!online.has(seat) || bound !== peers[seat])
+					lost.push(`${seat}: online ${online.has(seat)}, peer ${bound}`);
+			}
+		};
+		await sim.mesh.until(() => {
+			const { online } = page.controller.callSnapshot();
+			return online.has("N") && online.has("S") && online.has("W");
+		}, 2 * SEED_WAIT_MS);
+		check();
+		expect(lost).toEqual([]);
+		const stop = page.controller.onChange(check);
+
+		sim.crash(north);
+		await sim.mesh.advance(500);
+		await sim.open(north);
+		await sim.mesh.until(
+			() =>
+				sim.unsettled() === null &&
+				north.page?.controller.view().hosting === true,
+			2 * SEED_WAIT_MS,
+		);
+		stop();
+
+		expect(north.page?.peer).not.toBe(before);
+		expect(page.controller.callConnection("N")?.peer).toBe(north.page?.peer);
+		expect(lost).toEqual([]);
+	});
+
 	it(`end with one host and four bound seats for ${SEEDS} seeds`, async () => {
 		const violations: string[] = [];
 		for (let seed = 1; seed <= SEEDS; seed++) {
