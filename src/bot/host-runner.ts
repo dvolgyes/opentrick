@@ -188,7 +188,7 @@ export class HostBotRunner {
 		if (this.#stopped) return;
 		const state = this.#currentState();
 		const board = state?.board;
-		const bidder = state?.botBidder ?? this.#settings.bidder;
+		const bidder = state ? state.botBidder : this.#settings.bidder;
 		if (this.#bidder !== undefined && this.#bidder !== bidder) {
 			this.#requestAbort.abort();
 			this.#requestAbort = new AbortController();
@@ -282,7 +282,7 @@ export class HostBotRunner {
 		if (!state) return;
 		const { undo } = state;
 		const systems = seatSystems(state.systems, bots, "other");
-		const bidder = state.botBidder ?? this.#settings.bidder;
+		const bidder = state.botBidder;
 		for (const seat of seats) {
 			const voteKey =
 				state.claim?.required.includes(seat) &&
@@ -410,8 +410,7 @@ export class HostBotRunner {
 			if (
 				!currentState?.board ||
 				currentState.claimResult ||
-				(kind === "call" &&
-					(currentState.botBidder ?? this.#settings.bidder) !== bidder) ||
+				(kind === "call" && currentState.botBidder !== bidder) ||
 				actionPositionKey(currentState.board) !== actionPositionKey(state.board)
 			) {
 				this.#processed.delete(key);

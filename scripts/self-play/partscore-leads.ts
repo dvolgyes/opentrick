@@ -124,9 +124,9 @@ export function partscoreDeal(seed: number, number: number) {
 			status.contract.level !== (opened === "H" ? 2 : 3)
 		)
 			throw new Error(`invalid partscore contract for seed ${seed}`);
-		const origins: (BidOrigin | null)[] = [
+		const origins: BidOrigin[] = [
 			{ controller: "seat", system: "hcp" },
-			...calls.slice(1).map(() => null),
+			...calls.slice(1).map((): BidOrigin => ({ controller: "seat" })),
 		];
 		const { hints } = playPosition(board, leader, {}, origins);
 		const hint = hints[0];

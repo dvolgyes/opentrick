@@ -188,8 +188,10 @@ export function competitiveDeal(
 				throw new Error(`illegal competitive deal auction: ${result.reason}`);
 			board = result.board;
 		}
-		const origins: (BidOrigin | null)[] = calls.map((_, index) =>
-			index === 0 ? { controller: "seat", system: "hcp" } : null,
+		const origins: BidOrigin[] = calls.map((_, index) =>
+			index === 0
+				? { controller: "seat", system: "hcp" }
+				: { controller: "seat" },
 		);
 		return {
 			board,

@@ -1211,7 +1211,6 @@ function auctionView(
 		const origin = history?.[index];
 		const reference =
 			origin === undefined ||
-			origin === null ||
 			origin.controller === "bot" ||
 			origin.system === undefined;
 		const system = reference

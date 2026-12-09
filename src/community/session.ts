@@ -49,8 +49,6 @@ export interface GameStart {
 }
 
 export interface CommunitySaved {
-	/** Legacy games retain their browser identity; new searches isolate each participant. */
-	readonly identityScope?: "member";
 	readonly bidder?: LocalBidder;
 	readonly self: string;
 	readonly name: string;
@@ -192,7 +190,6 @@ export function readCommunity(
 		!isObject(raw) ||
 		!validId(raw.self) ||
 		(member !== undefined && raw.self !== member) ||
-		(raw.identityScope !== undefined && raw.identityScope !== "member") ||
 		!isPlayerName(raw.name) ||
 		!isTableKey(raw.key) ||
 		!validId(raw.owner) ||
@@ -232,9 +229,6 @@ export function readCommunity(
 		return undefined;
 	return {
 		self: raw.self,
-		...(raw.identityScope === "member"
-			? { identityScope: "member" as const }
-			: {}),
 		name: raw.name,
 		key: raw.key,
 		owner: raw.owner,
@@ -497,7 +491,7 @@ export class CommunitySession {
 				this.#fail("This browser could not save matchmaking progress.");
 				return false;
 			}
-			// Last-used fallback for old links. Another tab may legitimately replace it immediately.
+			// The last-used record serves links without a member. Another tab may legitimately replace it immediately.
 			this.#deps.store.setItem(ROOM_PREFIX + key, text);
 		}
 		return true;

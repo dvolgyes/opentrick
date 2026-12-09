@@ -404,9 +404,7 @@ async function run(options: Options): Promise<void> {
 			[seat, ...(view.roster?.bots ?? [])],
 			"other",
 		);
-		const policy =
-			state.botBidder ??
-			(view.table?.config.botSetup ?? DEFAULT_BOT_SETUP).bidder;
+		const policy = state.botBidder;
 		const startedAt = performance.now();
 		try {
 			let decision: Action;

@@ -940,13 +940,8 @@ describe("bidding systems at the table", () => {
 		]);
 	});
 
-	it("restores old bids with unknown provenance and retains the configured engine", () => {
+	it("starts with the configured bot engine", () => {
 		const table = fixtureTable();
-		table.act(call("1C"));
-		const { bidHistory: _history, botBidder: _bidder, ...old } = table.state;
-		expect(parseBridgeState(old, ROOM_ID)).toMatchObject({
-			bidHistory: [null],
-		});
 		const configured = {
 			...CONFIG,
 			botSetup: { seats: [] as Seat[], bidder: "rl-fsp" as const },
@@ -1001,16 +996,21 @@ describe("bidding systems at the table", () => {
 		const table = fixtureTable();
 		table.act(call("1C"));
 		for (const bidHistory of [
+			undefined,
 			[],
-			[null, null],
+			[null],
 			[{ controller: "bot", system: "hcp" }],
 			[{ controller: "seat", system: "invalid" }],
 		])
 			expect(
 				parseBridgeState({ ...table.state, bidHistory }, ROOM_ID),
 			).toBeUndefined();
+		for (const botBidder of [undefined, "invalid"])
+			expect(
+				parseBridgeState({ ...table.state, botBidder }, ROOM_ID),
+			).toBeUndefined();
 		expect(
-			parseBridgeState({ ...table.state, botBidder: "invalid" }, ROOM_ID),
+			parseBridgeState({ ...table.state, reset: undefined }, ROOM_ID),
 		).toBeUndefined();
 	});
 	it("keeps the system of the sender's seat, never a seat from the payload, and needs nobody present", () => {

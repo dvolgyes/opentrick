@@ -61,8 +61,10 @@ export function tableState(board: Board | null): BridgeState {
 		undo: null,
 		claim: null,
 		claimResult: null,
+		reset: null,
 		media: {},
 		systems: {},
+		botBidder: "sl",
 	};
 }
 

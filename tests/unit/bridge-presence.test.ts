@@ -21,7 +21,7 @@ import {
 import { chatPayload } from "../../src/game/chat";
 import type { ApplyContext, ApplyResult } from "../../src/game/module";
 import { type JsonObject, SEATS, type Seat } from "../../src/protocol";
-import { bidding, call, DEAL, playing } from "./bridge-fixtures";
+import { bidding, call, DEAL, origins, playing } from "./bridge-fixtures";
 import { CONFIG, ROOM_ID } from "./fixtures";
 
 // Plan §12 R4: each deal needs every seat at the table, a player or a robot, so the bidding never starts at a table
@@ -32,7 +32,11 @@ import { CONFIG, ROOM_ID } from "./fixtures";
 const module = createBridgeModule(randomBelowFrom(() => 7));
 
 function stateWith(board: Board | null): JsonObject {
-	return { ...module.initialState(ROOM_ID, CONFIG), board };
+	return {
+		...module.initialState(ROOM_ID, CONFIG),
+		board,
+		...(board ? { bidHistory: origins(board) } : {}),
+	};
 }
 
 function send(

@@ -24,7 +24,7 @@ function random(seed: number): () => number {
 }
 
 describe("single-dummy play engine", () => {
-	it("uses the system recorded for each bid, and ignores bot or unknown bid origins", () => {
+	it("uses the system recorded for each bid, and ignores bots and seats without a declared system", () => {
 		const board = bidding(createBoard(1, DEAL), "1NT P P P");
 		const position = playPosition(
 			board,
@@ -33,7 +33,7 @@ describe("single-dummy play engine", () => {
 			[
 				{ controller: "seat", system: "hcp" },
 				{ controller: "bot" },
-				null,
+				{ controller: "seat" },
 				{ controller: "seat" },
 			],
 		);

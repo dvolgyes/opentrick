@@ -11,7 +11,7 @@ import { deriveHolder } from "../../src/p2p/keys";
 import { HOST_LOST_MS, SEAT_GRACE_MS } from "../../src/p2p/limits";
 import type { AutoplayStatus } from "../../src/p2p/wire";
 import { PROTOCOL_VERSION } from "../../src/protocol";
-import { bidding, DEAL, playing } from "./bridge-fixtures";
+import { bidding, DEAL, origins, playing } from "./bridge-fixtures";
 import { settle, syncDigest } from "./fake-mesh";
 import { CONFIG, commandId, TABLE } from "./p2p-fixtures";
 import {
@@ -122,42 +122,6 @@ describe("shared bot engine authority", () => {
 			rig.host.stop();
 		},
 	);
-
-	it("upgrades an older saved game without changing its board or inventing bid origins", async () => {
-		const module = createBridgeModule(randomBelowFrom(() => 0));
-		const initial = module.initialState(TABLE, CONFIG);
-		const { botBidder: _bidder, ...old } = initial;
-		const board = bidding(createBoard(1, DEAL), "1C P");
-		const rig = await new Rig(module).create(CONFIG, { ...old, board });
-		const payload = {
-			v: PROTOCOL_VERSION,
-			roomId: TABLE,
-			type: "bot-bidder",
-			bidder: "sl",
-		};
-		await rig.from(HOST, {
-			k: "cmd",
-			id: commandId(814),
-			gen: rig.row("N")?.gen ?? 0,
-			payload,
-		});
-		expect(rig.to(HOST)).toContainEqual(
-			expect.objectContaining({ id: commandId(814), status: "accepted" }),
-		);
-		expect(parseBridgeState(rig.log.table?.state ?? {}, TABLE)).toMatchObject({
-			board,
-			botBidder: "sl",
-			bidHistory: [null, null],
-		});
-		rig.host.stop();
-		rig.start();
-		expect(parseBridgeState(rig.log.table?.state ?? {}, TABLE)).toMatchObject({
-			board,
-			botBidder: "sl",
-			bidHistory: [null, null],
-		});
-		rig.host.stop();
-	});
 });
 
 describe("community admission", () => {
@@ -381,6 +345,7 @@ describe("host-local bots", () => {
 			const rig = await new Rig(module).create(CONFIG, {
 				...module.initialState(TABLE, CONFIG),
 				board,
+				bidHistory: origins(board),
 			});
 			const gen = await rig.seat(EAST, CLIENT_E, "W");
 			expect(await rig.host.activateBots(["E"])).toBe(true);

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { type Board, boardStatus, createBoard } from "../../src/bridge/engine";
-import { actionPayload, dealPayload } from "../../src/game/bridge";
+import {
+	actionPayload,
+	type BidOrigin,
+	dealPayload,
+} from "../../src/game/bridge";
 import { SEATS, type Seat } from "../../src/protocol";
 import {
 	callText,
@@ -376,11 +380,11 @@ describe("auction", () => {
 		expect(auction?.meanings[0]?.[1]).toContain("Guide reference");
 	});
 
-	it("marks older calls with unknown origin as guide references", () => {
+	it("marks a call of a seat without a declared system as a guide reference", () => {
 		const state = {
 			...tableState(bidding(BOARD, "1NT")),
 			systems: { N: "hcp" },
-			bidHistory: [null],
+			bidHistory: [{ controller: "seat" }],
 		} as const;
 		const auction = view("S", null, { state }).auction;
 		expect(auction?.meanings[0]?.[0]).toContain("Guide reference");
@@ -541,7 +545,10 @@ describe("auction", () => {
 		expect(view("N", null, { state }).auction?.meanings[1]?.[2]).toBe(
 			`Common treatment: ${common} Agreements can vary.`,
 		);
-		const unknown = { ...state, bidHistory: board.calls.map(() => null) };
+		const unknown = {
+			...state,
+			bidHistory: board.calls.map((): BidOrigin => ({ controller: "seat" })),
+		};
 		expect(view("N", null, { state: unknown }).auction?.meanings[1]?.[2]).toBe(
 			`Common reference: ${common} It may not describe this bid.`,
 		);

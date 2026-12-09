@@ -251,15 +251,7 @@ export function showCommunity(
 		}
 		const store = deps.browser;
 		const open = deps.openCommunity;
-		const active = saved.start
-			? saved
-			: { ...saved, identityScope: "member" as const };
-		const identityFor = (key: string) =>
-			tableIdentity(
-				key,
-				store,
-				active.identityScope === "member" ? active.self : undefined,
-			);
+		const identityFor = (key: string) => tableIdentity(key, store, saved.self);
 		if (route.kind === "party")
 			history.replaceState(
 				null,
@@ -346,7 +338,7 @@ export function showCommunity(
 						void deps.discovery?.stop();
 					},
 				},
-				{ ...active, ready: true },
+				{ ...saved, ready: true },
 			);
 			content.replaceChildren(
 				el(
@@ -471,12 +463,7 @@ export function showCommunity(
 		if (!deps.browser) return undefined;
 		let saved = readCommunity(deps.browser, route.key, route.member);
 		// New invitations omit the personal marker. A shared browser must still offer a friend their own seat.
-		if (
-			route.kind === "party" &&
-			!route.member &&
-			saved?.identityScope === "member"
-		)
-			return undefined;
+		if (route.kind === "party" && !route.member) return undefined;
 		for (let count = 0; saved && count < 4; count++) {
 			const next = readCommunity(deps.browser, saved.key, saved.self);
 			if (!next || next.key === saved.key) break;

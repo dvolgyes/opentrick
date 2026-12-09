@@ -123,17 +123,17 @@ export type BridgeState = {
 	/** The accepted claim that ended the current board, if any. */
 	readonly claimResult: AcceptedClaim | null;
 	/** A reset request blocks game actions until every present player approves or one rejects it. */
-	readonly reset?: ResetRequest | null;
+	readonly reset: ResetRequest | null;
 	/** Each seat's latest call status. */
 	readonly media: CallRecords;
 	/** The bidding system that each seat's player chose; a seat without one has sent none. */
 	readonly systems: Partial<Record<Seat, PointSystem>>;
-	/** The seat holder that declared each system; absent in older game records. */
+	/** The seat holder that declared each system; absent until a seat declares one. */
 	readonly systemHolders?: Partial<Record<Seat, string>>;
-	/** The host-selected bidding engine; absent in games saved before this field existed. */
-	readonly botBidder?: LocalBidder;
-	/** The controller and declared system at each call; null means the origin is unknown. */
-	readonly bidHistory?: readonly (BidOrigin | null)[];
+	/** The host-selected bidding engine. */
+	readonly botBidder: LocalBidder;
+	/** The controller and declared system at each call; absent before the first deal. */
+	readonly bidHistory?: readonly BidOrigin[];
 };
 
 export type BidOrigin =
@@ -241,11 +241,7 @@ export function parseBridgeState(
 	const systemHolders = parseSystemHolders(state.systemHolders);
 	if (systemHolders === undefined) return undefined;
 	const botBidder = state.botBidder;
-	if (
-		botBidder !== undefined &&
-		!LOCAL_BIDDERS.includes(botBidder as LocalBidder)
-	)
-		return undefined;
+	if (!LOCAL_BIDDERS.includes(botBidder as LocalBidder)) return undefined;
 	const bidHistory = parseBidHistory(
 		state.bidHistory,
 		board?.calls.length ?? 0,
@@ -266,7 +262,7 @@ export function parseBridgeState(
 		media,
 		systems,
 		systemHolders,
-		...(botBidder === undefined ? {} : { botBidder: botBidder as LocalBidder }),
+		botBidder: botBidder as LocalBidder,
 		bidHistory,
 	};
 }
@@ -293,13 +289,12 @@ function parseSystemHolders(
 function parseBidHistory(
 	value: unknown,
 	count: number,
-): (BidOrigin | null)[] | undefined {
-	if (value === undefined) return Array.from({ length: count }, () => null);
+): BidOrigin[] | undefined {
+	if (value === undefined) return count === 0 ? [] : undefined;
 	if (!Array.isArray(value) || value.length !== count) return undefined;
-	const result: (BidOrigin | null)[] = [];
+	const result: BidOrigin[] = [];
 	for (const item of value) {
-		if (item === null) result.push(null);
-		else if (
+		if (
 			isObject(item) &&
 			item.controller === "bot" &&
 			item.system === undefined
@@ -357,7 +352,7 @@ function isPointSystem(value: unknown): value is PointSystem {
 }
 
 function parseResetRequest(value: unknown): ResetRequest | null | undefined {
-	if (value === undefined || value === null) return null;
+	if (value === null) return null;
 	if (!isObject(value)) return undefined;
 	const { id, requester, required, approved } = value;
 	if (

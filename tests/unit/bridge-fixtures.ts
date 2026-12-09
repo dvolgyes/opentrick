@@ -7,6 +7,7 @@ import {
 	boardStatus,
 } from "../../src/bridge/engine";
 import { type Call, isCall } from "../../src/bridge/rules";
+import type { BidOrigin } from "../../src/game/bridge";
 
 export function cards(text: string): Card[] {
 	const list = text.split(" ");
@@ -53,6 +54,11 @@ function run(board: Board, actions: Action[]): Board {
 
 export function bidding(board: Board, text: string): Board {
 	return text === "" ? board : run(board, text.split(" ").map(call));
+}
+
+/** Bid origins of a board whose calls came from seats without a declared system. */
+export function origins(board: Board): BidOrigin[] {
+	return board.calls.map(() => ({ controller: "seat" }));
 }
 
 export function playing(board: Board, text: string): Board {

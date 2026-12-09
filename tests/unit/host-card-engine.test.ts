@@ -7,7 +7,7 @@ import { randomBelowFrom } from "../../src/bridge/deal";
 import { createBoard } from "../../src/bridge/engine";
 import { createBridgeModule } from "../../src/game/bridge";
 import type { TableController } from "../../src/p2p/table";
-import { bidding, DEAL } from "./bridge-fixtures";
+import { bidding, DEAL, origins } from "./bridge-fixtures";
 import { CONFIG, ROOM_ID } from "./fixtures";
 
 const SETTINGS = {
@@ -29,6 +29,7 @@ function host(chooser: PlayChooser) {
 			CONFIG,
 		),
 		board,
+		bidHistory: origins(board),
 	};
 	const sendBot = vi.fn(async () => ({ ok: true }));
 	const controller = {

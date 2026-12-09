@@ -33,7 +33,7 @@ export function playPosition(
 	board: Board,
 	seat: Seat,
 	systems: Partial<Record<Seat, PointSystem>> = {},
-	history?: readonly (BidOrigin | null)[],
+	history?: readonly BidOrigin[],
 ): PlayPosition {
 	const status = boardStatus(board);
 	if (status.phase !== "play" || status.actor !== seat)

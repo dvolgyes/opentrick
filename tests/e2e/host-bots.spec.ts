@@ -15,8 +15,8 @@ import {
 
 test.describe.configure({ mode: "serial" });
 
-/** Restores the paused state saved by earlier versions of the game. */
-async function reloadLegacyPause(page: Page): Promise<void> {
+/** Reloads with the stopped state that a bot error stores. */
+async function reloadPaused(page: Page): Promise<void> {
 	const key = new URLSearchParams(new URL(page.url()).hash.slice(1)).get("k");
 	if (!key) throw new Error("table key missing");
 	const tableId = await deriveTableId(key);
@@ -98,7 +98,7 @@ test("host bots play two consecutive boards from auction through the final trick
 		page.getByTestId(`tile-${seat}`).getByTestId("bot-paused"),
 	);
 	for (const label of pausedLabels) await expect(label).toBeHidden();
-	await reloadLegacyPause(page);
+	await reloadPaused(page);
 	await expect(page.getByTestId("retry-bots")).toBeVisible({
 		timeout: CONNECT_MS,
 	});
@@ -291,7 +291,7 @@ test("switching the current bidder to a bot starts it immediately", async ({
 		).toBeVisible({
 			timeout: CONNECT_MS,
 		});
-		await reloadLegacyPause(hostPage);
+		await reloadPaused(hostPage);
 		await expect(hostPage.getByTestId("retry-bots")).toBeVisible();
 		await hostPage
 			.getByTestId("tile-E")

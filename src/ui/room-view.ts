@@ -299,7 +299,6 @@ export function showRoom(
 	let callVacant: ReadonlySet<Seat> = new Set();
 	const botSeatOverrides = new Map<Seat, boolean>();
 	let botSettings = initialBotSettings;
-	let announcedLegacyBidder = false;
 	/** The replicated choice takes precedence over the original room link and local preferences. */
 	function sharedBotBidder(): LocalBidder {
 		const view = controller.view();
@@ -1856,7 +1855,6 @@ export function showRoom(
 		settings.refreshBidding();
 		const botConfig = view.table?.config ?? fallbackConfig;
 		if (!view.hosting) {
-			announcedLegacyBidder = false;
 			botSeatOverrides.clear();
 			botRestoreStarted = false;
 			botRestorePending = false;
@@ -1930,18 +1928,7 @@ export function showRoom(
 			view.table === null
 				? undefined
 				: (parseBridgeState(view.table.state, tableId) ?? null);
-		if (
-			view.hosting &&
-			state &&
-			state.botBidder === undefined &&
-			!announcedLegacyBidder
-		) {
-			announcedLegacyBidder = true;
-			submit(botBidderPayload(tableId, liveBidder), (reason) => {
-				actionError = deps.t("Not sent: {reason}", { reason });
-			});
-		}
-		if (view.hosting && state?.botBidder !== undefined) {
+		if (view.hosting && state) {
 			const query = bidderQuery(location.search, state.botBidder);
 			if (query !== location.search.replace(/^\?/, ""))
 				history.replaceState(
