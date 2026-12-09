@@ -36,7 +36,7 @@ export interface CallHandlers {
 	permission?(medium: Medium): Promise<PermissionState | "unknown">;
 }
 
-export interface CallControls {
+interface CallControls {
 	/** Desktop: the panel at the bottom-left of the table. */
 	readonly panel: HTMLElement;
 	/** Compact: a temporary message about a local problem, above the icon row. */

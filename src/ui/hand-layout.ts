@@ -8,7 +8,7 @@ import type { Seat } from "../protocol";
  */
 
 /** Where a seat sits on the viewer's screen. */
-export type Edge = "bottom" | "left" | "top" | "right";
+type Edge = "bottom" | "left" | "top" | "right";
 
 /** The base order of every hand, from left to right; in play the trump suit moves in front of it or to its end. */
 const SUIT_ORDER: readonly Suit[] = ["S", "H", "D", "C"];
@@ -37,7 +37,7 @@ export function playSuitOrder(
 }
 
 /** The state of the target: still open, secured by the declaring side, or defeated. */
-export type TargetStatus = "open" | "secured" | "defeated";
+type TargetStatus = "open" | "secured" | "defeated";
 
 /** What the viewer's partnership still needs (spec §11.2). */
 export interface TrickNeed {

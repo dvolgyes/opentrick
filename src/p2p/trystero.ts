@@ -14,7 +14,7 @@ import {
 import { stunProbe } from "./stun-probe";
 import { webRtcCheck } from "./webrtc-check";
 
-export interface TrysteroMeshOptions {
+interface TrysteroMeshOptions {
 	readonly community?: boolean;
 	/** A Node-compatible WebRTC implementation; browsers use their global constructor. */
 	readonly rtcPolyfill?: typeof RTCPeerConnection;

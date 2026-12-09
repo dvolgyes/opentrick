@@ -147,10 +147,3 @@ export function createHandSampler(
 	};
 	return sample;
 }
-
-export function sampleHands(
-	view: VisiblePlay,
-	random: () => number,
-): RemainingHands {
-	return createHandSampler(view)(random);
-}

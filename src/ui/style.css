@@ -1461,15 +1461,6 @@ main:has(> .room) {
 	color: var(--felt);
 }
 
-.seat-label .presence {
-	opacity: 0.85;
-}
-
-.seat[data-presence="online"] .seat-label .presence::before {
-	content: "● ";
-	color: var(--presence-online);
-}
-
 .seat[data-presence="free"] {
 	filter: grayscale(1);
 	opacity: 0.6;

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	botsReady,
 	type Group,
 	placements,
 	proposeMerge,
@@ -116,23 +115,5 @@ describe("community seating", () => {
 		const b = group("group_bbb", ["N", "E"]);
 		expect(proposeMerge("merge_aaa", a, b)).toBeUndefined();
 		expect(placements(a, { ...a, id: "group_ccc" })).toEqual([]);
-	});
-});
-
-describe("unanimous bot fallback", () => {
-	it("requires each current member's consent and elapsed wait, including new arrivals", () => {
-		const party = group("group_aaa", ["N", "S"]);
-		const [a, b] = party.members;
-		if (!a || !b) throw new Error("expected two players");
-		const consent = new Map([
-			[a.id, { allow: true, waitMs: 60_000, waitedMs: 90_000 }],
-		]);
-		expect(botsReady(party.members, consent)).toBe(false);
-		consent.set(b.id, { allow: true, waitMs: 120_000, waitedMs: 90_000 });
-		expect(botsReady(party.members, consent)).toBe(false);
-		consent.set(b.id, { allow: true, waitMs: 120_000, waitedMs: 120_000 });
-		expect(botsReady(party.members, consent)).toBe(true);
-		consent.set(a.id, { allow: false, waitMs: 60_000, waitedMs: 150_000 });
-		expect(botsReady(party.members, consent)).toBe(false);
 	});
 });

@@ -32,7 +32,7 @@ export interface ChatHandlers {
 	read(mark: ReadMark): void;
 }
 
-export interface LineActions {
+interface LineActions {
 	again(id: number): void;
 	/** Selects the sender of a line as the receiver of the next message. */
 	pick(seat: Seat): void;
@@ -40,14 +40,14 @@ export interface LineActions {
 	readonly pickable: ReadonlySet<Seat>;
 }
 
-export interface ChatPanel {
+interface ChatPanel {
 	readonly element: HTMLElement;
 	render(view: ChatView): void;
 	focus(): void;
 }
 
 /** What a line says about its delivery; empty for a delivered line. */
-export function stateText(line: ChatLine, t: Translate): string {
+function stateText(line: ChatLine, t: Translate): string {
 	switch (line.state) {
 		case "delivered":
 			return "";

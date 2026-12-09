@@ -59,7 +59,7 @@ export type Parsed<T> =
 	| { readonly ok: true; readonly message: T }
 	| { readonly ok: false; readonly reason: Rejection };
 
-export type Role = "host" | "claiming" | "follower" | "visitor";
+type Role = "host" | "claiming" | "follower" | "visitor";
 
 export interface Hello {
 	readonly k: "hello";
@@ -74,12 +74,12 @@ export interface Hello {
 }
 
 /** Exchanged directly whenever a peer connection opens, independently of host election. */
-export interface BuildDate {
+interface BuildDate {
 	readonly k: "build-date";
 	readonly date: string;
 }
 
-export type WelcomeStatus =
+type WelcomeStatus =
 	| "bound"
 	| "unseated"
 	| "superseded"
@@ -236,7 +236,7 @@ export interface CommandResult {
 	readonly reason?: string;
 }
 
-export interface Ack {
+interface Ack {
 	readonly k: "ack";
 	readonly rev: number;
 }
@@ -254,7 +254,7 @@ export interface SeatHolder {
 	readonly recruiting?: "invited" | "online";
 }
 
-export interface RosterSeat extends SeatHolder {
+interface RosterSeat extends SeatHolder {
 	/** The latest revision the seat holder acknowledged. */
 	readonly acked: number;
 }
@@ -287,7 +287,7 @@ export interface AutoplayRequest {
 	readonly enabled: boolean;
 }
 
-export interface AutoplayResult {
+interface AutoplayResult {
 	readonly k: "autoplay-result";
 	readonly req: number;
 	readonly status: AutoplayStatus;
@@ -309,7 +309,7 @@ export interface Behind {
 
 export type GoneReason = "expired" | "full";
 
-export interface Gone {
+interface Gone {
 	readonly k: "gone";
 	readonly reason: GoneReason;
 }
@@ -326,7 +326,7 @@ export interface Report {
 }
 
 /** The host asks a page with CLIENT_REPORT_FEATURE for a report. */
-export interface ReportRequest {
+interface ReportRequest {
 	readonly k: "report-request";
 }
 
@@ -339,7 +339,7 @@ export interface Reload {
 export const CALL_REQUEST_FEATURE = "call-request-v1";
 
 /** The host asks a seated page with CALL_REQUEST_FEATURE to join the call again with these switches. */
-export interface CallRequest {
+interface CallRequest {
 	readonly k: "call-request";
 	readonly switches: Switches;
 }
@@ -473,7 +473,7 @@ export interface WhisperMessage {
 }
 
 /** The receiver took the whisper `id`; `to` is the seat that sent the whisper. */
-export interface WhisperAck {
+interface WhisperAck {
 	readonly k: "whisper-ack";
 	readonly id: number;
 	readonly to: Seat;
@@ -489,9 +489,9 @@ export interface Links {
 	readonly peers: readonly string[];
 }
 
-export type MeshMessage = Links;
+type MeshMessage = Links;
 
-export type Framed<M> = M & {
+type Framed<M> = M & {
 	readonly v: typeof WIRE_VERSION;
 	readonly t: string;
 };

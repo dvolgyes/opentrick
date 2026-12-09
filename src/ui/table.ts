@@ -90,7 +90,7 @@ export interface TableHandlers {
 	readonly call: CallHandlers;
 }
 
-export interface TableSection {
+interface TableSection {
 	readonly element: HTMLElement;
 	/** The viewer's bot control, placed with the room's bot controls. */
 	readonly autoplayControl: HTMLElement;

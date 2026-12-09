@@ -65,7 +65,7 @@ interface Heard {
 	readonly at: number;
 }
 
-export type ElectionMode =
+type ElectionMode =
 	| { readonly kind: "idle" }
 	| {
 			readonly kind: "claiming";
@@ -145,7 +145,7 @@ export type ElectionEffect =
 	/** The host whose entries this page accepts changed. */
 	| { readonly type: "follow"; readonly host: Followed | null };
 
-export interface ElectionStep {
+interface ElectionStep {
 	readonly state: ElectionState;
 	readonly effects: readonly ElectionEffect[];
 }
@@ -163,7 +163,7 @@ export type HostBlock =
 	| "limit"
 	| "witness";
 
-export type HostButton =
+type HostButton =
 	| { readonly enabled: true }
 	| { readonly enabled: false; readonly reason: HostBlock };
 
@@ -186,7 +186,7 @@ export type ElectionView =
 			readonly button: HostButton | null;
 	  };
 
-export interface ElectionInit {
+interface ElectionInit {
 	readonly now: number;
 	readonly self: SelfFacts;
 	/** The page that created the table hosts the stored term 1 at once (rule 11). */

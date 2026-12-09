@@ -44,7 +44,7 @@ import {
 const steadyAnnounceIntervalMs = 60_000;
 
 /** The topic functions of a relay kind, as a topic strategy of the core takes them. */
-export type TopicFunctions<TRelay> = Pick<
+type TopicFunctions<TRelay> = Pick<
 	TopicStrategyAdapter<TRelay, JoinRoomConfig>,
 	"subscribeTopic" | "publishTopic" | "unpublishTopic"
 >;

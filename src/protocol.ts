@@ -180,7 +180,7 @@ export function parseBotSetup(value: unknown): BotSetup | undefined {
 	};
 }
 
-export interface EventEnvelope {
+interface EventEnvelope {
 	readonly roomId: string;
 	readonly seq: number;
 	readonly commandId: string;

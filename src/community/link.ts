@@ -2,7 +2,7 @@ import { isTableKey } from "../p2p/link";
 import { isObject, isPlayerName, isSeat, type Seat } from "../protocol";
 import { MAX_WAIT_MS, type OpenSeats, validId, validOpen } from "./formation";
 
-export interface PartySetup {
+interface PartySetup {
 	readonly open: OpenSeats;
 	readonly names: Readonly<Partial<Record<Seat, string>>>;
 	readonly waitMs: number;

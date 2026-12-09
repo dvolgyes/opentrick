@@ -38,19 +38,19 @@ export function pairRetryMs(failures: number): number {
 }
 
 /** The part of a Trystero room that a pair needs. */
-export interface PairRoom {
+interface PairRoom {
 	onPeerJoin: ((peerId: string) => void) | null;
 	leave(): Promise<void>;
 }
 
-export interface RendezvousDeps {
+interface RendezvousDeps {
 	/** The link key K; the pair room names derive from it. Never logged. */
 	readonly key: string;
 	/** Joins the Trystero room `roomId` with the table room's settings and password. */
 	readonly join: (roomId: string) => PairRoom;
 }
 
-export interface RendezvousCounts {
+interface RendezvousCounts {
 	/** Pair rooms open now. */
 	readonly open: number;
 	/** Peers that a pair room connected and the table room then admitted. */

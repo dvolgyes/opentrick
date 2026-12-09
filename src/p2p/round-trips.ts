@@ -7,7 +7,7 @@ import type { Ping } from "./wire";
  */
 
 /** The latest round trip of a page; `lower`: a ping had no echo within PING_TIMEOUT_MS, so it is at least `ms`. */
-export interface RoundTrip {
+interface RoundTrip {
 	readonly ms: number;
 	readonly lower: boolean;
 }

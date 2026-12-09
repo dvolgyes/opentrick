@@ -3,7 +3,7 @@ import type { Seat } from "../protocol";
 import type { Recipient } from "./chat-model";
 import { el } from "./dom";
 
-export interface RecipientRow {
+interface RecipientRow {
 	readonly element: HTMLElement;
 	render(recipients: readonly Recipient[]): void;
 	/** The selected receiver; null is everyone at the table. */

@@ -21,9 +21,9 @@ const PERSPECTIVE = 740;
 const fontReady = new WeakMap<Document, Promise<void>>();
 
 /** Idle freezes the scene; acting moves faster than thinking. */
-export type BridgeRainMode = "idle" | "thinking" | "acting";
+type BridgeRainMode = "idle" | "thinking" | "acting";
 
-export interface BridgeRainOptions {
+interface BridgeRainOptions {
 	/** Foreground cards, clamped to 0–64. Zero leaves only the symbol rain. */
 	readonly density?: number;
 	/** Base visual speed, clamped to 0.25–2. */
@@ -40,14 +40,14 @@ export interface BridgeRainOptions {
 	readonly respectReducedMotion?: boolean;
 }
 
-export type BridgeRainPause =
+type BridgeRainPause =
 	| "suspended"
 	| "reduced-motion"
 	| "hidden"
 	| "empty-container"
 	| "destroyed";
 
-export interface BridgeRainState {
+interface BridgeRainState {
 	readonly mode: BridgeRainMode;
 	/** The owner asks for movement. */
 	readonly playing: boolean;

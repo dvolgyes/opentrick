@@ -8,7 +8,7 @@ import type { Form } from "./device-class";
 export const MEDIA = ["audio", "video"] as const;
 export type Medium = (typeof MEDIA)[number];
 
-export type Direction = "sendrecv" | "sendonly" | "recvonly" | "inactive";
+type Direction = "sendrecv" | "sendonly" | "recvonly" | "inactive";
 
 export interface MediaSwitches {
 	readonly audio: boolean;
@@ -33,7 +33,7 @@ export interface Party {
 
 export type PresetId = "out" | "audio" | "camera" | "watch" | "both" | "listen";
 
-export interface Preset {
+interface Preset {
 	readonly id: PresetId;
 	readonly label: string;
 	readonly switches: Switches;
@@ -189,7 +189,7 @@ export function direction(send: boolean, receive: boolean): Direction {
 	return "inactive";
 }
 
-export interface MediumPlan {
+interface MediumPlan {
 	readonly send: boolean;
 	readonly receive: boolean;
 	readonly direction: Direction;

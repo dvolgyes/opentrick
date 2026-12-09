@@ -12,7 +12,7 @@ const KEY_BYTES = 16;
 const KEY_TEXT_LENGTH = 22;
 const KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 
-export type Route =
+type Route =
 	| { readonly kind: "create" }
 	| { readonly kind: "table"; readonly key: string }
 	| { readonly kind: "invalid" };

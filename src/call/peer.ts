@@ -25,7 +25,7 @@ export type LinkState =
 
 export type LocalTracks = Readonly<Record<Medium, MediaStreamTrack | null>>;
 
-export interface PeerLinkOptions extends LinkOptions {
+interface PeerLinkOptions extends LinkOptions {
 	/** The table's current connection to the remote seat, or undefined while it has none. */
 	readonly connection: () => RTCPeerConnection | undefined;
 	/** The live microphone and camera tracks, or null. */
@@ -41,7 +41,7 @@ export interface PeerLinkOptions extends LinkOptions {
  * has finished the handshake. Local answers take under 0.1 s; an answer that arrives after the rollback makes
  * Trystero close the peer, and the table reconnects.
  */
-export const OFFER_TIMEOUT_MS = 5_000;
+const OFFER_TIMEOUT_MS = 5_000;
 
 /** How often the link looks for frames on a muted video receiver that the section lets receive. */
 const FRAME_POLL_MS = 500;

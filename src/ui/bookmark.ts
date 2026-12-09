@@ -12,13 +12,13 @@ import {
 } from "../protocol";
 
 /** The seat of a page's own URL. A link without it reopens the seat that this browser remembers. */
-export const SELECTED_PLAYER_PARAM = "pl";
+const SELECTED_PLAYER_PARAM = "pl";
 
 /**
  * Query keys of the four seats, one letter each, as in `?e=zsdh&w=dvolgyes`. The query never carries the table key:
  * that stays in the fragment.
  */
-export const SEAT_PARAM: Readonly<Record<Seat, string>> = {
+const SEAT_PARAM: Readonly<Record<Seat, string>> = {
 	N: "n",
 	E: "e",
 	S: "s",

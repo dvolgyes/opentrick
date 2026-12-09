@@ -137,7 +137,7 @@ import { autoDealBoard, tableView } from "./table-model";
 import type { TurnSound } from "./turn-sound";
 import { voiceMeters } from "./voice-meter";
 
-export interface RoomScreenHandlers extends Navigation {
+interface RoomScreenHandlers extends Navigation {
 	/** Tries to claim this seat again after it becomes available. */
 	retrySeat(): void;
 	/** Shared by the lobby and room so a seat-selection gesture unlocks turn alerts. */

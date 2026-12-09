@@ -14,7 +14,7 @@ export interface CallRequestPlayer {
 	readonly self: boolean;
 }
 
-export interface CallRequestDialog {
+interface CallRequestDialog {
 	readonly element: HTMLDialogElement;
 	/** Shows a row for each player; only the players outside the call start selected. */
 	open(players: readonly CallRequestPlayer[]): void;

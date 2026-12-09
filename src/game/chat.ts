@@ -10,7 +10,7 @@ import type { GameModule } from "./module";
 
 /** Milestone 1: ordered text messages between the four seats. */
 
-export const MAX_MESSAGE_LENGTH = 500;
+const MAX_MESSAGE_LENGTH = 500;
 
 // C0 controls other than tab and line breaks, DEL and C1 controls. They have no use in a message and
 // JSON-escape to six bytes each, which could push a 500-character message over the 4 KB command limit.
@@ -20,7 +20,7 @@ function isControl(codePoint: number): boolean {
 	return codePoint < 0x20 || (codePoint >= 0x7f && codePoint <= 0x9f);
 }
 
-export type TextCheck =
+type TextCheck =
 	| { readonly ok: true; readonly text: string }
 	| { readonly ok: false; readonly reason: string };
 
@@ -48,7 +48,7 @@ export function chatPayload(roomId: string, text: string): JsonObject {
 	return { v: PROTOCOL_VERSION, roomId, type: "chat", text };
 }
 
-export interface ChatEvent {
+interface ChatEvent {
 	readonly seq: number;
 	readonly commandId: string;
 	readonly fromSeat: Seat;

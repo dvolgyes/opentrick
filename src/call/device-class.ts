@@ -12,7 +12,7 @@ export type Form = "desktop" | "compact";
 export type Layout = Form | "sideways";
 
 /** On a computer, a layout viewport narrower than this many CSS pixels is compact. */
-export const COMPACT_BELOW_WIDTH = 900;
+const COMPACT_BELOW_WIDTH = 900;
 
 export interface DeviceSignals {
 	/** Layout viewport width in CSS pixels. */
@@ -92,7 +92,7 @@ interface MediaQueryLike {
 }
 
 /** The part of `window` the adapter reads. */
-export interface DeviceWindow {
+interface DeviceWindow {
 	readonly innerWidth: number;
 	readonly innerHeight: number;
 	readonly navigator: {
@@ -126,7 +126,7 @@ export function readSignals(win: DeviceWindow): DeviceSignals {
 	};
 }
 
-export interface DeviceClassWatch {
+interface DeviceClassWatch {
 	/** Classifies again now, for example after the player changed the orientation choices. */
 	check(): void;
 	/** Removes the listeners. */

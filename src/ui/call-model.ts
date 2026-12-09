@@ -60,7 +60,7 @@ export interface CallControlsView {
 	readonly alert: string | undefined;
 }
 
-export interface RemoteCallStatus {
+interface RemoteCallStatus {
 	/** Undefined while the local user is outside the call: nobody knows who is in it. */
 	readonly text: string | undefined;
 	readonly connected: boolean;
@@ -252,7 +252,7 @@ export function callControlsView(
  * What the own tile of the desktop call box shows: the own camera while it is sent, or, with Mirror off, only a
  * text that it is sent. Mirror changes this page only; the camera goes out either way.
  */
-export type SelfPicture = "camera" | "hidden" | "none";
+type SelfPicture = "camera" | "hidden" | "none";
 
 export function selfPicture(
 	display: CallDisplay,
@@ -288,7 +288,7 @@ export const NO_PEERS: CallPeers = { present: new Set(), recorded: new Set() };
  * page saw in it is there. A seat that this page saw stays known until its call record leaves the call, so a seat
  * that the table lost for a moment starts no new invitation.
  */
-export interface CallInvite {
+interface CallInvite {
 	/** The seats that this page saw in the call and whose call record still has the call on. */
 	readonly seen: ReadonlySet<Seat>;
 	/** The player has not answered the invitation. */

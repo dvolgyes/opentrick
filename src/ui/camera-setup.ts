@@ -8,7 +8,7 @@ import {
 import type { Translate } from "../i18n";
 import { button, el } from "./dom";
 
-export interface CameraSource {
+interface CameraSource {
 	readonly deviceId: string;
 	readonly label: string;
 }
@@ -18,12 +18,12 @@ export interface CameraDevices {
 	subscribe(listener: () => void): () => void;
 }
 
-export interface CameraSelection {
+interface CameraSelection {
 	readonly deviceId: string | undefined;
 	readonly track: MediaStreamTrack;
 }
 
-export interface CameraSetup {
+interface CameraSetup {
 	readonly element: HTMLDialogElement;
 	readonly available: boolean | undefined;
 	/** `cancelled`: the player closed the preview without a camera; `undefined`: it was already open, or is gone. */

@@ -2,7 +2,7 @@ import { SEAT_GRACE_MS } from "../p2p/limits";
 import type { SeatHolder } from "../p2p/wire";
 import type { Seat } from "../protocol";
 
-export interface CoverChange {
+interface CoverChange {
 	readonly seat: Seat;
 	readonly board: number | null;
 	readonly recruitment?: "invited" | "online" | null;

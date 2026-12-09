@@ -51,7 +51,7 @@ export const TEXT = {
 // ---------------------------------------------------------------------------------------------------------------
 // Create form
 
-export const DEFAULT_NAMES: Readonly<Record<Seat, string>> = {
+const DEFAULT_NAMES: Readonly<Record<Seat, string>> = {
 	N: "",
 	S: "",
 	E: "",
@@ -81,7 +81,7 @@ export const BIDDER_NAMES: Readonly<Record<LocalBidder, string>> = {
 	sl: "BRL SL (WBridge5 imitation)",
 };
 
-export type CreateCheck =
+type CreateCheck =
 	| { readonly ok: true; readonly config: RoomConfig; readonly seat: Seat }
 	| { readonly ok: false; readonly errors: readonly string[] };
 
@@ -235,7 +235,7 @@ const HOST_BLOCK_TEXT: Readonly<Record<HostBlock, string>> = {
 // ---------------------------------------------------------------------------------------------------------------
 // Banner
 
-export interface HostButtonView {
+interface HostButtonView {
 	readonly label: string;
 	readonly enabled: boolean;
 	readonly hint?: string;
@@ -368,7 +368,7 @@ export function chooseText(
 	}
 }
 
-export interface LobbyChoice {
+interface LobbyChoice {
 	readonly seat: Seat;
 	/** The seat and its player; a seat that this page cannot take also says why, for example "(host)". */
 	readonly label: string;
@@ -501,7 +501,7 @@ function markedSeat(mark: SeatMark, seat: string, t: Translate): string {
 // ---------------------------------------------------------------------------------------------------------------
 // Network panel
 
-export interface NetworkInput {
+interface NetworkInput {
 	readonly network: MeshDiagnostics | null;
 	readonly peers: readonly PeerView[];
 	readonly publicAddress: boolean;
@@ -769,13 +769,13 @@ export interface PendingLine {
 	readonly reason?: string;
 }
 
-export interface SendState {
+interface SendState {
 	readonly label: string;
 	readonly enabled: boolean;
 	readonly hint?: string;
 }
 
-export interface RoomView {
+interface RoomView {
 	readonly roster: readonly RosterRow[];
 	readonly transcript: readonly TranscriptLine[];
 	readonly pending: readonly PendingLine[];
@@ -954,7 +954,7 @@ function payloadText(payload: unknown): string {
 }
 
 /** Shared by the room and the table: one own command that is not in the log. */
-export interface OwnCommandLine<State extends string> {
+interface OwnCommandLine<State extends string> {
 	readonly id: string;
 	readonly payload: unknown;
 	readonly state: State;

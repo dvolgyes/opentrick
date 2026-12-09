@@ -38,7 +38,7 @@ import type { OpenCallSignaling } from "./signaling";
  * for rendering. It never touches the game: a call action cannot send a game command.
  */
 
-export interface CallDeps {
+interface CallDeps {
 	readonly openSignaling: OpenCallSignaling;
 	readonly getUserMedia: GetUserMedia;
 	/** The page that holds the seat now, and the table's WebRTC connection to it; the call media goes on it (ADR 0009). */

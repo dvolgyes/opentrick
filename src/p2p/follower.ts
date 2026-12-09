@@ -90,7 +90,7 @@ export type FollowerEvent =
 	/** A write failed; `conflict` means another tab writes this partition. */
 	| { readonly type: "storage"; readonly code: StorageCode };
 
-export interface FollowerDeps {
+interface FollowerDeps {
 	readonly tableId: string;
 	/** This browser's client id; only the followed host receives it. */
 	readonly client: string;

@@ -46,7 +46,7 @@ export type Action =
 	| { readonly type: "call"; readonly call: Call }
 	| { readonly type: "play"; readonly card: Card };
 
-export type ActionResult =
+type ActionResult =
 	| { readonly ok: true; readonly board: Board }
 	| { readonly ok: false; readonly reason: string };
 
@@ -55,7 +55,7 @@ export interface CurrentTrick {
 	readonly cards: readonly Card[];
 }
 
-export interface CompletedTrick extends CurrentTrick {
+interface CompletedTrick extends CurrentTrick {
 	readonly winner: Seat;
 }
 
@@ -357,7 +357,7 @@ export type HandView =
 	| { readonly visible: true; readonly cards: readonly Card[] }
 	| { readonly visible: false; readonly count: number };
 
-export interface PlayerView {
+interface PlayerView {
 	readonly seat: Seat;
 	readonly number: number;
 	readonly dealer: Seat;

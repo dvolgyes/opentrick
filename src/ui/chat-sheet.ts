@@ -12,7 +12,7 @@ import { recipientRow } from "./chat-recipients";
 import { button, el } from "./dom";
 import { TEXT } from "./model";
 
-export interface ChatSheet {
+interface ChatSheet {
 	readonly element: HTMLDialogElement;
 	render(view: ChatView): void;
 	/**

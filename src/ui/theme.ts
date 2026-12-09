@@ -4,7 +4,7 @@ import type { Scheme, Theme } from "./settings";
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /** The part of `window` that tells the light or dark preference, and its changes. */
-export interface SchemeWindow {
+interface SchemeWindow {
 	matchMedia(query: string): {
 		readonly matches: boolean;
 		addEventListener(type: "change", listener: () => void): void;

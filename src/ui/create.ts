@@ -43,7 +43,7 @@ interface CreateTarget {
 	readonly label: string;
 }
 
-export interface CommunityCreation {
+interface CommunityCreation {
 	readonly bidder: LocalBidder;
 	readonly name: string;
 	readonly seat: Seat;

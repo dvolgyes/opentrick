@@ -15,13 +15,13 @@ import {
 	seatAfter,
 } from "../protocol";
 
-export interface HistoryPlayer {
+interface HistoryPlayer {
 	readonly seat: Seat;
 	readonly name: string;
 	readonly bot: boolean;
 }
 
-export interface HistoryHand {
+interface HistoryHand {
 	readonly seat: Seat;
 	/** The cards of each suit, spades first, highest first. */
 	readonly suits: readonly {
@@ -30,7 +30,7 @@ export interface HistoryHand {
 	}[];
 }
 
-export interface HistoryTrick {
+interface HistoryTrick {
 	/** The cards in the order they were played, from the leader. */
 	readonly cards: readonly { readonly seat: Seat; readonly card: Card }[];
 	/** Undefined for a trick that a claim ended. */

@@ -2,7 +2,7 @@ import { englishTranslator, type Translate } from "../i18n";
 import { el } from "./dom";
 import type { NetworkLine } from "./model";
 
-export interface NetworkPanel {
+interface NetworkPanel {
 	readonly element: HTMLElement;
 	render(lines: readonly NetworkLine[]): void;
 }

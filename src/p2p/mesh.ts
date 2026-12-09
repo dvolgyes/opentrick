@@ -107,7 +107,7 @@ const OPEN = 1;
 const CLOSING = 2;
 const CLOSED = 3;
 
-export interface MeshDeps {
+interface MeshDeps {
 	readonly community?: boolean;
 	readonly tableId: string;
 	/** The link key K, used as the room password. Never logged. */
@@ -166,7 +166,7 @@ export interface MeshHandlers {
 }
 
 /** Why a received message was dropped. `stranger`: the sender is not an admitted peer. */
-export type DropReason = Rejection | "oversize" | "rate" | "stranger";
+type DropReason = Rejection | "oversize" | "rate" | "stranger";
 
 export interface MeshDiagnostics {
 	readonly trackersOpen: number;
@@ -208,7 +208,7 @@ export interface MeshDiagnostics {
 }
 
 /** A link that the page closed after SILENT_LINK_MS or more without a message. */
-export interface SilentClose {
+interface SilentClose {
 	readonly peer: string;
 	/** `Date.now()` of the close. */
 	readonly at: number;

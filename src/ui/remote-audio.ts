@@ -9,7 +9,7 @@ import { button, el } from "./dom";
  * re-rendering, so playback never restarts because the game changed.
  */
 
-export interface RemoteAudio {
+interface RemoteAudio {
 	readonly element: HTMLElement;
 	/** Mount outside the hidden audio container, in visible room controls. */
 	readonly hearButton: HTMLButtonElement;

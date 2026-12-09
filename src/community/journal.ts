@@ -8,7 +8,7 @@ import {
 	validMerge,
 } from "./formation";
 
-export interface TransferRecord {
+interface TransferRecord {
 	readonly merge: Merge;
 	readonly phase: "prepared" | "committed" | "declined" | "aborted";
 	readonly destinationKey?: string;

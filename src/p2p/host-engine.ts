@@ -69,7 +69,7 @@ export type HostStop =
 	/** The table expired; its replicas are deleted. */
 	| "expired";
 
-export interface HostDeps {
+interface HostDeps {
 	readonly log: LocalLog;
 	/** The authority this page hosts; the log's stored host. */
 	readonly auth: Authority;

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DdsSolver } from "../../src/bot/dds-solver";
 import { analyzePlay } from "../../src/bot/play-engine";
 import { playPosition } from "../../src/bot/play-position";
-import { sampleHands } from "../../src/bot/play-sampling";
+import { createHandSampler } from "../../src/bot/play-sampling";
 import { type Card, DECK } from "../../src/bridge/cards";
 import { dealCards } from "../../src/bridge/deal";
 import {
@@ -184,7 +184,7 @@ describe("single-dummy play engine", () => {
 				{
 					solve: (hands) => {
 						calls++;
-						expect(hands).toEqual(sampleHands(position.view, baseline));
+						expect(hands).toEqual(createHandSampler(position.view)(baseline));
 						if (known) {
 							expect(new Set(hands.E)).toEqual(
 								new Set(deal.E.filter((c) => c !== "D2" && c !== "D3")),
@@ -224,7 +224,7 @@ describe("single-dummy play engine", () => {
 		);
 		const rng = random(19);
 		for (let i = 0; i < 100; i++) {
-			const hands = sampleHands(position.view, rng);
+			const hands = createHandSampler(position.view)(rng);
 			expect(hands.E).toEqual(position.view.own);
 			expect(SEATS.map((seat) => hands[seat].length)).toEqual([13, 13, 13, 13]);
 			expect(new Set(SEATS.flatMap((seat) => hands[seat])).size).toBe(52);
@@ -238,7 +238,7 @@ describe("single-dummy play engine", () => {
 		const position = playPosition(board, "N");
 		const rng = random(33);
 		for (let i = 0; i < 100; i++) {
-			const hands = sampleHands(position.view, rng);
+			const hands = createHandSampler(position.view)(rng);
 			expect(hands.S).toEqual(position.view.dummyCards);
 			expect(hands.W.every((card) => !card.startsWith("S"))).toBe(true);
 			expect(

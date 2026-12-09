@@ -14,7 +14,7 @@ import type { CommandResult, CommandStatus } from "./wire";
  * log commit that contains a command deletes its record in the same transaction; this queue then drops it.
  */
 
-export type OutboxItemState =
+type OutboxItemState =
 	/** Waiting for a host, or for a retry. */
 	| "queued"
 	/** Sent; waiting for the result. */
@@ -55,7 +55,7 @@ export type SubmitResult =
 	| { readonly ok: true }
 	| { readonly ok: false; readonly code: "full" | StorageCode };
 
-export interface OutboxDeps {
+interface OutboxDeps {
 	readonly storage: TableStorage;
 	readonly send: Send;
 	readonly clock: Clock;

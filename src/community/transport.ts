@@ -21,7 +21,7 @@ export type OpenCommunity = (
 	handlers: ChannelHandlers,
 ) => CommunityChannel;
 export const DISCOVERY_ROOM = "waiting-v1";
-export const MAX_LOBBY_PEERS = 11;
+const MAX_LOBBY_PEERS = 11;
 const MAX_BYTES = 16 * 1024;
 
 /**

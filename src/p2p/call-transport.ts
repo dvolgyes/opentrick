@@ -18,7 +18,7 @@ import type { Binding, CallFrame } from "./wire";
  * back, the call mesh greets the returned seat (`returnedSeats`), so recovery works per seat.
  */
 
-export interface CallRoute {
+interface CallRoute {
 	/** The latest roster bindings that this page knows. */
 	bindings(): readonly Binding[];
 	/** Peers with an open data channel to this page. */
@@ -28,7 +28,7 @@ export interface CallRoute {
 	send(peer: string, frame: CallFrame): void;
 }
 
-export interface CallTarget {
+interface CallTarget {
 	readonly peer: string;
 	readonly seat: Seat;
 	readonly gen: number;
@@ -52,7 +52,7 @@ export function callTargets(
 		.map(({ peer, seat, gen }) => ({ peer, seat, gen }));
 }
 
-export interface InboundCall {
+interface InboundCall {
 	/** The inbox that the frame addresses. */
 	readonly topic: string;
 	/** The value that `parseEnvelope` checks. */

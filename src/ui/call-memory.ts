@@ -16,7 +16,7 @@ import type { JsonObject, Seat } from "../protocol";
  * Outgoing video always returns through the camera preview.
  */
 
-export interface CallMemoryDeps {
+interface CallMemoryDeps {
 	readonly call: CallController;
 	readonly tableId: string;
 	readonly seat: Seat;
@@ -33,7 +33,7 @@ export interface CallMemoryDeps {
 }
 
 /** What the memory reads from the table. */
-export interface CallTable {
+interface CallTable {
 	/** Undefined while the table state is not known. */
 	readonly records: CallRecords | undefined;
 	/** The payloads of this page's own commands that are not in the log yet. */

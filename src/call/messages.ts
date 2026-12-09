@@ -27,7 +27,7 @@ export interface AnnounceMessage extends Announcement {
 	readonly session: string;
 }
 
-export interface LeaveMessage {
+interface LeaveMessage {
 	readonly type: "leave";
 	readonly session: string;
 }

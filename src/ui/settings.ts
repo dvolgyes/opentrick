@@ -35,7 +35,7 @@ export const SCHEMES = ["auto", "light", "dark"] as const;
 export type Scheme = (typeof SCHEMES)[number];
 
 export const SUIT_FONT_SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"] as const;
-export type SuitFontSize = (typeof SUIT_FONT_SIZES)[number];
+type SuitFontSize = (typeof SUIT_FONT_SIZES)[number];
 
 export const SUIT_COLOR_SCHEMES = [
 	"standard",
@@ -51,13 +51,13 @@ export const SUIT_COLOR_SCHEMES = [
 export type SuitColorScheme = (typeof SUIT_COLOR_SCHEMES)[number];
 
 export const BAIZE_STRENGTHS = ["off", "mild", "medium", "strong"] as const;
-export type BaizeStrength = (typeof BAIZE_STRENGTHS)[number];
+type BaizeStrength = (typeof BAIZE_STRENGTHS)[number];
 
 export const PAPER_STRENGTHS = ["off", "mild", "medium", "strong"] as const;
-export type PaperStrength = (typeof PAPER_STRENGTHS)[number];
+type PaperStrength = (typeof PAPER_STRENGTHS)[number];
 
 export const SHADOW_STRENGTHS = ["0", "1", "2", "3", "4"] as const;
-export type ShadowStrength = (typeof SHADOW_STRENGTHS)[number];
+type ShadowStrength = (typeof SHADOW_STRENGTHS)[number];
 
 /** Bot remarks in the conversation: "auto" shows them on the desktop and hides them on a phone. */
 export const BOT_CHATS = ["auto", "on", "off"] as const;

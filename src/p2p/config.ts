@@ -46,7 +46,7 @@ export interface MeshConfig {
 	readonly rtc: RTCConfiguration;
 }
 
-export type MeshConfigResult =
+type MeshConfigResult =
 	| { readonly ok: true; readonly config: MeshConfig }
 	| { readonly ok: false; readonly error: string };
 

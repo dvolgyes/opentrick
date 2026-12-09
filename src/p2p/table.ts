@@ -111,7 +111,7 @@ export async function tableIdentity(
 export const CANNOT_STORE =
 	"This browser does not allow storing data, so it cannot create a table.";
 
-export interface TableCreation {
+interface TableCreation {
 	readonly storage: TableStorage;
 	readonly identity: TableIdentity;
 	readonly seat: Seat;
@@ -177,7 +177,7 @@ export type TableMesh = Pick<
 	| "tick"
 >;
 
-export interface TableDeps {
+interface TableDeps {
 	readonly community?: boolean;
 	readonly buildDate?: string;
 	readonly onNewerBuild?: (date: string) => void;
@@ -234,7 +234,7 @@ export interface PeerView {
 }
 
 /** This page's answer to the host's report request. */
-export interface PageReport {
+interface PageReport {
 	readonly build: BuildInfo;
 	readonly detail: JsonObject;
 }

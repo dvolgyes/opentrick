@@ -104,7 +104,7 @@ const ORIENTATION_LABELS = {
 	portraitMobile: "On a computer with a portrait window, show the mobile view",
 } as const satisfies Partial<Record<keyof Settings, string>>;
 
-export interface SettingsDialog {
+interface SettingsDialog {
 	readonly element: HTMLDialogElement;
 	/** Shows the stored settings. */
 	open(): void;

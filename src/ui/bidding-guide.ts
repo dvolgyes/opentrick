@@ -10,11 +10,11 @@ import { button, el } from "./dom";
  * non-empty line is a paragraph. A call in square brackets, such as [1H], [3NT], [X], [XX] or [P], shows as a bid.
  */
 
-export type GuidePart =
+type GuidePart =
 	| { readonly kind: "text"; readonly text: string }
 	| { readonly kind: "bid"; readonly call: string };
 
-export interface GuideBlock {
+interface GuideBlock {
 	readonly kind: "title" | "section" | "item" | "paragraph";
 	readonly parts: readonly GuidePart[];
 }
@@ -190,7 +190,7 @@ async function guideNodes(
 	return nodes;
 }
 
-export interface GuidePanel {
+interface GuidePanel {
 	readonly element: HTMLElement;
 	/** Shows the guide of this scale; the same scale keeps the text and its scroll position. */
 	show(system: PointSystem): void;
@@ -226,7 +226,7 @@ export function guidePanel(t: Translate, locale: Locale): GuidePanel {
 	};
 }
 
-export interface GuideDialog {
+interface GuideDialog {
 	readonly element: HTMLDialogElement;
 	/** Shows the guide of this scale; the text loads when the dialog opens. */
 	open(system: PointSystem): void;

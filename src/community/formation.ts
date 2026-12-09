@@ -1,7 +1,7 @@
 import { isPlayerName, isSeat, SEATS, type Seat } from "../protocol";
 
 /** A party keeps its relative seating through every merge. IDs identify searches, not people. */
-export interface Member {
+interface Member {
 	readonly id: string;
 	readonly name: string;
 	readonly seat: Seat;
@@ -17,7 +17,7 @@ export interface Group {
 	readonly open?: OpenSeats;
 }
 
-export type SeatChoice = "bot" | "online" | "both";
+type SeatChoice = "bot" | "online" | "both";
 export type OpenSeats = Readonly<Partial<Record<Seat, SeatChoice>>>;
 
 export function validOpen(value: unknown): value is OpenSeats {
@@ -59,13 +59,6 @@ export interface Merge {
 
 export const MAX_WAIT_MS = 60 * 60 * 1000;
 
-export interface BotConsent {
-	readonly allow: boolean;
-	readonly waitMs: number;
-	/** Accumulated search time on this browser's monotonic clock. Never a remote wall-clock deadline. */
-	readonly waitedMs: number;
-}
-
 export function validId(value: unknown): value is string {
 	return typeof value === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(value);
 }
@@ -101,7 +94,7 @@ export function validGroup(group: Group): boolean {
 }
 
 /** Destination is independent of which host proposed first. Prefer moving fewer browsers. */
-export function destinationFirst(a: Group, b: Group): readonly [Group, Group] {
+function destinationFirst(a: Group, b: Group): readonly [Group, Group] {
 	return a.members.length > b.members.length ||
 		(a.members.length === b.members.length && a.id < b.id)
 		? [a, b]
@@ -247,27 +240,6 @@ export function validMerge(merge: Merge): boolean {
 				}) &&
 				members.length === merge.result.members.length,
 		)
-	);
-}
-
-export function botsReady(
-	members: readonly Member[],
-	consent: ReadonlyMap<string, BotConsent>,
-): boolean {
-	return (
-		members.length > 0 &&
-		members.length < 4 &&
-		members.every(({ id }) => {
-			const item = consent.get(id);
-			return (
-				item?.allow === true &&
-				Number.isFinite(item.waitMs) &&
-				item.waitMs >= 0 &&
-				item.waitMs <= MAX_WAIT_MS &&
-				Number.isFinite(item.waitedMs) &&
-				item.waitedMs >= item.waitMs
-			);
-		})
 	);
 }
 

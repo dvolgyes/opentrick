@@ -1,7 +1,7 @@
 import { RESUME_COALESCE_MS, RESUME_HIDDEN_MS } from "./limits";
 
 /** The browser objects whose events show a network change; the unit tests pass plain event targets. */
-export interface NetworkEventSources {
+interface NetworkEventSources {
 	readonly window: EventTarget;
 	readonly document: EventTarget & {
 		readonly visibilityState: DocumentVisibilityState;

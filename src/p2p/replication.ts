@@ -36,7 +36,7 @@ export type ReplicationEvent =
 	/** The host engine stored a player's report. */
 	| { readonly type: "reports" };
 
-export interface ReplicationDeps {
+interface ReplicationDeps {
 	readonly tableId: string;
 	/** This browser's client id for the table. */
 	readonly client: string;

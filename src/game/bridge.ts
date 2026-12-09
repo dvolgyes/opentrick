@@ -149,7 +149,7 @@ export interface UndoRequest extends UndoPosition {
 	readonly approved: readonly Seat[];
 }
 
-export interface ClaimRequest {
+interface ClaimRequest {
 	readonly id: string;
 	readonly board: number;
 	readonly requester: Seat;
@@ -159,7 +159,7 @@ export interface ClaimRequest {
 	readonly approved: readonly Seat[];
 }
 
-export interface AcceptedClaim {
+interface AcceptedClaim {
 	readonly id: string;
 	readonly board: number;
 	readonly requester: Seat;
@@ -167,7 +167,7 @@ export interface AcceptedClaim {
 	readonly result: BoardResult;
 }
 
-export interface ResetRequest {
+interface ResetRequest {
 	readonly id: string;
 	readonly requester: Seat;
 	readonly required: readonly Seat[];
@@ -323,7 +323,7 @@ function parseBidHistory(
 }
 
 /** Learned bots do not declare a guide system. */
-export const BOT_SYSTEM: PointSystem = "other";
+const BOT_SYSTEM: PointSystem = "other";
 
 /**
  * The system of each seat: bots use BOT_SYSTEM, whatever an earlier player of their seat sent, and a human seat uses

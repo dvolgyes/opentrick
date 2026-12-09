@@ -31,7 +31,7 @@ export interface Whisper {
 	readonly state: WhisperState;
 }
 
-export interface WhisperRoute {
+interface WhisperRoute {
 	/** The latest roster bindings that this page knows. */
 	bindings(): readonly Binding[];
 	/** Peers with an open data channel to this page. */

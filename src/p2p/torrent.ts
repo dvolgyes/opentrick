@@ -75,7 +75,7 @@ type TopicState = {
 };
 
 /** Tracker `index` of `count` trackers; the slots of the trackers count from `originMs`. */
-export type AnnounceSlot = {
+type AnnounceSlot = {
 	index: number;
 	count: number;
 	originMs: number;

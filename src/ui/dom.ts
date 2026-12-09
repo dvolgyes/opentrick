@@ -3,9 +3,9 @@
  * Event handlers are attached with addEventListener, never through attributes.
  */
 
-export type Child = Node | string;
+type Child = Node | string;
 
-export interface ElementOptions {
+interface ElementOptions {
 	readonly className?: string;
 	readonly attrs?: Readonly<Record<string, string>>;
 }

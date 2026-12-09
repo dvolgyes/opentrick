@@ -4,7 +4,7 @@ import { type Board, boardStatus } from "./engine";
 import type { Strain } from "./rules";
 
 /** One played card; `trick` counts from 1, and the current partial trick is included. */
-export interface VisiblePlayedCard {
+interface VisiblePlayedCard {
 	readonly seat: Seat;
 	readonly card: Card;
 	readonly trick: number;
@@ -25,12 +25,12 @@ export interface VisiblePlay {
 	readonly plays: readonly VisiblePlayedCard[];
 }
 
-export interface SuitLength {
+interface SuitLength {
 	readonly min: number;
 	readonly max: number;
 }
 
-export interface HiddenHand {
+interface HiddenHand {
 	readonly seat: Seat;
 	/** Cards not yet played. */
 	readonly remaining: number;
@@ -41,7 +41,7 @@ export interface HiddenHand {
 	readonly known: readonly Card[];
 }
 
-export interface CardKnowledge {
+interface CardKnowledge {
 	/** The cards that the hidden hands hold together, in display order. */
 	readonly unaccounted: Readonly<Record<Suit, readonly Card[]>>;
 	readonly hidden: readonly HiddenHand[];

@@ -6,7 +6,7 @@ export const OFFER_TTL_MS = 20_000;
 export const REFRESH_MS = 5_000;
 const MAX_ADVERTISEMENTS = 12;
 
-export interface Advertisement {
+interface Advertisement {
 	readonly k: "offer";
 	readonly member: string;
 	readonly groupId: string;

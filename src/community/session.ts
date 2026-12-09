@@ -93,7 +93,7 @@ interface Pending {
 	readonly since: number;
 }
 
-export interface SessionDeps {
+interface SessionDeps {
 	readonly store: Pick<Storage, "getItem" | "setItem">;
 	readonly open: OpenCommunity;
 	readonly now: () => number;
@@ -109,7 +109,7 @@ export interface SessionDeps {
 export const ROOM_PREFIX = "opentrick.community.room.";
 const TIMEOUT_MS = 25_000;
 
-export function parseStart(value: unknown): GameStart | undefined {
+function parseStart(value: unknown): GameStart | undefined {
 	if (!isObject(value) || !validId(value.id)) return undefined;
 	const group = parseGroup(value.group);
 	const config = parseRoomConfig(value.config);

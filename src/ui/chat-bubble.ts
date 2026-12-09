@@ -3,7 +3,7 @@ import type { Seat } from "../protocol";
 import type { ChatLine, Said } from "./chat-model";
 import { el } from "./dom";
 
-export interface AnnouncerOptions {
+interface AnnouncerOptions {
 	/** How long a message stays, read for each message so a changed setting applies at once. */
 	readonly durationMs: () => number;
 	/** The sender as the table names the seat. */

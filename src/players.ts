@@ -17,7 +17,7 @@ export function unnamedPlayer(name: string): boolean {
 	return name.trim() === "" || name.trim().toLowerCase() === "player";
 }
 
-export interface PlayerProfile {
+interface PlayerProfile {
 	readonly name: string;
 	readonly askOnEntry: boolean;
 	readonly rev: number;

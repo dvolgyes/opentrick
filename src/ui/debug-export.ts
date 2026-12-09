@@ -2,7 +2,7 @@ import type { BuildInfo } from "../build";
 import type { PlayerReport } from "../p2p/host-engine";
 import { type JsonObject, SEATS, type Seat } from "../protocol";
 
-export interface DebugInput {
+interface DebugInput {
 	/** `Date.now()` of the export. */
 	readonly exportedAt: number;
 	readonly build: BuildInfo;

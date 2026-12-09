@@ -15,7 +15,7 @@ const MAX_STUN_URLS = 8;
 const STUN_URL =
 	/^stuns?:(?:\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9.-]+)(?::(\d{1,5}))?$/;
 
-export type IceConfigResult =
+type IceConfigResult =
 	| { readonly ok: true; readonly urls: readonly string[] }
 	| { readonly ok: false; readonly error: string };
 

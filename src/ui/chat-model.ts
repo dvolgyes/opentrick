@@ -9,7 +9,7 @@ import type { PendingLine, PendingState } from "./model";
 
 export type { Whisper, WhisperState } from "../p2p/whisper";
 
-export type LineState = "delivered" | PendingState | "not-delivered";
+type LineState = "delivered" | PendingState | "not-delivered";
 
 export interface ChatLine {
 	readonly key: string;
@@ -120,7 +120,7 @@ function isUnread(line: ChatLine, seat: Seat, mark: ReadMark): boolean {
 	return line.whisper !== undefined && line.whisper > mark.whisper;
 }
 
-export interface Unread {
+interface Unread {
 	readonly count: number;
 	/** The newest unread line; its `to` says whether the badge takes the whisper sign. */
 	readonly latest?: ChatLine;
@@ -182,7 +182,7 @@ export interface Said {
 	readonly whisper: boolean;
 }
 
-export type TextSize = "short" | "medium" | "long";
+type TextSize = "short" | "medium" | "long";
 
 /** The type size step of a message on a tile: short text is set large. */
 export function textSize(text: string): TextSize {

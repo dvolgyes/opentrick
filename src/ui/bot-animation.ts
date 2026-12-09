@@ -2,7 +2,7 @@ import { BridgeRain } from "./bridge-rain";
 import { el } from "./dom";
 
 /** Off: no scene, or a frozen one that is not shown. Still: the frozen scene. Moving: the bot's turn. */
-export type BotAnimationState = "off" | "still" | "moving";
+type BotAnimationState = "off" | "still" | "moving";
 
 /** The animation of one bot tile, in place of the bot image. */
 export interface BotAnimation {

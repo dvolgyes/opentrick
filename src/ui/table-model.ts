@@ -198,7 +198,7 @@ export interface CardView {
 	readonly playable: boolean;
 }
 
-export interface SuitRow {
+interface SuitRow {
 	readonly suit: Suit;
 	readonly symbol: string;
 	readonly cards: readonly CardView[];
@@ -259,7 +259,7 @@ export interface RoundTripView {
 		| "pending";
 }
 
-export interface PlayedCard {
+interface PlayedCard {
 	readonly seat: Seat;
 	readonly position: Position;
 	readonly card: Card;
@@ -282,7 +282,7 @@ export interface CompletedTrickView extends TrickView {
 	readonly winnerName: string;
 }
 
-export interface AuctionView {
+interface AuctionView {
 	readonly seats: readonly Seat[];
 	/**
 	 * Rows of up to four cells in `seats` order. A seat before the dealer could not call, so its cell is a dash; the
@@ -302,16 +302,12 @@ export interface AuctionView {
 	readonly meanings: readonly (readonly (string | undefined)[])[];
 }
 
-export interface BidView {
+interface BidView {
 	readonly call: Call;
 	readonly text: string;
 }
 
-export type TableActionState =
-	| "sending"
-	| "pending"
-	| "not-accepted"
-	| "undone";
+type TableActionState = "sending" | "pending" | "not-accepted" | "undone";
 
 export interface TableActionLine {
 	readonly id: string;
@@ -320,7 +316,7 @@ export interface TableActionLine {
 	readonly reason?: string;
 }
 
-export interface ScoreRow {
+interface ScoreRow {
 	readonly number: number;
 	readonly contract: string;
 	readonly declarer: string;
@@ -329,7 +325,7 @@ export interface ScoreRow {
 	readonly ew: string;
 }
 
-export interface NextBoard {
+interface NextBoard {
 	readonly board: number;
 	readonly ready: boolean;
 }
@@ -353,7 +349,7 @@ export function autoDealBoard(
 	return nextBoard.board;
 }
 
-export interface ScoringView {
+interface ScoringView {
 	readonly contract:
 		| Pick<Contract, "level" | "strain" | "doubling">
 		| undefined;
@@ -378,7 +374,7 @@ export interface AuctionEndView {
 	readonly bothHands?: string;
 }
 
-export interface UndoPanelView {
+interface UndoPanelView {
 	readonly canRequest: boolean;
 	/** "Ask to undo your last bid?": the question that confirms a request before it is sent; empty while none can be. */
 	readonly question: string;
@@ -389,9 +385,9 @@ export interface UndoPanelView {
 }
 
 /** The most remaining tricks for which "Claim …" offers a button for each count. "Claim all" stays for more. */
-export const CLAIM_CHOICE_MAX = 5;
+const CLAIM_CHOICE_MAX = 5;
 
-export interface ClaimPanelView {
+interface ClaimPanelView {
 	readonly canRequest: boolean;
 	readonly maxTricks: number;
 	/** True during play when CLAIM_CHOICE_MAX tricks or fewer remain, so the table offers "Claim …". */
@@ -418,7 +414,7 @@ export interface ContractHeader {
 }
 
 /** The vulnerability of one side, as a line of text. */
-export interface VulnerabilityLine {
+interface VulnerabilityLine {
 	readonly side: "ns" | "ew";
 	/** With the side, for example "E-W vulnerable". */
 	readonly text: string;
@@ -476,7 +472,7 @@ export interface TableView {
 }
 
 /** One side's record over the boards played so far. A board is won by the side that scored on it. */
-export interface SideStats {
+interface SideStats {
 	readonly won: number;
 	readonly lost: number;
 	readonly total: number;

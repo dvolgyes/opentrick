@@ -195,7 +195,7 @@ export interface CallMeaning {
 	readonly shape: Shape;
 }
 
-export interface GuideCall {
+interface GuideCall {
 	readonly call: Call;
 	readonly meaning: CallMeaning;
 }

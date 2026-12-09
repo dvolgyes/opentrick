@@ -40,7 +40,7 @@ export interface HostBotSettings extends Partial<BotTiming> {
 }
 
 /** The bots' table talk, which runs while the runner runs. */
-export interface Talk {
+interface Talk {
 	start(): void;
 	stop(): void;
 }

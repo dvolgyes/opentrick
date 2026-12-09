@@ -26,7 +26,7 @@ export const POINT_SYSTEMS = [
 export type PointSystem = (typeof POINT_SYSTEMS)[number];
 
 /** `total` is `raw` plus `correction`. */
-export interface HandPoints {
+interface HandPoints {
 	readonly total: number;
 	readonly raw: number;
 	readonly correction: number;

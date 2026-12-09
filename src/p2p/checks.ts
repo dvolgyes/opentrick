@@ -13,7 +13,7 @@ export type PeerCheck =
 	| { readonly state: "ready"; readonly rttMs: number }
 	| { readonly state: "failed" };
 
-export interface CheckDeps {
+interface CheckDeps {
 	readonly ping: (peer: string, message: Ping) => void;
 	readonly clock: Clock;
 	/** A random nonce of 8–32 characters from [A-Za-z0-9_-]. */
@@ -103,7 +103,7 @@ export class ConnectionChecks {
 }
 
 /** ICE candidate types (RFC 8445 §5.1.1.1); never an address. */
-export type CandidateType = "host" | "srflx" | "prflx" | "relay" | "unknown";
+type CandidateType = "host" | "srflx" | "prflx" | "relay" | "unknown";
 
 export interface PathTypes {
 	readonly local: CandidateType;

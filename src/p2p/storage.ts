@@ -27,7 +27,7 @@ export type StorageCode =
 	/** The browser refused the operation, for example a full quota or a closed database. */
 	| "storage";
 
-export interface StorageFailure {
+interface StorageFailure {
 	readonly ok: false;
 	readonly code: StorageCode;
 	readonly detail: string;
@@ -307,7 +307,7 @@ const OUTBOX = "outbox";
 const TOMBSTONES = "tombstones";
 
 /** The IndexedDB globals, passed in so tests can use an in-memory implementation. */
-export interface IndexedDbApi {
+interface IndexedDbApi {
 	readonly factory: IDBFactory;
 	readonly keyRange: Pick<typeof IDBKeyRange, "bound">;
 }

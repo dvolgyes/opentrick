@@ -65,7 +65,7 @@ export interface LinkOptions {
 	onState(): void;
 }
 
-export interface CallMeshDeps {
+interface CallMeshDeps {
 	readonly openSignaling: OpenCallSignaling;
 	readonly createLink: (options: LinkOptions) => CallLink;
 	/** A new call session ID (`crypto.randomUUID()`). */

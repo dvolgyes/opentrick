@@ -10,7 +10,7 @@ import type { Seat } from "../protocol";
  * Asks the local bidder in this browser for the call that the bot would make for the viewer. The bidder sees only the
  * viewer's own hand and the public auction, as a bot at the table does.
  */
-export interface BotBidHint {
+interface BotBidHint {
 	/**
 	 * A new position, or a new policy, clears the shown call and starts a new request; the previous request stops.
 	 * The same position keeps the running request or its result. Undefined: no call to show.

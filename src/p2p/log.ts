@@ -32,7 +32,7 @@ export interface LogChange {
 }
 
 /** Builds a commit from the current table record (null before the first commit), or null to write nothing. */
-export type Build = (table: TableRecord | null, log: LocalLog) => Commit | null;
+type Build = (table: TableRecord | null, log: LocalLog) => Commit | null;
 
 const NO_SEATS: readonly SeatHolder[] = SEATS.map((seat) => ({
 	seat,
@@ -190,7 +190,7 @@ export async function openLog(
 	return { ok: true, value: { log, outbox: replica?.outbox ?? [] } };
 }
 
-export function betterAuthority(a: Authority, b: Authority | null): Authority {
+function betterAuthority(a: Authority, b: Authority | null): Authority {
 	return b === null || compareAuthority(a, b) >= 0 ? a : b;
 }
 

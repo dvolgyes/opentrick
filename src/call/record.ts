@@ -33,7 +33,7 @@ export interface StoredCallRecord extends CallRecord {
 
 export type CallRecords = Partial<Record<Seat, StoredCallRecord>>;
 
-export type CallRecordResult =
+type CallRecordResult =
 	| {
 			readonly ok: true;
 			readonly record: StoredCallRecord;
@@ -76,7 +76,7 @@ export function callRecordPayload(
 	};
 }
 
-export function parseCallRecord(value: unknown): CallRecord | undefined {
+function parseCallRecord(value: unknown): CallRecord | undefined {
 	if (!isObject(value) || !isVersion(value.version)) return undefined;
 	const prefs = parsePrefs(value.prefs);
 	const { form } = value;

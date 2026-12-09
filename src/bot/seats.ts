@@ -1,7 +1,7 @@
 import { deriveHolder } from "../p2p/keys";
 import { isBotName, type RoomConfig, SEATS, type Seat } from "../protocol";
 
-export interface BotSeatClaim {
+interface BotSeatClaim {
 	readonly seat: Seat;
 	readonly holder: string;
 	readonly id: string;

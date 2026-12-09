@@ -203,7 +203,7 @@ export const RANGES = {
 } as const satisfies Readonly<Record<RuleSystem, Ranges>>;
 
 /** A suit is good with at least `count` of the `honours`, for example two of A K Q. */
-export interface HonourTest {
+interface HonourTest {
 	readonly honours: string;
 	readonly count: number;
 }
