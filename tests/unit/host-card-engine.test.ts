@@ -59,7 +59,6 @@ beforeEach(() =>
 	}),
 );
 afterEach(() => {
-	vi.unstubAllGlobals();
 	vi.useRealTimers();
 });
 
@@ -111,17 +110,12 @@ describe("host card engine integration", () => {
 		expect(onError).not.toHaveBeenCalled();
 		runner.stop();
 	});
-	it("plays locally without loading prompts or calling OpenRouter", async () => {
-		const network = vi.fn(() => {
-			throw new Error("card play attempted a model request");
-		});
-		vi.stubGlobal("fetch", network);
+	it("asks the local chooser once with the default budget, and stops it with the runner", async () => {
 		const chooser = { choose: vi.fn(async () => ANALYSIS), stop: vi.fn() };
 		const { runner, sendBot, onError } = host(chooser);
 		await runner.start();
 		await vi.advanceTimersByTimeAsync(5000);
 		expect(sendBot).toHaveBeenCalledOnce();
-		expect(network).not.toHaveBeenCalled();
 		expect(onError).not.toHaveBeenCalled();
 		expect(chooser.choose.mock.calls).toHaveLength(1);
 		expect(chooser.choose).toHaveBeenCalledWith(

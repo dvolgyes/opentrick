@@ -94,8 +94,8 @@ Unit checks compare all 38 logits for both policies across 12 positions with ind
 The absolute tolerance is 0.0001, and the selected legal calls and encoded active features agree.
 These fixtures check numerical fidelity, not bidding quality.
 Other checks cover hidden-hand invariance, invalid models and hands, auction encoding, room-link round trips, legal output enforcement, cancellation, and deadlines.
-Production-build Chrome tests complete an auction and all 52 card plays with each policy while blocking and counting OpenRouter requests.
-They also check hosting below a path and a previously saved API key.
+Production-build Chrome tests complete an auction and all 52 card plays with each policy.
+They also check hosting below a path.
 
 The [paired bidding run](benchmarks/bidding.jsonl) uses 16 fresh seeded deals with the dealer/vulnerability cycle.
 Each deal is bid twice, with SL and RL/FSP partnerships exchanging the North–South and East–West orientations.

@@ -20,7 +20,7 @@ const GAME_DATA: Record<string, string> = {
 const PREFERENCES: Record<string, string> = {
 	"opentrick.locale": "de",
 	"opentrick.player-name": "Anna",
-	"opentrick.settings.theme": "dark",
+	"opentrick.settings.scheme": "dark",
 	"opentrick.community.wait-minutes": "5",
 };
 

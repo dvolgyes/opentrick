@@ -20,7 +20,7 @@ const LONG_SIDE_SUITS = dealOf({
 async function playToResult(page: Page) {
 	await fixDeal(page, LONG_SIDE_SUITS);
 	await page.addInitScript(() => {
-		localStorage.setItem("opentrick.settings.play-time-ms", "50");
+		localStorage.setItem("opentrick.settings.play-time-ms", "1000");
 		localStorage.setItem("opentrick.settings.bot-card-delay-ms", "0");
 		localStorage.setItem("opentrick.settings.bot-bid-delay-ms", "0");
 		localStorage.setItem("opentrick.settings.auction-pause-ms", "0");

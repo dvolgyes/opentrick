@@ -671,36 +671,6 @@ test("the desktop right panel has the paper texture in the light appearance unti
 	await expect.poll(() => panelGrain(page)).toBeGreaterThan(1);
 });
 
-test("earlier middle texture choices keep the same appearance", async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		localStorage.setItem("opentrick.settings.baize-strength", "normal");
-		localStorage.setItem("opentrick.settings.paper-strength", "visible");
-	});
-	await openTable(page);
-	await expect(page.locator("html")).toHaveAttribute(
-		"data-baize-strength",
-		"medium",
-	);
-	await expect(page.locator("html")).toHaveAttribute(
-		"data-paper-strength",
-		"medium",
-	);
-	const dialog = await openSettings(page);
-	for (const group of ["Board texture", "Card texture"])
-		await expect(
-			dialog.getByRole("group", { name: group }).getByRole("slider"),
-		).toHaveAttribute("aria-valuetext", "Medium");
-	await dialog.getByRole("button", { name: "Save settings" }).click();
-	expect(
-		await page.evaluate(() => [
-			localStorage.getItem("opentrick.settings.baize-strength"),
-			localStorage.getItem("opentrick.settings.paper-strength"),
-		]),
-	).toEqual(["medium", "medium"]);
-});
-
 test("suit colours offer nine previews, apply on Save, and survive reload", async ({
 	page,
 }) => {

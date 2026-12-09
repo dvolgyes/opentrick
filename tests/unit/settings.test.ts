@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BOT_SETUP } from "../../src/protocol";
-import { discardLegacyBotSettings } from "../../src/ui/legacy-bot-settings";
 import {
 	BAIZE_STRENGTHS,
 	DEFAULT_SETTINGS,
@@ -450,18 +448,6 @@ describe("player settings", () => {
 		).toThrow("unknown board texture strength");
 	});
 
-	it("preserves the earlier middle texture settings", () => {
-		const storage = memoryStorage();
-		storage.setItem("opentrick.settings.baize-strength", "normal");
-		storage.setItem("opentrick.settings.paper-strength", "visible");
-		const settings = readSettings(storage);
-		expect(settings.baizeStrength).toBe("medium");
-		expect(settings.paperStrength).toBe("medium");
-		writeSettings(storage, settings);
-		expect(storage.getItem("opentrick.settings.baize-strength")).toBe("medium");
-		expect(storage.getItem("opentrick.settings.paper-strength")).toBe("medium");
-	});
-
 	it.each(["S", "M", "L", "XL", "XXL", "XXXL"] as const)(
 		"persists suit and rank font size %s",
 		(suitFontSize) => {
@@ -486,52 +472,32 @@ describe("player settings", () => {
 		).toThrow("unknown suit colour scheme");
 	});
 
-	it("ignores the earlier flat theme, and removes it on the next save", () => {
-		const storage = memoryStorage();
-		for (const earlier of ["light", "warm", "solarized", "dark", "auto"]) {
-			storage.setItem("opentrick.settings.theme", earlier);
-			expect(readSettings(storage)).toMatchObject({
-				theme: "selenized",
-				scheme: "light",
-			});
-		}
-		writeSettings(storage, DEFAULT_SETTINGS);
-		expect(storage.getItem("opentrick.settings.theme")).toBeNull();
-		expect(storage.getItem("opentrick.settings.theme-style")).toBe("selenized");
-		expect(storage.getItem("opentrick.settings.scheme")).toBe("light");
-	});
-
-	it("reads the earlier choice of no points as the default bidding system without card points", () => {
-		const storage = memoryStorage();
-		storage.setItem("opentrick.settings.points", "none");
-		expect(readSettings(storage)).toMatchObject({
-			pointSystem: "hcp-corrected",
-			cardPoints: false,
-		});
-		storage.setItem("opentrick.settings.card-points", "1");
-		expect(readSettings(storage).cardPoints).toBe(true);
-	});
-
 	it("throws when the browser cannot store settings", () => {
 		expect(() => writeSettings(undefined, DEFAULT_SETTINGS)).toThrow(
 			"local storage is not available",
 		);
 	});
-	it("accepts zero delays, normalizes older fractional seconds, and rejects invalid writes", () => {
+	it("accepts zero and whole seconds as delays, and rejects other stored values and writes", () => {
 		const storage = memoryStorage();
 		for (const [field, key, fallback] of [
 			["botCardDelayMs", "bot-card-delay-ms", 1000],
 			["botBidDelayMs", "bot-bid-delay-ms", 3000],
 			["auctionPauseMs", "auction-pause-ms", 5000],
 		] as const) {
-			for (const value of ["", "-1", "60001", "NaN", "Infinity", "1000.5"]) {
+			for (const value of [
+				"",
+				"-1",
+				"60001",
+				"NaN",
+				"Infinity",
+				"1000.5",
+				"1500",
+			]) {
 				storage.setItem(`opentrick.settings.${key}`, value);
 				expect(readSettings(storage)[field]).toBe(fallback);
 			}
 			storage.setItem(`opentrick.settings.${key}`, "0");
 			expect(readSettings(storage)[field]).toBe(0);
-			storage.setItem(`opentrick.settings.${key}`, "1500");
-			expect(readSettings(storage)[field]).toBe(2000);
 			storage.setItem(`opentrick.settings.${key}`, "60000");
 			expect(readSettings(storage)[field]).toBe(60000);
 			storage.clear();
@@ -555,19 +521,16 @@ describe("player settings", () => {
 			"Infinity",
 			"60001",
 			"0.5",
+			"150",
+			"1500",
 			"garbage",
 		]) {
 			storage.setItem("opentrick.settings.play-time-ms", value);
 			expect(readSettings(storage).playTimeMs).toBe(5000);
 		}
-		for (const [value, expected] of [
-			["150", 1000],
-			["1500", 2000],
-			["5000", 5000],
-			["60000", 60000],
-		] as const) {
+		for (const value of ["1000", "6000", "60000"]) {
 			storage.setItem("opentrick.settings.play-time-ms", value);
-			expect(readSettings(storage).playTimeMs).toBe(expected);
+			expect(readSettings(storage).playTimeMs).toBe(Number(value));
 		}
 		storage.clear();
 		for (const value of [0, 999, 1500, 60001]) {
@@ -576,35 +539,5 @@ describe("player settings", () => {
 			).toThrow();
 			expect(storage.length).toBe(0);
 		}
-	});
-});
-
-describe("local bot migration", () => {
-	it("allows a guest to continue when browser storage is denied", () => {
-		const storage = memoryStorage();
-		storage.removeItem = () => {
-			throw new Error("storage denied");
-		};
-		expect(discardLegacyBotSettings(storage)).toBe(false);
-	});
-	it("defaults to the WBridge5 imitation and discards retired credentials without changing display choices", () => {
-		const storage = memoryStorage();
-		storage.setItem("opentrick.openrouter-api-key", "obsolete-test-key");
-		storage.setItem("opentrick.openrouter-spend-usd", "2");
-		storage.setItem("opentrick.settings.custom-model", "retired/model");
-		storage.setItem("opentrick.settings.model-order", "retired/model");
-		storage.setItem("opentrick.settings.theme-style", "solarized");
-		storage.setItem("opentrick.settings.scheme", "dark");
-		storage.setItem("opentrick.settings.play-time-ms", "250");
-		const before = readSettings(storage);
-		discardLegacyBotSettings(storage);
-		expect(storage.length).toBe(3);
-		expect(readSettings(storage)).toEqual(before);
-		expect(readSettings(storage)).toMatchObject({
-			theme: "solarized",
-			scheme: "dark",
-			playTimeMs: 1000,
-		});
-		expect(DEFAULT_BOT_SETUP).toEqual({ seats: [], bidder: "sl" });
 	});
 });

@@ -91,40 +91,6 @@ test("all four timing controls validate, save, and survive reload", async ({
 	);
 });
 
-test("older fractional settings appear and save as whole seconds", async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		if (sessionStorage.getItem("legacy-times-seeded")) return;
-		localStorage.setItem("opentrick.settings.bot-card-delay-ms", "1250");
-		localStorage.setItem("opentrick.settings.bot-bid-delay-ms", "1500");
-		localStorage.setItem("opentrick.settings.auction-pause-ms", "3500");
-		localStorage.setItem("opentrick.settings.play-time-ms", "150");
-		sessionStorage.setItem("legacy-times-seeded", "1");
-	});
-	await page.goto("/solo");
-	const dialog = await settings(page);
-	for (const [label, expected] of [
-		["Minimum card time (seconds)", "1"],
-		["Minimum bid time (seconds)", "2"],
-		["Pause after auction (seconds)", "4"],
-		["Card thinking budget (seconds)", "1"],
-	] as const)
-		await expect(dialog.getByLabel(label)).toHaveValue(expected);
-	await dialog.getByRole("button", { name: "Save settings" }).click();
-	await expect(dialog).toBeHidden();
-	expect(
-		await page.evaluate(() =>
-			[
-				"bot-card-delay-ms",
-				"bot-bid-delay-ms",
-				"auction-pause-ms",
-				"play-time-ms",
-			].map((key) => localStorage.getItem(`opentrick.settings.${key}`)),
-		),
-	).toEqual(["1000", "2000", "4000", "1000"]);
-});
-
 interface Moment {
 	at: number;
 	phase: string;

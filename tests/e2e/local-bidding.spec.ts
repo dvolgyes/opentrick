@@ -1,29 +1,27 @@
 import { expect, test } from "@playwright/test";
 import { makeCall } from "./room";
 
-test("new tables default to the local WBridge5 imitation with no remote model controls", async ({
-	page,
-}) => {
+test("new tables default to the local WBridge5 imitation", async ({ page }) => {
 	await page.goto("/");
 	await expect(page.locator('select[name="bot-bidder"]')).toHaveValue("sl");
-	await expect(page.locator('input[name="openrouter-key"]')).toHaveCount(0);
-	await expect(page.locator(".model-priority-list")).toHaveCount(0);
-	await expect(page.locator('input[name="bot-retries"]')).toHaveCount(0);
 });
 
 for (const policy of ["sl", "rl-fsp"] as const)
-	test(`local ${policy} bidding and card play finish a board without an API key`, async ({
+	test(`local ${policy} bidding and card play finish a board`, async ({
 		page,
 	}) => {
 		test.setTimeout(150_000);
-		let apiRequests = 0;
 		await page.addInitScript(() => {
 			localStorage.setItem("opentrick.settings.card-play-animation", "0");
 			localStorage.setItem("opentrick.settings.trick-animation", "0");
-		});
-		await page.route("https://openrouter.ai/**", async (route) => {
-			apiRequests++;
-			await route.abort();
+			localStorage.setItem("opentrick.settings.play-time-ms", "1000");
+			for (const key of [
+				"bot-card-delay-ms",
+				"bot-bid-delay-ms",
+				"auction-pause-ms",
+				"trick-display-ms",
+			])
+				localStorage.setItem(`opentrick.settings.${key}`, "0");
 		});
 		await page.goto("/");
 		await page.locator(".create-options summary").click();
@@ -63,14 +61,10 @@ for (const policy of ["sl", "rl-fsp"] as const)
 				{ timeout: 120_000 },
 			)
 			.toBe(true);
-		expect(apiRequests).toBe(0);
 		await expect(page.getByTestId("bot-status")).toContainText("Local BRL");
 	});
 
-test("a local bidder works below a URL path and ignores a saved OpenRouter key", async ({
-	page,
-	baseURL,
-}) => {
+test("a local bidder works below a URL path", async ({ page, baseURL }) => {
 	if (!baseURL) throw new Error("baseURL is not configured");
 	const origin = new URL(baseURL).origin;
 	await page.route(`${origin}/**`, async (route) => {
@@ -81,14 +75,6 @@ test("a local bidder works below a URL path and ignores a saved OpenRouter key",
 		}
 		url.pathname = url.pathname.slice("/opentrick".length);
 		await route.fulfill({ response: await route.fetch({ url: url.href }) });
-	});
-	await page.addInitScript(() =>
-		localStorage.setItem("opentrick.openrouter-api-key", "unused-test-key"),
-	);
-	let apiRequests = 0;
-	await page.route("https://openrouter.ai/**", async (route) => {
-		apiRequests++;
-		await route.abort();
 	});
 	await page.goto("/opentrick/?r=sl");
 	// A solo game: the host plays South and deals board 1, so the West bot bids after the host's pass.
@@ -101,5 +87,4 @@ test("a local bidder works below a URL path and ignores a saved OpenRouter key",
 			page.locator("[data-phase]").getAttribute("data-at").then(Number),
 		)
 		.toBeGreaterThan(1);
-	expect(apiRequests).toBe(0);
 });

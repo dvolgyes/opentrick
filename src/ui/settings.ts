@@ -254,19 +254,14 @@ function isChatDisplayMs(value: number): boolean {
 	);
 }
 
-/** Existing preferences may contain fractions of a second; show and use the nearest allowed second. */
-function wholeSeconds(milliseconds: number, minimum: number): number {
-	return Math.max(minimum, Math.round(milliseconds / 1000) * 1000);
+function wholeSeconds(milliseconds: number): boolean {
+	return milliseconds % 1000 === 0;
 }
 
 /** Stored text is untrusted: each value that is not a valid choice reads as its default. */
 export function readSettings(storage: MaybeStorage): Settings {
 	const read = (name: string): string | null | undefined =>
 		storage?.getItem(PREFIX + name);
-	// An earlier version stored "none" for no points: no system preference, so the default system without card points.
-	const storedPoints = read("points");
-	const storedBaize = read("baize-strength");
-	const storedPaper = read("paper-strength");
 	const playTimeText = read("play-time-ms");
 	const storedPlayTime = playTimeText?.trim() ? Number(playTimeText) : NaN;
 	const trickDisplayText = read("trick-display-ms");
@@ -286,7 +281,10 @@ export function readSettings(storage: MaybeStorage): Settings {
 			const fallback = DEFAULT_BOT_TIMING[field as keyof BotTiming];
 			const text = read(name);
 			const value = text?.trim() ? Number(text) : NaN;
-			return [field, isBotTimingMs(value) ? wholeSeconds(value, 0) : fallback];
+			return [
+				field,
+				isBotTimingMs(value) && wholeSeconds(value) ? value : fallback,
+			];
 		}),
 	) as unknown as BotTiming;
 	const flags = Object.fromEntries(
@@ -298,9 +296,10 @@ export function readSettings(storage: MaybeStorage): Settings {
 	return {
 		...timing,
 		bidder: readChoice(read("bidder"), LOCAL_BIDDERS, DEFAULT_SETTINGS.bidder),
-		playTimeMs: isPlayTimeMs(storedPlayTime)
-			? wholeSeconds(storedPlayTime, 1000)
-			: DEFAULT_PLAY_TIME_MS,
+		playTimeMs:
+			isPlayTimeMs(storedPlayTime) && wholeSeconds(storedPlayTime)
+				? storedPlayTime
+				: DEFAULT_PLAY_TIME_MS,
 		cardPlayDurationMs: readInteger(
 			read("card-play-duration-ms"),
 			DEFAULT_SETTINGS.cardPlayDurationMs,
@@ -322,9 +321,10 @@ export function readSettings(storage: MaybeStorage): Settings {
 			DEFAULT_SETTINGS.cardPlayCenterPercent,
 			100,
 		),
-		trickDisplayMs: isBotTimingMs(storedTrickDisplay)
-			? wholeSeconds(storedTrickDisplay, 0)
-			: DEFAULT_SETTINGS.trickDisplayMs,
+		trickDisplayMs:
+			isBotTimingMs(storedTrickDisplay) && wholeSeconds(storedTrickDisplay)
+				? storedTrickDisplay
+				: DEFAULT_SETTINGS.trickDisplayMs,
 		trickWinnerPauseMs:
 			isBotTimingMs(storedTrickWinnerPause) &&
 			storedTrickWinnerPause <= 5000 &&
@@ -335,15 +335,11 @@ export function readSettings(storage: MaybeStorage): Settings {
 			? storedChatDisplay
 			: DEFAULT_SETTINGS.chatDisplayMs,
 		pointSystem: readChoice(
-			storedPoints,
+			read("points"),
 			POINT_SYSTEMS,
 			DEFAULT_SETTINGS.pointSystem,
 		),
-		cardPoints: readFlag(
-			read("card-points"),
-			storedPoints !== "none" && DEFAULT_SETTINGS.cardPoints,
-		),
-		// The earlier "theme" name held a flat theme, such as "dark"; it is not read, so the choice starts again.
+		cardPoints: readFlag(read("card-points"), DEFAULT_SETTINGS.cardPoints),
 		theme: readChoice(read("theme-style"), THEMES, DEFAULT_SETTINGS.theme),
 		scheme: readChoice(read("scheme"), SCHEMES, DEFAULT_SETTINGS.scheme),
 		suitFontSize: readChoice(
@@ -357,12 +353,12 @@ export function readSettings(storage: MaybeStorage): Settings {
 			DEFAULT_SETTINGS.suitColors,
 		),
 		baizeStrength: readChoice(
-			storedBaize === "normal" ? "medium" : storedBaize,
+			read("baize-strength"),
 			BAIZE_STRENGTHS,
 			DEFAULT_SETTINGS.baizeStrength,
 		),
 		paperStrength: readChoice(
-			storedPaper === "visible" ? "medium" : storedPaper,
+			read("paper-strength"),
 			PAPER_STRENGTHS,
 			DEFAULT_SETTINGS.paperStrength,
 		),
@@ -489,7 +485,6 @@ export function writeSettings(storage: MaybeStorage, settings: Settings): void {
 	write("paper-strength", settings.paperStrength);
 	write("shadow-strength", settings.shadowStrength);
 	write("video-quality", settings.videoQuality);
-	storage.removeItem(`${PREFIX}theme`);
 	for (const [field, name] of Object.entries(FLAGS))
 		write(name, settings[field as keyof typeof FLAGS] ? "1" : "0");
 	write("bidder", settings.bidder);

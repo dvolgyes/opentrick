@@ -83,8 +83,8 @@ The unit checks cover hidden-information invariance, unseen-card conservation, e
 DDS results are also compared with independent exhaustive minimax on two-trick endings in every strain and each partial-trick length.
 The browser tests play a complete board in a real Chrome worker while a page timer continues, then abort and restart the worker.
 They separately test the real five-second default on an ending with more than 96 samples.
-Routine full-board UI tests use the supported 150 ms preference to keep them bounded; these test integration and legality, rather than playing strength.
-The production-build end-to-end test plays two consecutive boards, checks 104 local card decisions, and asserts that no card-play request reaches OpenRouter.
+Routine full-board UI tests use the shortest supported budget, one second, to keep them bounded; these test integration and legality, rather than playing strength.
+The production-build end-to-end test plays two consecutive boards and checks 104 local card decisions.
 
 Run the fully local visible demo at `http://localhost:5178`:
 

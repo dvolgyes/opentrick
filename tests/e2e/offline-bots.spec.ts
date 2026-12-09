@@ -8,7 +8,7 @@ test("bots can bid and start playing after the app server disconnects", async ({
 	await page.addInitScript(() => {
 		localStorage.setItem("opentrick.settings.bot-bid-delay-ms", "1000");
 		localStorage.setItem("opentrick.settings.auction-pause-ms", "0");
-		localStorage.setItem("opentrick.settings.play-time-ms", "150");
+		localStorage.setItem("opentrick.settings.play-time-ms", "1000");
 		localStorage.setItem("opentrick.settings.card-play-animation", "0");
 		localStorage.setItem("opentrick.settings.trick-animation", "0");
 	});
