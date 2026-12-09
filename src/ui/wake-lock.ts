@@ -31,13 +31,12 @@ export const screenWakeLock: WakeLockPort = {
 };
 
 /**
- * Keeps the screen of a phone or tablet on while it is active, so the device does not sleep and drop the connection. The
- * browser releases the lock when the page is hidden, so the policy asks again when it is shown. After a refusal it waits
- * for the next time the page is shown or the policy becomes active, so a render does not ask again.
+ * Keeps the screen of a phone or tablet on, so the device does not sleep and drop the connection. The browser releases
+ * the lock when the page is hidden, so the page calls `keep` again when it is shown. A refused lock is not asked for
+ * again until the next call.
  */
 export class WakeLockPolicy {
 	readonly #port: WakeLockPort;
-	#active = false;
 	#lock: WakeLockHandle | undefined;
 	#pending = false;
 
@@ -45,31 +44,14 @@ export class WakeLockPolicy {
 		this.#port = port;
 	}
 
-	/** Active: the page must keep the screen on. */
-	update(active: boolean): void {
-		if (active === this.#active) return;
-		this.#active = active;
-		if (active) this.#acquire();
-		else {
-			this.#lock?.release();
-			this.#lock = undefined;
-		}
-	}
-
-	/** Call when the page becomes visible again. */
-	pageShown(): void {
-		if (this.#active) this.#acquire();
-	}
-
-	#acquire(): void {
+	/** Asks for the lock, unless the page is hidden, holds the lock, or waits for an answer. */
+	keep(): void {
 		if (this.#pending || !this.#port.visible()) return;
 		if (this.#lock !== undefined && !this.#lock.released()) return;
 		this.#pending = true;
 		void this.#port.request().then((lock) => {
 			this.#pending = false;
-			if (lock === undefined) return;
-			if (this.#active) this.#lock = lock;
-			else lock.release();
+			if (lock !== undefined) this.#lock = lock;
 		});
 	}
 }

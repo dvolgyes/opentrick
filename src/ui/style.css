@@ -7041,7 +7041,7 @@ html:has(
 			[data-phase="complete"]
 		)
 ) {
-	font-size: min(var(--compact-width-font-size, 4.444444vw), 2dvh, 3.2vw);
+	font-size: min(4.444444vw, 2dvh, 3.2vw);
 }
 
 body:has(

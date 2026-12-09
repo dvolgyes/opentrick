@@ -37,8 +37,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): void {
 	if (base) base.href = siteLocation(location.pathname).root;
 	// Every page keeps the screen on: a phone that sleeps stops the page, and then the other players cannot reach it.
 	const wakeLock = new WakeLockPolicy(screenWakeLock);
-	wakeLock.update(true);
-	document.addEventListener("visibilitychange", () => wakeLock.pageShown());
+	wakeLock.keep();
+	document.addEventListener("visibilitychange", () => wakeLock.keep());
 	const corner = languageControl(deps);
 	let dispose: Dispose | undefined;
 	const leave = (page: "create" | "home"): void => {

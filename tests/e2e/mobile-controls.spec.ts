@@ -69,11 +69,9 @@ test("mobile keeps settings at the top and the remaining actions fill their row"
 				.locator(".mobile-auction-topbar")
 				.getByRole("button", { name: "Settings", exact: true }),
 		).toBeVisible({ timeout: 1500 });
-		for (const name of ["Reload", "Pause bots", "Resume bots"])
-			await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
-				0,
-				{ timeout: 1500 },
-			);
+		await expect(
+			page.getByRole("button", { name: "Reload", exact: true }),
+		).toHaveCount(0, { timeout: 1500 });
 		await expect(page.getByTestId("bot-status")).toContainText("Running");
 		await expect(page.getByTestId("bot-status")).toBeHidden();
 		await expect(
@@ -211,29 +209,6 @@ test("mobile undo confirms and takes back the declarer's last card", async ({
 	} finally {
 		await player.close();
 	}
-});
-
-test("desktop removes the date and routine reload and pause controls", async ({
-	page,
-}) => {
-	await mockBotBidding(page, () => "P");
-	await page.goto("/solo");
-	await expect(page.getByTestId("table")).toHaveAttribute("data-board", "1");
-	await expect(
-		page.locator(".room-header-controls").getByTestId("build-version"),
-	).toBeHidden({ timeout: 1500 });
-	for (const name of ["Reload", "Pause bots", "Resume bots"])
-		await expect(page.getByRole("button", { name, exact: true })).toHaveCount(
-			0,
-			{ timeout: 1500 },
-		);
-	await expect(
-		page.getByRole("button", { name: "Settings", exact: true }),
-	).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Exit", exact: true }),
-	).toBeVisible();
-	await expect(page.getByTestId("bot-status")).toBeHidden();
 });
 
 test("a phone can retry bots left paused by an earlier version", async ({
@@ -495,9 +470,6 @@ test("on a phone the host finds each top-bar button once and changes display set
 		await page
 			.getByTestId("create")
 			.evaluate((button) => (button as HTMLButtonElement).click());
-		await expect(page.getByRole("button", { name: "Pause bots" })).toHaveCount(
-			0,
-		);
 		await expectBotControlsInOneRow(page);
 		await page.setViewportSize({ width: 320, height: 800 });
 		await expectBotControlsInOneRow(page);
@@ -517,9 +489,6 @@ test("on a phone the host finds each top-bar button once and changes display set
 		await expect(page.locator(".bridge-table")).toHaveAttribute(
 			"data-phase",
 			"auction",
-		);
-		await expect(page.getByRole("button", { name: "Resume bots" })).toHaveCount(
-			0,
 		);
 		await expectBotControlsInOneRow(page);
 		// During the auction the top bar holds Settings, Exit and Invite.

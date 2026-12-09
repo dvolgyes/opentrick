@@ -46,14 +46,6 @@ test("compact auction fits the visible width and centers its width cap", async (
 					</div>
 				</section>
 			</main>`;
-		const updateWidthScale = (): void => {
-			document.documentElement.style.setProperty(
-				"--compact-width-font-size",
-				`${document.body.clientWidth * 0.044444444}px`,
-			);
-		};
-		updateWidthScale();
-		new ResizeObserver(updateWidthScale).observe(document.body);
 	});
 
 	const narrow = await page.evaluate(() => {

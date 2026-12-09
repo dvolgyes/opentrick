@@ -104,8 +104,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Check the bidding engine.": "Prüfe das Bietprogramm.",
 		"Autoplay uses the local bridge engine.":
 			"Autoplay verwendet das lokale Bridgeprogramm.",
-		"The local bot failed. Resume bots to try again.":
-			"Der lokale Bot ist fehlgeschlagen. Setze die Bots fort, um es erneut zu versuchen.",
 		"Three-card support is not required.":
 			"Drei Karten zur Unterstützung sind nicht erforderlich.",
 		"at most {max} {suit} after the transfer was doubled":
@@ -610,8 +608,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Accept claim": "Beanspruchung annehmen",
 		"Reject claim": "Beanspruchung ablehnen",
 		"Opponents'": "Gegner",
-		"Pause bots": "Bots pausieren",
-		"Resume bots": "Bots fortsetzen",
 		"All players connected": "Alle Spieler verbunden",
 
 		"The host could not change that seat.":
@@ -884,8 +880,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Check the bidding engine.": "Ellenőrizd a licitáló motort.",
 		"Autoplay uses the local bridge engine.":
 			"Az automatikus játék a helyi bridzsmotort használja.",
-		"The local bot failed. Resume bots to try again.":
-			"A helyi bot hibát észlelt. Az újrapróbáláshoz folytasd a botokat.",
 		"Three-card support is not required.":
 			"Nem szükséges háromlapos támogatás.",
 		"at most {max} {suit} after the transfer was doubled":
@@ -917,8 +911,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		Reload: "Újratöltés",
 		Network: "Hálózat",
 		"Send link to players": "Link küldése",
-		"Pause bots": "Botok felfüggesztése",
-		"Resume bots": "Botok folytatása",
 		Reset: "Nullázás",
 		Players: "Játékosok",
 		Messages: "Üzenetek",
@@ -1654,8 +1646,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		"Check the bidding engine.": "Kontroller meldemotoren.",
 		"Autoplay uses the local bridge engine.":
 			"Automatisk spilling bruker den lokale bridgemotoren.",
-		"The local bot failed. Resume bots to try again.":
-			"Den lokale boten feilet. Start botene igjen for å prøve på nytt.",
 		"Three-card support is not required.": "Trekortsstøtte er ikke nødvendig.",
 		"at most {max} {suit} after the transfer was doubled":
 			"høyst {max} {suit} etter at overføringen ble doblet",
@@ -1682,8 +1672,6 @@ const baseCatalogs: Readonly<Record<Exclude<Locale, "en">, Catalog>> = {
 		Reload: "Last inn på nytt",
 		Network: "Nettverk",
 		"Send link to players": "Send lenke til spillerne",
-		"Pause bots": "Sett botene på pause",
-		"Resume bots": "Fortsett med botene",
 		Reset: "Nullstill",
 		Players: "Spillere",
 		Messages: "Meldinger",

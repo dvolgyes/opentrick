@@ -40,63 +40,43 @@ class FakePort implements WakeLockPort {
 }
 
 describe("WakeLockPolicy", () => {
-	it("asks for the lock while the game is active, and releases it after", async () => {
+	it("asks once for the lock, and not again while it waits for or holds it", async () => {
 		const port = new FakePort();
 		const policy = new WakeLockPolicy(port);
-		policy.update(false);
-		expect(port.requests).toHaveLength(0);
-		policy.update(true);
-		policy.update(true);
+		policy.keep();
+		policy.keep();
 		expect(port.requests).toHaveLength(1);
 		const lock = await port.grant();
-		policy.update(true);
+		policy.keep();
 		expect(port.requests).toHaveLength(0);
-		policy.update(false);
-		expect(lock.released).toBe(true);
-	});
-
-	it("releases a lock that arrives after the game stopped", async () => {
-		const port = new FakePort();
-		const policy = new WakeLockPolicy(port);
-		policy.update(true);
-		policy.update(false);
-		const lock = await port.grant();
-		expect(lock.released).toBe(true);
+		expect(lock.released).toBe(false);
 	});
 
 	it("waits until the page is shown, and asks again after the browser released the lock", async () => {
 		const port = new FakePort();
 		port.shown = false;
 		const policy = new WakeLockPolicy(port);
-		policy.update(true);
+		policy.keep();
 		expect(port.requests).toHaveLength(0);
 		port.shown = true;
-		policy.pageShown();
+		policy.keep();
 		const lock = await port.grant();
 		// A hidden page loses the lock; the browser releases it, not the policy.
 		lock.released = true;
-		policy.pageShown();
+		policy.keep();
 		expect(port.requests).toHaveLength(1);
 		await port.grant();
-		policy.pageShown();
+		policy.keep();
 		expect(port.requests).toHaveLength(0);
 	});
 
-	it("does not ask again after a refusal until the page is shown again", async () => {
+	it("does not ask again after a refusal until the next call", async () => {
 		const port = new FakePort();
 		const policy = new WakeLockPolicy(port);
-		policy.update(true);
+		policy.keep();
 		await port.refuse();
-		policy.update(true);
 		expect(port.requests).toHaveLength(0);
-		policy.pageShown();
+		policy.keep();
 		expect(port.requests).toHaveLength(1);
-	});
-
-	it("does not ask while the game is not active", () => {
-		const port = new FakePort();
-		const policy = new WakeLockPolicy(port);
-		policy.pageShown();
-		expect(port.requests).toHaveLength(0);
 	});
 });

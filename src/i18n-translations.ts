@@ -168,14 +168,6 @@ const rows: readonly TranslationRow[] = [
 		"Automatisch spelen gebruikt het lokale bridgeprogramma.",
 	],
 	[
-		"The local bot failed. Resume bots to try again.",
-		"El bot local falló. Reanuda los bots para intentarlo de nuevo.",
-		"O bot local falhou. Retome os bots para tentar novamente.",
-		"Le robot local a échoué. Relancez les robots pour réessayer.",
-		"Il bot locale ha riscontrato un errore. Riprendi i bot per riprovare.",
-		"De lokale bot is gestopt door een fout. Hervat de bots om het opnieuw te proberen.",
-	],
-	[
 		"Three-card support is not required.",
 		"No se requiere apoyo de tres cartas.",
 		"Não é necessário apoio de três cartas.",
@@ -1595,14 +1587,6 @@ const rows: readonly TranslationRow[] = [
 		"Pagina's niet rechtstreeks bereikbaar",
 	],
 	[
-		"Pause bots",
-		"Pausar bots",
-		"Pausar bots",
-		"Mettre les bots en pause",
-		"Metti in pausa i bot",
-		"Bots pauzeren",
-	],
-	[
 		"Pending — waiting for the host",
 		"Pendiente: esperando al anfitrión",
 		"Pendente — à espera do anfitrião",
@@ -1758,14 +1742,6 @@ const rows: readonly TranslationRow[] = [
 		"Réinitialisation non envoyée : {reason}",
 		"Riavvio non inviato: {reason}",
 		"Reset niet verzonden: {reason}",
-	],
-	[
-		"Resume bots",
-		"Reanudar bots",
-		"Retomar bots",
-		"Reprendre les bots",
-		"Riprendi i bot",
-		"Bots hervatten",
 	],
 
 	[
