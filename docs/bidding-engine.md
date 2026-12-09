@@ -55,7 +55,6 @@ The RL policy can use artificial or weak openings that need its learned partner'
 For that reason, the auction labels host-managed bots as learned bots and marks any guide interpretation of their calls as a reference that may not describe the bid.
 The card sampler does not impose guide meanings on local bot bids.
 Each new call records its controller and the seat holder's declared system, when known.
-Calls from older games have unknown origin and show only labeled guide references.
 Human partnership compatibility and expert strength remain unverified.
 Prefer a matched bot partnership when evaluating the learned system.
 The default is the WBridge5 imitation, because a human at the table cannot read RL/FSP's undisclosed agreements.

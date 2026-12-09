@@ -19,7 +19,7 @@ This needs no rejection loop, including in constrained endings.
 When there are at most 256 legal two-hand allocations, timed search visits them in shuffled order and stops when it exhausts the population.
 If the clock interrupts a traversal, the completed layouts form a random prefix rather than a fixed subset.
 Known bidding-system meanings add soft likelihood weights for points and shape.
-Each meaning uses the system recorded when its call was made; calls by bots and calls of unknown origin add no guide assumptions.
+Each meaning uses the system recorded when its call was made; calls by bots and calls without a declared system add no guide assumptions.
 They never exclude every layout when a player has misbid.
 When multiple calls describe the same hidden hand, search prepares the public play history once and evaluates each required point scale and suit shape once per layout.
 For [corrected high-card points](benchmarks/points-control.md), search computes the same corrections as the bidding guide without sorting cards or constructing explanation text.
@@ -59,14 +59,13 @@ When a human partner controls a bot declarer's hands, that player can also reque
 The opposing players still decide those requests.
 When a defender requests a card undo, only the controller of the declaring side decides.
 This is the declarer, or the human dummy when they control the bot declarer.
-If a build upgrade restores an older two-voter card undo, the controller must confirm the pending request again.
 Undo can continue from card play into the auction, with both opponents deciding an undo of a bid.
 
 The default budget is 5,000 ms per non-forced card decision, checked between native calls.
 Above the exact cutoff, there is no default sample-count cap; faster positions spend the remaining time on more hidden-hand samples.
 Fixed sample budgets use sampling with replacement for reproducible comparisons unless the caller sets `exactLimit`.
 The host preference `opentrick.settings.play-time-ms` stores whole seconds as milliseconds, from 1,000 to 60,000, and defaults to 5,000 when absent or invalid.
-The Settings control selects whole seconds, and an older fractional preference is rounded to the nearest allowed second when read.
+The Settings control selects whole seconds.
 `BrowserPlayEngine` also accepts a constructor budget and a per-request override.
 Completed evaluations are sent progressively.
 At the configured target, the browser returns the latest completed evaluation and terminates an overrunning native call.
