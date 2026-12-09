@@ -197,14 +197,6 @@ export type TableMarks = Pick<
 	| "hideBidBoxWhenWaiting"
 >;
 
-export type PlayedCardStyle =
-	| "classic-large"
-	| "corners-upright"
-	| "corners-oriented";
-
-// Change this one value to switch the played-card design.
-const PLAYED_CARD_STYLE: PlayedCardStyle = "corners-oriented";
-
 const TRICK_SWEEP_MS = 1000;
 /** The free felt between a side seat and the result banner, in CSS pixels. */
 const RESULT_GAP = 8;
@@ -467,7 +459,6 @@ function conventionHint(
  */
 export function tableSection(
 	handlers: TableHandlers,
-	playedCardStyle: PlayedCardStyle = PLAYED_CARD_STYLE,
 	t: Translate = englishTranslator,
 	options: TableOptions = {},
 ): TableSection {
@@ -1559,10 +1550,7 @@ export function tableSection(
 		"section",
 		{
 			className: "bridge-table",
-			attrs: {
-				"data-testid": "table",
-				"data-played-card-style": playedCardStyle,
-			},
+			attrs: { "data-testid": "table" },
 		},
 		status,
 		mobileAuction,
@@ -3053,10 +3041,7 @@ export function tableSection(
 		if (!width || !height) return;
 		const moving = el("div", {
 			className: "bridge-table card-flight",
-			attrs: {
-				"aria-hidden": "true",
-				"data-played-card-style": playedCardStyle,
-			},
+			attrs: { "aria-hidden": "true" },
 		});
 		Object.assign(moving.style, {
 			left: `${destination.left + destination.width / 2 - width / 2}px`,
@@ -3299,10 +3284,7 @@ export function tableSection(
 		}[completed.winnerPosition];
 		const overlay = el("div", {
 			className: "bridge-table trick-collection-overlay",
-			attrs: {
-				"aria-hidden": "true",
-				"data-played-card-style": playedCardStyle,
-			},
+			attrs: { "aria-hidden": "true" },
 		});
 		Object.assign(overlay.style, {
 			left: `${boardRect.left}px`,
@@ -3436,12 +3418,6 @@ export function tableSection(
 							title: t(SEAT_NAMES[played.seat]),
 						},
 					},
-					el(
-						"span",
-						{ className: "played-legacy", attrs: { "aria-hidden": "true" } },
-						el("span", { className: "rank" }, played.rank),
-						el("span", { className: "suit" }, played.symbol),
-					),
 					el(
 						"span",
 						{ className: "played-corners", attrs: { "aria-hidden": "true" } },

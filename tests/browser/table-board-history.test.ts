@@ -69,15 +69,9 @@ function summaries(dialog: HTMLElement): HTMLElement[] {
 describe("board history", () => {
 	it("opens one line for each finished board, newest first, and expands a board to its hands and play", () => {
 		let rows: readonly HistoryBoard[] = [MADE, PASSED];
-		const { root, section } = renderView(
-			playView(),
-			"desktop",
-			undefined,
-			undefined,
-			{
-				history: () => rows,
-			},
-		);
+		const { root, section } = renderView(playView(), "desktop", undefined, {
+			history: () => rows,
+		});
 		const dialog = root.querySelector<HTMLDialogElement>(
 			"[data-testid=board-history-dialog]",
 		);
@@ -164,7 +158,7 @@ describe("board history", () => {
 		it(`draws the text of a board at the size of its card notation on the ${form} layout`, () => {
 			document.documentElement.dataset.suitFontSize = "XXL";
 			try {
-				const { root } = renderView(playView(), form, undefined, undefined, {
+				const { root } = renderView(playView(), form, undefined, {
 					history: () => [MADE],
 				});
 				root

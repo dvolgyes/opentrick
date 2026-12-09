@@ -486,15 +486,9 @@ describe("call meanings in the auction", () => {
 		await page.viewport(360, 800);
 		try {
 			const view = meaningView(WEAK_TWO, "2♠", 3);
-			const { root } = renderView(
-				view,
-				"compact",
-				undefined,
-				translator("de"),
-				{
-					locale: "de",
-				},
-			);
+			const { root } = renderView(view, "compact", translator("de"), {
+				locale: "de",
+			});
 			const { call, meaning, open } = parts(root, 3);
 			await userEvent.click(call);
 			expect(open()).toBe(true);
@@ -651,7 +645,6 @@ describe("convention hint", () => {
 				bidView(["1NT", "P", "2D", "P"], cards),
 				form,
 				undefined,
-				undefined,
 				hcp,
 			).root;
 			const explanation = normal.querySelector(
@@ -665,7 +658,6 @@ describe("convention hint", () => {
 				bidView(["1NT", "P", "2D", "X"], cards),
 				form,
 				undefined,
-				undefined,
 				hcp,
 			).root;
 			expect(
@@ -678,7 +670,7 @@ describe("convention hint", () => {
 	it.each(["desktop", "compact"] as const)(
 		"names the guide call on Confirm when the chosen call differs, and nothing for the guide call (%s)",
 		(form) => {
-			const { root } = renderView(bidView([]), form, undefined, undefined, hcp);
+			const { root } = renderView(bidView([]), form, undefined, hcp);
 			pickBid(root, "1", "C");
 			expect(hint(root)).toBe("(Convention: 1♠)");
 			expect(confirm(root)?.dataset.call).toBe("1C");
@@ -718,7 +710,6 @@ describe("convention hint", () => {
 				bidView(["1NT", "P"], [...twelve, "C2"]),
 				"desktop",
 				undefined,
-				undefined,
 				hcp,
 			);
 			if (level === undefined)
@@ -734,7 +725,6 @@ describe("convention hint", () => {
 			bidView(["2C", "P"], RESPONDER),
 			"desktop",
 			undefined,
-			undefined,
 			hcp,
 		);
 		pickBid(root, "2", "D");
@@ -746,7 +736,6 @@ describe("convention hint", () => {
 		const { root } = renderView(
 			bidView(["1H", "1S"]),
 			"desktop",
-			undefined,
 			undefined,
 			hcp,
 		);
@@ -764,13 +753,7 @@ describe("convention hint", () => {
 			await page.viewport(width, height);
 			try {
 				// The guide gives this hand [2NT], [3H] or [4H] after partner's weak two, but [4NT] fits any hand.
-				const { root } = renderView(
-					bidView(["2H", "P"]),
-					form,
-					undefined,
-					undefined,
-					hcp,
-				);
+				const { root } = renderView(bidView(["2H", "P"]), form, undefined, hcp);
 				pickBid(root, "4", "NT");
 				expect(hint(root)).toBe(
 					"Blackwood: 33+/37+ HCP\nAces: 5♣:0/4 5♦:1 5♥:2 5♠:3",
@@ -819,7 +802,6 @@ describe("convention hint", () => {
 				),
 				"desktop",
 				undefined,
-				undefined,
 				{ pointSystem: (): PointSystem => "hcp-corrected" },
 			);
 			if (level === undefined)
@@ -855,7 +837,6 @@ describe("convention hint", () => {
 				),
 				"desktop",
 				undefined,
-				undefined,
 				{ pointSystem: (): PointSystem => system },
 			);
 			for (const [level, strain] of [
@@ -870,25 +851,16 @@ describe("convention hint", () => {
 	);
 
 	it("reads the hand with the viewer's point system, in the viewer's language", () => {
-		const { root } = renderView(
-			bidView([]),
-			"desktop",
-			undefined,
-			translator("de"),
-			{ locale: "de", pointSystem: () => "other" },
-		);
+		const { root } = renderView(bidView([]), "desktop", translator("de"), {
+			locale: "de",
+			pointSystem: () => "other",
+		});
 		pickBid(root, "1", "C");
 		expect(hint(root)).toBeUndefined();
-		const german = renderView(
-			bidView([]),
-			"desktop",
-			undefined,
-			translator("de"),
-			{
-				locale: "de",
-				...hcp,
-			},
-		).root;
+		const german = renderView(bidView([]), "desktop", translator("de"), {
+			locale: "de",
+			...hcp,
+		}).root;
 		pickBid(german, "1", "C");
 		expect(hint(german)).toBe("(Konvention: 1♠)");
 	});
@@ -901,13 +873,7 @@ describe("convention hint", () => {
 		async (form, width, height) => {
 			await page.viewport(width, height);
 			try {
-				const { root } = renderView(
-					bidView([]),
-					form,
-					undefined,
-					undefined,
-					hcp,
-				);
+				const { root } = renderView(bidView([]), form, undefined, hcp);
 				pickBid(root, "1", "S");
 				const plain = confirm(root)?.getBoundingClientRect().height ?? 0;
 				pickBid(root, "1", "C");

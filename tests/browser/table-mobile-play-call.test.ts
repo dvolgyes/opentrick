@@ -245,7 +245,7 @@ describe("voice box", () => {
 		voicebox = true,
 	): { root: HTMLElement; section: ReturnType<typeof tableSection> } {
 		const meters = voiceMeters();
-		const rendered = renderView(view, "desktop", undefined, undefined, {
+		const rendered = renderView(view, "desktop", undefined, {
 			marks: () => ({ ...DEFAULT_SETTINGS, voicebox }),
 			voiceMeters: meters,
 		});
@@ -957,12 +957,7 @@ describe("mobile top bar and round status", () => {
 	);
 
 	it("translates the points mark", () => {
-		const { root } = renderView(
-			roundView(),
-			"compact",
-			undefined,
-			translator("de"),
-		);
+		const { root } = renderView(roundView(), "compact", translator("de"));
 		expect(records(root)).toEqual(["O-W: +2 (1250P)", "N-S: -2 (1000P)"]);
 	});
 

@@ -51,19 +51,19 @@ describe("turn marks and network quality from the settings", () => {
 		const bid = acting("auction", "E", "bid");
 		const play = acting("play", "E", "play");
 		const options = marks({ bidTurnText: false });
-		expect(
-			pills(renderView(bid, "desktop", undefined, undefined, options).root),
-		).toEqual([]);
-		expect(
-			pills(renderView(play, "desktop", undefined, undefined, options).root),
-		).toEqual(["East TO PLAY"]);
+		expect(pills(renderView(bid, "desktop", undefined, options).root)).toEqual(
+			[],
+		);
+		expect(pills(renderView(play, "desktop", undefined, options).root)).toEqual(
+			["East TO PLAY"],
+		);
 		const noPlay = marks({ playTurnText: false });
-		expect(
-			pills(renderView(play, "desktop", undefined, undefined, noPlay).root),
-		).toEqual([]);
-		expect(
-			pills(renderView(bid, "desktop", undefined, undefined, noPlay).root),
-		).toEqual(["East TO BID"]);
+		expect(pills(renderView(play, "desktop", undefined, noPlay).root)).toEqual(
+			[],
+		);
+		expect(pills(renderView(bid, "desktop", undefined, noPlay).root)).toEqual([
+			"East TO BID",
+		]);
 	});
 
 	it.each<[TableView["phase"], Seat, "bid" | "play", keyof TableMarks]>([
@@ -77,7 +77,6 @@ describe("turn marks and network quality from the settings", () => {
 				const { root } = renderView(
 					acting(phase, active, action),
 					"desktop",
-					undefined,
 					undefined,
 					options,
 				);
@@ -109,7 +108,6 @@ describe("turn marks and network quality from the settings", () => {
 					acting(phase, active, action),
 					"compact",
 					undefined,
-					undefined,
 					options,
 				);
 				const hand = root.querySelector<HTMLElement>(
@@ -140,7 +138,7 @@ describe("turn marks and network quality from the settings", () => {
 			})),
 		};
 		const shown = (options: TableOptions) =>
-			renderView(view, "desktop", undefined, undefined, options)
+			renderView(view, "desktop", undefined, options)
 				.root.querySelector("[data-testid='tile-E'] .network-bars")
 				?.checkVisibility() ?? false;
 		expect(shown(marks({}))).toBe(true);
@@ -199,7 +197,6 @@ describe("turn marks and network quality from the settings", () => {
 				botView("S"),
 				"desktop",
 				undefined,
-				undefined,
 				marks({}),
 			);
 			section.setBotControls(false, ["E"], false);
@@ -247,15 +244,9 @@ describe("turn marks and network quality from the settings", () => {
 			const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 			const view = botView("E");
 			const settings = { ...DEFAULT_SETTINGS };
-			const { root, section } = renderView(
-				view,
-				"desktop",
-				undefined,
-				undefined,
-				{
-					marks: () => settings,
-				},
-			);
+			const { root, section } = renderView(view, "desktop", undefined, {
+				marks: () => settings,
+			});
 			section.setBotControls(false, ["E"], false);
 			const tile = root.querySelector<HTMLElement>("[data-testid='tile-E']");
 			if (tile === null) throw new Error("no tile of East");
@@ -313,7 +304,6 @@ describe("turn marks and network quality from the settings", () => {
 				view,
 				"desktop",
 				undefined,
-				undefined,
 				marks({}),
 			);
 			section.setBotControls(false, ["E", "W"], false);
@@ -347,7 +337,6 @@ describe("turn marks and network quality from the settings", () => {
 				botView("E"),
 				"desktop",
 				undefined,
-				undefined,
 				marks({ botAnimation: false }),
 			);
 			section.setBotControls(false, ["E"], false);
@@ -367,7 +356,6 @@ describe("turn marks and network quality from the settings", () => {
 			const { root, section } = renderView(
 				botView("E"),
 				"desktop",
-				undefined,
 				undefined,
 				marks({}),
 			);
@@ -418,7 +406,6 @@ describe("turn marks and network quality from the settings", () => {
 				botView("E"),
 				"desktop",
 				undefined,
-				undefined,
 				marks({ botAnimation: false }),
 			);
 			section.setBotControls(true, ["E"], true);
@@ -450,7 +437,6 @@ describe("compact play controls", () => {
 				),
 			},
 			"desktop",
-			undefined,
 			undefined,
 			// The image shows only without the bot animation.
 			{ marks: () => ({ ...DEFAULT_SETTINGS, botAnimation: false }) },
@@ -764,7 +750,6 @@ describe("compact play controls", () => {
 						claim: { ...base.claim, choosable: true, maxTricks: 5 },
 					},
 					"compact",
-					undefined,
 					translator(locale),
 				);
 				const summary = root.querySelector<HTMLElement>(
@@ -814,7 +799,6 @@ describe("compact play controls", () => {
 				const { root, section } = renderView(
 					{ ...base, claim: { ...base.claim, choosable: true, maxTricks: 5 } },
 					"compact",
-					undefined,
 					translator(locale),
 				);
 				const actions = root.querySelectorAll<HTMLButtonElement>(
@@ -866,7 +850,6 @@ describe("compact play controls", () => {
 				const { root, section } = renderView(
 					playView(),
 					"compact",
-					undefined,
 					translator(locale),
 				);
 				const bar = root.querySelector<HTMLElement>(".mobile-auction-topbar");

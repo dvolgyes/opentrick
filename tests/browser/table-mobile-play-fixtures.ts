@@ -4,7 +4,6 @@ import type { Layout } from "../../src/call/device-class";
 import type { Translate } from "../../src/i18n";
 import { DEFAULT_SETTINGS } from "../../src/ui/settings";
 import {
-	type PlayedCardStyle,
 	type TableHandlers,
 	type TableOptions,
 	tableSection,
@@ -214,7 +213,6 @@ export function sideHandView(): TableView {
 export function renderView(
 	view: TableView,
 	form: Layout,
-	style?: PlayedCardStyle,
 	t?: Translate,
 	options?: TableOptions,
 ) {
@@ -238,7 +236,7 @@ export function renderView(
 			retry: vi.fn(),
 		},
 	};
-	const section = tableSection(handlers, style, t, {
+	const section = tableSection(handlers, t, {
 		marks: () => ({ ...DEFAULT_SETTINGS, guideButton: true }),
 		trickDisplayMs: () => 0,
 		trickWinnerPauseMs: () => 200,

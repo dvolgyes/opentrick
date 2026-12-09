@@ -457,13 +457,10 @@ describe("card flight", () => {
 			trick: { finished: false, cards: cards.slice(0, 3) },
 			completedTrick: prior,
 		};
-		const { root, section } = renderView(
-			before,
-			"desktop",
-			undefined,
-			undefined,
-			{ trickAnimation: () => false, trickDisplayMs: () => 0 },
-		);
+		const { root, section } = renderView(before, "desktop", undefined, {
+			trickAnimation: () => false,
+			trickDisplayMs: () => 0,
+		});
 		section.render({
 			...before,
 			at: before.at + 1,
@@ -509,7 +506,7 @@ describe("card flight", () => {
 			.querySelector<HTMLElement>(".trick .played")
 			?.getBoundingClientRect();
 		initial.section.dispose();
-		const { root, section } = renderView(base, layout, undefined, undefined, {
+		const { root, section } = renderView(base, layout, undefined, {
 			cardPlayAnimation: () => false,
 		});
 		section.render(next);
@@ -526,7 +523,7 @@ describe("card flight", () => {
 		vi.useFakeTimers();
 		let enabled = true;
 		const base = { ...playView(), trick: undefined };
-		const { root, section } = renderView(base, layout, undefined, undefined, {
+		const { root, section } = renderView(base, layout, undefined, {
 			cardPlayAnimation: () => enabled,
 		});
 		const next = {
@@ -561,7 +558,7 @@ describe("card flight", () => {
 		vi.useFakeTimers();
 		const base = { ...playView(), trick: undefined };
 		const changed = vi.fn();
-		const { section } = renderView(base, "desktop", undefined, undefined, {
+		const { section } = renderView(base, "desktop", undefined, {
 			playPresentationChanged: changed,
 		});
 		section.render({
@@ -655,7 +652,7 @@ describe("card flight", () => {
 		vi.useFakeTimers();
 		const base = { ...playView(), trick: undefined };
 		const changed = vi.fn();
-		const { section } = renderView(base, "desktop", undefined, undefined, {
+		const { section } = renderView(base, "desktop", undefined, {
 			playPresentationChanged: changed,
 		});
 		section.render({
@@ -706,17 +703,11 @@ describe("card flight", () => {
 				.querySelector<HTMLElement>(".trick .played")
 				?.getBoundingClientRect();
 			initial.section.dispose();
-			const { root, section } = renderView(
-				base,
-				"desktop",
-				undefined,
-				undefined,
-				{
-					cardPlayDurationMs: () => 3500,
-					cardPlayRotationDegrees: () => 0,
-					cardPlayCenterPercent: () => 40,
-				},
-			);
+			const { root, section } = renderView(base, "desktop", undefined, {
+				cardPlayDurationMs: () => 3500,
+				cardPlayRotationDegrees: () => 0,
+				cardPlayCenterPercent: () => 40,
+			});
 			section.render(next);
 			const target = root.querySelector<HTMLElement>(".trick .played");
 			const after = target?.getBoundingClientRect();
@@ -968,16 +959,10 @@ describe("card flight", () => {
 						?.getBoundingClientRect();
 					if (!reference) throw new Error("missing static card");
 					initial.section.dispose();
-					const { root, section } = renderView(
-						base,
-						layout,
-						undefined,
-						undefined,
-						{
-							cardPlayRotationDegrees: () => 0,
-							cardPlayCenterPercent: () => percent,
-						},
-					);
+					const { root, section } = renderView(base, layout, undefined, {
+						cardPlayRotationDegrees: () => 0,
+						cardPlayCenterPercent: () => percent,
+					});
 					section.render(next);
 					const target = root.querySelector<HTMLElement>(".trick .played");
 					if (!target) throw new Error("missing animated card");
@@ -1208,7 +1193,7 @@ describe("card flight", () => {
 		(layout, seat, position) => {
 			vi.useFakeTimers();
 			const base = { ...playView(), trick: undefined };
-			const { root, section } = renderView(base, layout, undefined, undefined, {
+			const { root, section } = renderView(base, layout, undefined, {
 				cardPlayRotationDegrees: () => 0,
 			});
 			section.render({
@@ -1998,7 +1983,7 @@ describe("turn pill", () => {
 						: undefined,
 			})),
 		};
-		const { root } = renderView(view, "desktop", undefined, translator(locale));
+		const { root } = renderView(view, "desktop", translator(locale));
 		const pill = (seat: string) =>
 			root.querySelector(`[data-testid="hand-${seat}"] .turn-pill`)
 				?.textContent;
@@ -2027,7 +2012,7 @@ describe("turn pill", () => {
 						: undefined,
 			})),
 		};
-		const { root } = renderView(view, "desktop", undefined, translator(locale));
+		const { root } = renderView(view, "desktop", translator(locale));
 		const pill = (seat: string) =>
 			root.querySelector(`[data-testid="hand-${seat}"] .turn-pill`)
 				?.textContent;
@@ -2230,7 +2215,7 @@ describe("turn pill", () => {
 					turnPill: { action: "play", yours: player.seat === "N" },
 				})),
 			};
-			renderView(view, form, undefined, translator("de"));
+			renderView(view, form, translator("de"));
 			const cards = pageReport(window, form, null).cards as {
 				card: string;
 				hit: string;
@@ -2360,7 +2345,7 @@ describe("turn pill", () => {
 						: undefined,
 			})),
 		};
-		const { root } = renderView(view, "desktop", undefined, translator("de"));
+		const { root } = renderView(view, "desktop", translator("de"));
 		const table = root.getBoundingClientRect();
 		const pills = [...root.querySelectorAll<HTMLElement>(".turn-pill")];
 		expect(pills).toHaveLength(2);
@@ -3140,13 +3125,9 @@ describe("finished trick", () => {
 	);
 
 	it("respects the setting that disables collection motion", () => {
-		const { section, root } = renderView(
-			playView(),
-			"desktop",
-			undefined,
-			undefined,
-			{ trickAnimation: () => false },
-		);
+		const { section, root } = renderView(playView(), "desktop", undefined, {
+			trickAnimation: () => false,
+		});
 		section.render(finishedView());
 		expect(section.collecting()).toBe(false);
 		expect(document.querySelector(".trick-collection-overlay")).toBeNull();
@@ -3159,7 +3140,7 @@ describe("finished trick", () => {
 		"highlights the winner immediately on %s, without adding the static display delay",
 		(form) => {
 			vi.useFakeTimers();
-			const { section } = renderView(playView(), form, undefined, undefined, {
+			const { section } = renderView(playView(), form, undefined, {
 				trickDisplayMs: () => 2000,
 				trickWinnerPauseMs: () => 1000,
 			});
@@ -3194,13 +3175,9 @@ describe("finished trick", () => {
 		"waits %i ms after highlighting before sweeping",
 		(pause) => {
 			vi.useFakeTimers();
-			const { root, section } = renderView(
-				playView(),
-				"desktop",
-				undefined,
-				undefined,
-				{ trickWinnerPauseMs: () => pause },
-			);
+			const { root, section } = renderView(playView(), "desktop", undefined, {
+				trickWinnerPauseMs: () => pause,
+			});
 			section.render(finishedView());
 			const winner = document.querySelector<HTMLElement>(
 				".trick-collection-overlay .trick-winner",
@@ -3236,13 +3213,10 @@ describe("finished trick", () => {
 
 	it("keeps the finished trick visible for the configured time even with animation off", () => {
 		vi.useFakeTimers();
-		const { section } = renderView(
-			playView(),
-			"desktop",
-			undefined,
-			undefined,
-			{ trickDisplayMs: () => 2000, trickAnimation: () => false },
-		);
+		const { section } = renderView(playView(), "desktop", undefined, {
+			trickDisplayMs: () => 2000,
+			trickAnimation: () => false,
+		});
 		section.render(finishedView());
 		expect(section.collecting()).toBe(true);
 		expect(
@@ -3396,7 +3370,6 @@ describe("finished trick", () => {
 			{ ...play, trick: undefined, at: play.at - 1 },
 			"desktop",
 			undefined,
-			undefined,
 			{ marks: () => ({ ...DEFAULT_SETTINGS, overrideReducedMotion }) },
 		);
 		try {
@@ -3435,18 +3408,12 @@ describe("finished trick", () => {
 				features: [{ name: "prefers-reduced-motion", value: "reduce" }],
 			});
 			vi.useFakeTimers();
-			const { root, section } = renderView(
-				playView(),
-				"desktop",
-				undefined,
-				undefined,
-				{
-					marks: () => ({ ...DEFAULT_SETTINGS, overrideReducedMotion }),
-					trickDisplayMs: () => 2000,
-					trickWinnerPauseMs: () => 200,
-					trickAnimation: () => trickAnimation,
-				},
-			);
+			const { root, section } = renderView(playView(), "desktop", undefined, {
+				marks: () => ({ ...DEFAULT_SETTINGS, overrideReducedMotion }),
+				trickDisplayMs: () => 2000,
+				trickWinnerPauseMs: () => 200,
+				trickAnimation: () => trickAnimation,
+			});
 			try {
 				section.render(finishedView());
 				const overlay = document.querySelector(".trick-collection-overlay");
@@ -3565,7 +3532,6 @@ describe("mobile turn frame", () => {
 			},
 			"compact",
 			undefined,
-			undefined,
 			{ marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: false }) },
 		);
 		const overlay = root.querySelector<HTMLElement>(".mobile-bid-overlay");
@@ -3588,7 +3554,6 @@ describe("mobile turn frame", () => {
 		const { root, section } = renderView(
 			{ ...base, phase: "auction", bids: [{ call: "P", text: "Pass" }] },
 			"compact",
-			undefined,
 			undefined,
 			{ marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: false }) },
 		);
@@ -3627,7 +3592,6 @@ describe("mobile turn frame", () => {
 		const { root } = renderView(
 			{ ...playView(), phase: "auction", bids: [] },
 			"desktop",
-			undefined,
 			undefined,
 			{ marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: false }) },
 		);

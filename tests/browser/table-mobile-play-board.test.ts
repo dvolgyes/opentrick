@@ -388,7 +388,6 @@ describe("board depth and frame colours", () => {
 					},
 				},
 				layout,
-				"corners-oriented",
 			);
 			section.setBotControls(true, ["E"], false);
 			const board = root.querySelector<HTMLElement>(

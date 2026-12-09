@@ -968,7 +968,6 @@ export function showRoom(
 				retry: (target) => call?.retry(target),
 			},
 		},
-		undefined,
 		deps.t,
 		{
 			pointSystem: () => readSettings(deps.browser).pointSystem,

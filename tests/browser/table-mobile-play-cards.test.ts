@@ -5,7 +5,6 @@ import type { Card } from "../../src/bridge/cards";
 import type { Form, Layout } from "../../src/call/device-class";
 import { translator } from "../../src/i18n";
 import { parseGuide, renderGuide } from "../../src/ui/bidding-guide";
-import type { PlayedCardStyle } from "../../src/ui/table";
 import type { TableView } from "../../src/ui/table-model";
 import {
 	card,
@@ -555,7 +554,7 @@ describe("played card styles", () => {
 		}
 	});
 	it("keeps the played card size when enlarged markers fit", () => {
-		renderView(playView(), "desktop", "corners-upright");
+		renderView(playView(), "desktop");
 		const card = document.querySelector<HTMLElement>(".played");
 		if (!card) throw new Error("missing played card");
 		const original = card.getBoundingClientRect();
@@ -571,7 +570,7 @@ describe("played card styles", () => {
 	it.each<Layout>(["desktop", "sideways", "compact"])(
 		"scales card ranks, suits, bids and contracts exactly once (%s)",
 		(layout) => {
-			renderView(sideHandView(), layout, "corners-upright");
+			renderView(sideHandView(), layout);
 			const selectors = [
 				".face .rank",
 				".face .pip",
@@ -722,11 +721,6 @@ describe("played card styles", () => {
 		}
 	});
 
-	it("uses the seat-oriented corner design by default", () => {
-		const { root } = renderView(playView(), "desktop");
-		expect(root.dataset.playedCardStyle).toBe("corners-oriented");
-	});
-
 	// Each card shows the same diagonal on screen, with no mirrored cards.
 	it.each<[Layout, Record<"top" | "left" | "bottom" | "right", string[]>]>([
 		[
@@ -801,45 +795,30 @@ describe("played card styles", () => {
 		}
 	});
 
-	it.each<PlayedCardStyle>([
-		"classic-large",
-		"corners-upright",
-		"corners-oriented",
-	])("renders the %s variant", (style) => {
-		const { root } = renderView(playView(), "desktop", style);
+	it("draws a played card with corner ranks and a large center suit", () => {
+		const { root } = renderView(playView(), "desktop");
 		const played = root.querySelector<HTMLElement>(".played");
 		if (!played) throw new Error("played card is missing");
-		expect(root.dataset.playedCardStyle).toBe(style);
 		expect(played.getAttribute("aria-label")).toBe("♠A");
 		expect(played.querySelectorAll(".rank-corner")).toHaveLength(4);
 		const corners = played.querySelector<HTMLElement>(".played-corners");
 		const centerSuit = played.querySelector<HTMLElement>(".played-center-suit");
-		const legacy = played.querySelector<HTMLElement>(".played-legacy");
 		const marker = played.querySelector<HTMLElement>(".rank-corner");
-		if (!corners || !centerSuit || !legacy)
+		if (!corners || !centerSuit)
 			throw new Error("played card face elements are missing");
 		if (!marker) throw new Error("corner marker is missing");
 		const rankSize = Number.parseFloat(getComputedStyle(marker).fontSize);
 
-		if (style === "classic-large") {
-			expect(Number.parseFloat(getComputedStyle(played).fontSize)).toBeCloseTo(
-				rankSize * 1.5,
-				1,
-			);
-			expect(getComputedStyle(legacy).display).toBe("flex");
-			expect(getComputedStyle(corners).display).toBe("none");
-		} else {
-			expect(getComputedStyle(corners).display).toBe("block");
-			expect(getComputedStyle(centerSuit).display).toBe("block");
-			expect(
-				Number.parseFloat(getComputedStyle(centerSuit).fontSize),
-			).toBeCloseTo(rankSize * 1.5, 1);
-		}
+		expect(getComputedStyle(corners).display).toBe("block");
+		expect(getComputedStyle(centerSuit).display).toBe("block");
+		expect(
+			Number.parseFloat(getComputedStyle(centerSuit).fontSize),
+		).toBeCloseTo(rankSize * 1.5, 1);
 
 		expect(getComputedStyle(marker).transform).toBe("none");
 	});
 
-	it("orients the marks for each seat in the oriented variant", () => {
+	it("keeps the marks upright for every seat", () => {
 		const view = playView();
 		if (!view.trick) throw new Error("current trick is missing");
 		const firstPlayed = view.trick.cards[0];

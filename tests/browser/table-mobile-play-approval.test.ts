@@ -298,7 +298,6 @@ describe("approval of an undo or a claim", () => {
 		const { root } = renderView(
 			{ ...playView(), waiting: "Warten auf die Rückkehr von Süden" },
 			"desktop",
-			undefined,
 			translator("de"),
 		);
 		const notice = waiting(root);
@@ -328,7 +327,6 @@ describe("approval of an undo or a claim", () => {
 				],
 			},
 			"desktop",
-			undefined,
 			translator("de"),
 		);
 		expect(
@@ -445,7 +443,7 @@ describe("hand points", () => {
 	it.each(["desktop", "compact"] as const)(
 		"hints the calculation of the points, one line each, and a click shows the same in a dialog with only OK (%s)",
 		(form) => {
-			const { root } = renderView(pointsView(), form, undefined, undefined, {
+			const { root } = renderView(pointsView(), form, undefined, {
 				pointSystem: () => "hcp-corrected",
 			});
 			const shownPill = pill(root);
@@ -522,13 +520,10 @@ describe("hand points", () => {
 	it("counts on the scale of the settings at each render, counts HCP for an other system, and shows no points when the card points are off", () => {
 		let scale: PointSystem = "vienna";
 		let shown = true;
-		const { root, section } = renderView(
-			pointsView(),
-			"desktop",
-			undefined,
-			undefined,
-			{ pointSystem: () => scale, cardPoints: () => shown },
-		);
+		const { root, section } = renderView(pointsView(), "desktop", undefined, {
+			pointSystem: () => scale,
+			cardPoints: () => shown,
+		});
 		expect(pill(root)?.textContent).toBe("Vienna: 21");
 		expect(pill(root)?.title).toBe("A=7, K=5, Q=3, J=1: 21");
 		scale = "other";
@@ -540,13 +535,10 @@ describe("hand points", () => {
 	});
 
 	it("shows the dialog in the language of the table", () => {
-		const { root } = renderView(
-			pointsView(),
-			"desktop",
-			undefined,
-			translator("de"),
-			{ locale: "de", pointSystem: () => "hcp-corrected" },
-		);
+		const { root } = renderView(pointsView(), "desktop", translator("de"), {
+			locale: "de",
+			pointSystem: () => "hcp-corrected",
+		});
 		pill(root)?.click();
 		expect(dialog(root)?.querySelector("li:last-child")?.textContent).toBe(
 			"+2 Single ♥ (5431)",
@@ -575,17 +567,11 @@ describe("bidding guide", () => {
 	it.each(["desktop", "compact"] as const)(
 		"links directly to transfers and Stayman in the Hungarian guide (%s)",
 		async (form) => {
-			const { root } = renderView(
-				auction(),
-				form,
-				undefined,
-				translator("hu"),
-				{
-					locale: "hu",
-					pointSystem: () => "hcp",
-					marks: () => ({ ...DEFAULT_SETTINGS, guideButton: true }),
-				},
-			);
+			const { root } = renderView(auction(), form, translator("hu"), {
+				locale: "hu",
+				pointSystem: () => "hcp",
+				marks: () => ({ ...DEFAULT_SETTINGS, guideButton: true }),
+			});
 			root.querySelector<HTMLButtonElement>(".guide-open")?.click();
 			await loaded(root).toBe("Licitálási útmutató: Milton HCP (4-3-2-1)");
 			const text = content(root);
@@ -654,7 +640,7 @@ describe("bidding guide", () => {
 	);
 
 	it("opens the guide of the scale with coloured bids, and Close stays below the scrolling text", async () => {
-		const { root } = renderView(auction(), "compact", undefined, undefined, {
+		const { root } = renderView(auction(), "compact", undefined, {
 			pointSystem: () => "reith",
 		});
 		root.querySelector<HTMLButtonElement>(".bid-guide button")?.click();
@@ -708,7 +694,7 @@ describe("bidding guide", () => {
 				meanings: [],
 			},
 		};
-		const { root } = renderView(view, "desktop", undefined, translator("de"), {
+		const { root } = renderView(view, "desktop", translator("de"), {
 			locale: "de",
 			pointSystem: () => "reith",
 		});
@@ -756,7 +742,7 @@ describe("bidding guide", () => {
 				meanings: [],
 			},
 		};
-		const { root } = renderView(view, "desktop", undefined, translator("de"), {
+		const { root } = renderView(view, "desktop", translator("de"), {
 			locale: "de",
 			pointSystem: () => "reith",
 		});
@@ -775,13 +761,10 @@ describe("bidding guide", () => {
 	});
 
 	it("shows the guide and its calls in the language of the table", async () => {
-		const { root } = renderView(
-			auction(),
-			"desktop",
-			undefined,
-			translator("de"),
-			{ locale: "de", pointSystem: () => "hcp-corrected" },
-		);
+		const { root } = renderView(auction(), "desktop", translator("de"), {
+			locale: "de",
+			pointSystem: () => "hcp-corrected",
+		});
 		root.querySelector<HTMLButtonElement>(".bid-guide button")?.click();
 		await loaded(root).toBe("Reizleitfaden: korrigierte Milton HCP");
 		expect(
@@ -926,19 +909,13 @@ describe("bot bid in the bid box", () => {
 	it.each(["desktop", "compact"] as const)(
 		"keeps the single Guide button when the setting is off (%s)",
 		(form) => {
-			const { root, section } = renderView(
-				auction(),
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => ({
-						...DEFAULT_SETTINGS,
-						guideButton: true,
-						botBidHint: false,
-					}),
-				},
-			);
+			const { root, section } = renderView(auction(), form, undefined, {
+				marks: () => ({
+					...DEFAULT_SETTINGS,
+					guideButton: true,
+					botBidHint: false,
+				}),
+			});
 			section.showBotBid("1S");
 			expect(row(root).map((node) => node.textContent)).toEqual(["Guide"]);
 			expect(root.querySelector("[data-testid='bot-bid']")).toBeNull();
@@ -949,7 +926,6 @@ describe("bot bid in the bid box", () => {
 		const { root, section } = renderView(
 			auction(),
 			"desktop",
-			undefined,
 			translator("de"),
 			{ locale: "de" },
 		);
@@ -981,7 +957,7 @@ describe("bidding guide over the side panel", () => {
 		options: TableOptions = {},
 		t?: Translate,
 	) {
-		const shown = renderView(view, form, undefined, t, {
+		const shown = renderView(view, form, t, {
 			pointSystem: () => "reith",
 			...options,
 		});

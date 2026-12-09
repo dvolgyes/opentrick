@@ -48,15 +48,9 @@ describe.each(["desktop", "compact"] as const)(
 		});
 
 		it("sends a complete legal call without confirmation when the setting is off", () => {
-			const { root, handlers } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
-				},
-			);
+			const { root, handlers } = renderView(auction, form, undefined, {
+				marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
+			});
 			const box = root.querySelector<HTMLElement>(".bid-box");
 			if (!box) throw new Error("Missing bid box");
 			box.querySelector<HTMLButtonElement>('[aria-label="Level 1"]')?.click();
@@ -73,13 +67,13 @@ describe.each(["desktop", "compact"] as const)(
 			const options = {
 				marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
 			};
-			const first = renderView(auction, form, undefined, undefined, options);
+			const first = renderView(auction, form, undefined, options);
 			first.root.querySelector<HTMLButtonElement>(".bid-box .pass")?.click();
 			expect(first.handlers.act).toHaveBeenCalledExactlyOnceWith({
 				type: "call",
 				call: "P",
 			});
-			const second = renderView(auction, form, undefined, undefined, options);
+			const second = renderView(auction, form, undefined, options);
 			second.section.showBotBid("1C");
 			second.root.querySelector<HTMLButtonElement>(".bot-bid")?.click();
 			expect(second.handlers.act).toHaveBeenCalledExactlyOnceWith({
@@ -96,7 +90,7 @@ describe.each(["desktop", "compact"] as const)(
 				...auction,
 				bids: [...auction.bids, { call, text: label }],
 			};
-			const { root, handlers } = renderView(view, form, undefined, undefined, {
+			const { root, handlers } = renderView(view, form, undefined, {
 				marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
 			});
 			root.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)?.click();
@@ -107,15 +101,9 @@ describe.each(["desktop", "compact"] as const)(
 		});
 
 		it("accepts either selection order and does not send an unavailable call", () => {
-			const { root, handlers } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
-				},
-			);
+			const { root, handlers } = renderView(auction, form, undefined, {
+				marks: () => ({ ...DEFAULT_SETTINGS, bidConfirmation: false }),
+			});
 			const box = root.querySelector<HTMLElement>(".bid-box");
 			if (!box) throw new Error("Missing bid box");
 			const diamonds = box.querySelector<HTMLButtonElement>(
@@ -135,15 +123,9 @@ describe.each(["desktop", "compact"] as const)(
 
 		it("applies a changed setting without sending the current selection", () => {
 			let settings = { ...DEFAULT_SETTINGS };
-			const { root, section, handlers } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => settings,
-				},
-			);
+			const { root, section, handlers } = renderView(auction, form, undefined, {
+				marks: () => settings,
+			});
 			root.querySelector<HTMLButtonElement>(".bid-box .pass")?.click();
 			settings = { ...settings, bidConfirmation: false };
 			section.render(auction);
@@ -162,15 +144,9 @@ describe.each(["desktop", "compact"] as const)(
 				guideButton: false,
 				botBidHint: true,
 			};
-			const { root, section } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => settings,
-				},
-			);
+			const { root, section } = renderView(auction, form, undefined, {
+				marks: () => settings,
+			});
 			const buttons = () =>
 				[...root.querySelectorAll(".bid-guide button")].map(
 					(button) => button.textContent,
@@ -189,15 +165,9 @@ describe.each(["desktop", "compact"] as const)(
 
 		it("hides the whole box while waiting and restores it for the next turn", () => {
 			let settings = { ...DEFAULT_SETTINGS };
-			const { root, section } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => settings,
-				},
-			);
+			const { root, section } = renderView(auction, form, undefined, {
+				marks: () => settings,
+			});
 			const box = root.querySelector<HTMLElement>(".bid-box");
 			if (!box) throw new Error("No bid box");
 			const visible = (node: HTMLElement) =>
@@ -222,13 +192,9 @@ describe.each(["desktop", "compact"] as const)(
 		});
 
 		it("keeps Undo by the history and usable when the bid box is hidden", () => {
-			const { root, section, handlers } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{ marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: true }) },
-			);
+			const { root, section, handlers } = renderView(auction, form, undefined, {
+				marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: true }),
+			});
 			const screen = document.createElement("main");
 			screen.dataset.screen = "table";
 			screen.dataset.form = form;
@@ -312,15 +278,9 @@ describe.each(["desktop", "compact"] as const)(
 		});
 
 		it("keeps the history and board in place while hiding the box", () => {
-			const { root, section } = renderView(
-				auction,
-				form,
-				undefined,
-				undefined,
-				{
-					marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: true }),
-				},
-			);
+			const { root, section } = renderView(auction, form, undefined, {
+				marks: () => ({ ...DEFAULT_SETTINGS, hideBidBoxWhenWaiting: true }),
+			});
 			const screen = document.createElement("main");
 			screen.dataset.screen = "table";
 			screen.dataset.form = form;

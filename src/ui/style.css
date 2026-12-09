@@ -2613,7 +2613,7 @@ dialog {
 	gap: 0.5rem;
 }
 
-/* A played card is drawn as a full card of the hand size: the rank above the suit symbol, all portrait. */
+/* A played card is drawn as a full card of the hand size, all portrait: rank marks in two corners and the suit in the middle. */
 .played {
 	position: relative;
 	display: flex;
@@ -2637,18 +2637,6 @@ dialog {
 	inset: 0;
 	width: 100%;
 	height: 100%;
-}
-
-.played-legacy {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-.played-corners,
-.played-center-suit {
-	display: none;
 }
 
 .played-corners {
@@ -2693,22 +2681,6 @@ dialog {
 	left: 50%;
 	font-size: calc(var(--rank-size) * 1.5 * var(--suit-font-scale));
 	transform: translate(-50%, -50%);
-}
-
-.bridge-table[data-played-card-style="classic-large"] .played {
-	font-size: calc(var(--rank-size) * 1.5 * var(--suit-font-scale));
-}
-
-.bridge-table[data-played-card-style="corners-upright"] .played-legacy,
-.bridge-table[data-played-card-style="corners-oriented"] .played-legacy {
-	display: none;
-}
-
-.bridge-table[data-played-card-style="corners-upright"] .played-corners,
-.bridge-table[data-played-card-style="corners-upright"] .played-center-suit,
-.bridge-table[data-played-card-style="corners-oriented"] .played-corners,
-.bridge-table[data-played-card-style="corners-oriented"] .played-center-suit {
-	display: block;
 }
 
 .played.pos-top {
@@ -6600,14 +6572,6 @@ main[data-screen="table"][data-layout="sideways"] .bid-row > .bid-box {
 
 	.played {
 		min-width: calc(1.5em + 6px);
-		min-height: calc(2em + 6px);
-	}
-
-	.bridge-table:is(
-			[data-played-card-style="corners-upright"],
-			[data-played-card-style="corners-oriented"]
-		)
-		.played {
 		min-height: calc(1.5em + 6px);
 	}
 
