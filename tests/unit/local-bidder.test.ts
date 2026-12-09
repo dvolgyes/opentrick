@@ -91,10 +91,12 @@ describe("local bidder integration", () => {
 			expect(bidder.stop).toHaveBeenCalledOnce();
 		},
 	);
-	it("uses the WBridge5 imitation when a room setup or link omits the bidding policy", () => {
-		const setup = { seats: ["N"], bidder: "sl" };
-		expect(parseBotSetup({ seats: ["N"] })).toEqual(setup);
-		expect(parseBookmark("?b=N").botSetup).toEqual(setup);
+	it("uses the WBridge5 imitation when a link omits the bidding policy, and rejects a room setup without one", () => {
+		expect(parseBookmark("?b=N").botSetup).toEqual({
+			seats: ["N"],
+			bidder: "sl",
+		});
+		expect(parseBotSetup({ seats: ["N"] })).toBeUndefined();
 	});
 	it("preserves the selected policy in reusable room links", () => {
 		for (const bidder of ["sl", "rl-fsp"] as const) {

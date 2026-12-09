@@ -29,6 +29,7 @@ export const TABLE_ID = "Table_ID-0123456789abc";
 export const CONFIG: RoomConfig = {
 	names: { N: "player1", E: "player3", S: "player2", W: "player4" },
 	scoring: "duplicate",
+	botSetup: { seats: [], bidder: "sl" },
 };
 export const ALL = new Set<Seat>(["N", "E", "S", "W"]);
 export const ROSTER: RosterRow[] = (["N", "E", "S", "W"] as const).map(

@@ -153,6 +153,7 @@ declare global {
 const CONFIG: RoomConfig = {
 	names: { N: "north", E: "east", S: "south", W: "west" },
 	scoring: "duplicate",
+	botSetup: { seats: [], bidder: "sl" },
 };
 
 const SEATS: readonly Seat[] = ["N", "E", "S", "W"];

@@ -160,8 +160,7 @@ export class HostEngine {
 		this.#deps = deps;
 		this.#tableId = deps.log.tableId;
 		for (const seat of SEATS) {
-			if (table.config.botSetup?.seats.includes(seat) === true)
-				this.#localBots.add(seat);
+			if (table.config.botSetup.seats.includes(seat)) this.#localBots.add(seat);
 			const row = seatRow(table, seat);
 			if (table.config.community && row.coverBoard !== undefined) {
 				this.#localBots.add(seat);

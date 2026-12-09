@@ -82,7 +82,11 @@ export const BIDDER_NAMES: Readonly<Record<LocalBidder, string>> = {
 };
 
 type CreateCheck =
-	| { readonly ok: true; readonly config: RoomConfig; readonly seat: Seat }
+	| {
+			readonly ok: true;
+			readonly config: Omit<RoomConfig, "botSetup">;
+			readonly seat: Seat;
+	  }
 	| { readonly ok: false; readonly errors: readonly string[] };
 
 /** The room config rules, so the form explains a refusal before the table is written. */

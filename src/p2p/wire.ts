@@ -120,9 +120,9 @@ export interface LobbySeat {
 	readonly available: boolean;
 	readonly online: boolean;
 	readonly mine: boolean;
-	/** The seat of the host that sends the lobby. An older host leaves the mark out. */
+	/** The seat of the host that sends the lobby; absent on the other seats. */
 	readonly host?: true;
-	/** A robot of the host plays the seat. An older host leaves the mark out. */
+	/** A robot of the host plays the seat; absent on the other seats. */
 	readonly bot?: true;
 }
 

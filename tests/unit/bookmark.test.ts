@@ -24,6 +24,7 @@ describe("parseBookmark", () => {
 			...initialPlayers({
 				scoring: "duplicate",
 				names: { N: "North", E: "East", S: "South", W: "West" },
+				botSetup: { seats: [], bidder: "sl" },
 			}),
 			E: { name: "Dana", askOnEntry: false, rev: 2 },
 			W: { name: "Alice", askOnEntry: true, rev: 3 },
@@ -97,8 +98,9 @@ describe("bookmarkQuery", () => {
 		const query = bookmarkQuery(
 			{ N: "player1", E: "zsdh", S: "player2", W: "dvolgyes" },
 			"E",
+			{ seats: [], bidder: "sl" },
 		);
-		expect(query).toBe("n=player1&e=zsdh&s=player2&w=dvolgyes&h=E");
+		expect(query).toBe("n=player1&e=zsdh&s=player2&w=dvolgyes&h=E&b=");
 	});
 
 	it("encodes initial bot seats, and leaves out the default bidding engine", () => {
@@ -133,10 +135,11 @@ describe("bookmarkQuery", () => {
 
 	it("round-trips through parseBookmark, including characters that need escaping", () => {
 		const names = { N: "a&b=c", E: "x y", S: "é+ü", W: "#1" };
-		expect(parseBookmark(`?${bookmarkQuery(names, "S")}`)).toEqual({
-			names,
-			host: "S",
-		});
+		expect(
+			parseBookmark(
+				`?${bookmarkQuery(names, "S", { seats: [], bidder: "sl" })}`,
+			),
+		).toEqual({ names, host: "S", botSetup: { seats: [], bidder: "sl" } });
 	});
 });
 

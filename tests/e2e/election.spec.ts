@@ -315,7 +315,7 @@ test("with four seats, a player volunteers about 30 s after the host leaves; the
 function setupLink(): (seat: SeatKey) => string {
 	const key = randomBytes(16).toString("base64url");
 	const names = `n=${NAME.N}&e=${NAME.E}&s=${NAME.S}&w=${NAME.W}`;
-	return (seat) => `./?${names}&h=S&pl=${seat}#k=${key}`;
+	return (seat) => `./?${names}&h=S&b=&pl=${seat}#k=${key}`;
 }
 
 test("with a setup link to South, West seeds the table that West and North open; South takes the host role when it joins", async () => {

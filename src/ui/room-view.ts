@@ -177,7 +177,7 @@ function settingsFor(
 	settings?: Settings,
 ): HostBotSettings {
 	return {
-		bidder: (config?.botSetup ?? DEFAULT_BOT_SETUP).bidder,
+		bidder: config?.botSetup.bidder ?? DEFAULT_BOT_SETUP.bidder,
 		playTimeMs: settings?.playTimeMs,
 		cardPlayDurationMs: settings?.cardPlayAnimation
 			? settings.cardPlayDurationMs
@@ -307,8 +307,8 @@ export function showRoom(
 			: undefined;
 		return (
 			state?.botBidder ??
-			fallbackConfig?.botSetup?.bidder ??
-			view.table?.config.botSetup?.bidder ??
+			fallbackConfig?.botSetup.bidder ??
+			view.table?.config.botSetup.bidder ??
 			DEFAULT_BOT_SETUP.bidder
 		);
 	}
@@ -1177,7 +1177,7 @@ export function showRoom(
 			(other) =>
 				other !== seat &&
 				!held.has(other) &&
-				!(config.botSetup?.seats ?? []).includes(other),
+				!config.botSetup.seats.includes(other),
 		);
 	}
 	settings.element.addEventListener("close", () => {

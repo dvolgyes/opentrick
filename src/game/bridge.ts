@@ -24,7 +24,6 @@ import {
 } from "../call/record";
 import { isCommandId } from "../ids";
 import {
-	DEFAULT_BOT_SETUP,
 	isNonNegativeInteger,
 	isObject,
 	isPlayerName,
@@ -1232,7 +1231,7 @@ function applyUndoCancel(
 export function createBridgeModule(randomBelow: RandomBelow): GameModule {
 	return {
 		initialState(roomId, config) {
-			const botSeats = config.botSetup?.seats ?? [];
+			const botSeats = config.botSetup.seats;
 			const startingDealer =
 				botSeats.length === 3
 					? SEATS.find((seat) => !botSeats.includes(seat))
@@ -1253,7 +1252,7 @@ export function createBridgeModule(randomBelow: RandomBelow): GameModule {
 				reset: null,
 				media: {},
 				systems: {},
-				botBidder: config.botSetup?.bidder ?? DEFAULT_BOT_SETUP.bidder,
+				botBidder: config.botSetup.bidder,
 			};
 			return state;
 		},

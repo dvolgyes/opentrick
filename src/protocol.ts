@@ -45,8 +45,7 @@ export const DEFAULT_BOT_SETUP: BotSetup = {
 export interface RoomConfig {
 	readonly names: Readonly<Record<Seat, string>>;
 	readonly scoring: Scoring;
-	/** Optional for rooms created by older app versions. */
-	readonly botSetup?: BotSetup;
+	readonly botSetup: BotSetup;
 	/** Fixed admissions agreed during community formation. Missing seats are the agreed initial bots. */
 	readonly community?: {
 		readonly v: 1;
@@ -69,7 +68,7 @@ export function isSeat(value: unknown): value is Seat {
 	);
 }
 
-/** Older setup links identify automated players by name; explicit bot flags take priority in new rooms. */
+/** A name that reads as a bot's: the setup form leaves such a seat open, and the command-line bot looks for one. */
 export function isBotName(name: string): boolean {
 	return /bot|robot/i.test(name);
 }
@@ -88,12 +87,8 @@ export function parseRoomConfig(value: unknown): RoomConfig | undefined {
 	}
 	const { scoring } = value;
 	if (scoring !== "duplicate") return undefined;
-	let botSetup: BotSetup | undefined;
-	if (Object.hasOwn(value, "botSetup")) {
-		const parsedBotSetup = parseBotSetup(value.botSetup);
-		if (parsedBotSetup === undefined) return undefined;
-		botSetup = parsedBotSetup;
-	}
+	const botSetup = parseBotSetup(value.botSetup);
+	if (botSetup === undefined) return undefined;
 	let community: RoomConfig["community"];
 	if (Object.hasOwn(value, "community")) {
 		const raw = value.community;
@@ -102,7 +97,7 @@ export function parseRoomConfig(value: unknown): RoomConfig | undefined {
 		const holders: Partial<Record<Seat, string>> = {};
 		for (const seat of SEATS) {
 			const holder = raw.holders[seat];
-			const bot = botSetup?.seats.includes(seat) ?? false;
+			const bot = botSetup.seats.includes(seat);
 			if (holder === undefined) {
 				if (!bot) return undefined;
 			} else {
@@ -143,19 +138,15 @@ export function parseRoomConfig(value: unknown): RoomConfig | undefined {
 	return {
 		names: names as Record<Seat, string>,
 		scoring,
-		...(botSetup === undefined ? {} : { botSetup }),
+		botSetup,
 		...(community === undefined ? {} : { community }),
 	};
 }
 
 export function parseBotSetup(value: unknown): BotSetup | undefined {
 	if (!isObject(value)) return undefined;
-	if (
-		value.bidder !== undefined &&
-		value.bidder !== "sl" &&
-		value.bidder !== "rl-fsp"
-	)
-		return undefined;
+	const { bidder } = value;
+	if (bidder !== "sl" && bidder !== "rl-fsp") return undefined;
 	const { seats } = value;
 	if (
 		!Array.isArray(seats) ||
@@ -164,10 +155,7 @@ export function parseBotSetup(value: unknown): BotSetup | undefined {
 		seats.length > SEATS.length
 	)
 		return undefined;
-	return {
-		seats: [...seats],
-		bidder: value.bidder ?? DEFAULT_BOT_SETUP.bidder,
-	};
+	return { seats: [...seats], bidder };
 }
 
 interface EventEnvelope {

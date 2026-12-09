@@ -16,6 +16,7 @@ export const AUTH_2: Authority = { term: 2, tag: `${HOLDER_E}.E`, inc: 1 };
 export const CONFIG: RoomConfig = {
 	names: { N: "player1", E: "player3", S: "player2", W: "player4" },
 	scoring: "duplicate",
+	botSetup: { seats: [], bidder: "sl" },
 };
 
 /** The diagnostics of a mesh with one open tracker and no peers. */

@@ -20,6 +20,7 @@ test("an unnamed creator from a reusable setup link names themselves before seed
 		s: "player",
 		w: "player",
 		h: "S",
+		b: "",
 		pl: "S",
 	}).toString();
 	url.hash = `k=${randomBytes(16).toString("base64url")}`;

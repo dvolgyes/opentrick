@@ -83,15 +83,9 @@ export function parseRoomSetup(search: string): RoomSetup | undefined {
 		names[seat] = name;
 	}
 	const botSetup = bookmark.botSetup;
-	const params = new URLSearchParams(search);
-	if (hasBotSetupParams(params) && bookmark.botSetup === undefined)
-		return undefined;
+	if (botSetup === undefined) return undefined;
 	return {
-		config: {
-			names,
-			scoring: "duplicate",
-			...(botSetup === undefined ? {} : { botSetup }),
-		},
+		config: { names, scoring: "duplicate", botSetup },
 		host: bookmark.host,
 	};
 }
@@ -159,20 +153,18 @@ export function parseAutoplaySeats(search: string): Seat[] {
 	return SEATS.filter((seat) => values.includes(seat));
 }
 
-/** The query of a bookmark for a table: the four names, the creator's seat, and the bot setup when there is one. */
+/** The query of a bookmark for a table: the four names, the creator's seat, and the bot setup. */
 export function bookmarkQuery(
 	names: Readonly<Record<Seat, string>>,
 	host: Seat,
-	botSetup?: BotSetup,
+	botSetup: BotSetup,
 ): string {
 	const params = new URLSearchParams();
 	for (const seat of SEATS) params.set(SEAT_PARAM[seat], names[seat]);
 	params.set(HOST_PARAM, host);
-	if (botSetup !== undefined) {
-		params.set(BOT_SEATS_PARAM, botSetup.seats.join(""));
-		if (botSetup.bidder !== DEFAULT_BOT_SETUP.bidder)
-			params.set(BIDDER_PARAM, botSetup.bidder);
-	}
+	params.set(BOT_SEATS_PARAM, botSetup.seats.join(""));
+	if (botSetup.bidder !== DEFAULT_BOT_SETUP.bidder)
+		params.set(BIDDER_PARAM, botSetup.bidder);
 	return params.toString();
 }
 
@@ -180,9 +172,9 @@ function hasBotSetupParams(params: URLSearchParams): boolean {
 	return BOT_SETUP_PARAMS.some((name) => params.has(name));
 }
 
-/** The seats of a text such as `ESW` or `E,S,W`; undefined when a letter is not a seat or a seat repeats. */
+/** The seats of a text such as `ESW`; undefined when a letter is not a seat or a seat repeats. */
 function readSeatLetters(text: string): Seat[] | undefined {
-	const letters = [...text.replaceAll(",", "").toUpperCase()];
+	const letters = [...text];
 	const seats = SEATS.filter((seat) => letters.includes(seat));
 	return seats.length === letters.length ? seats : undefined;
 }

@@ -37,6 +37,7 @@ it("waits for a replacement before the next board unless the host approved a per
 	const config = {
 		names: { N: "Host", E: "East", S: "South", W: "West" },
 		scoring: "duplicate" as const,
+		botSetup: { seats: ["S" as const, "W" as const], bidder: "sl" as const },
 		community: {
 			v: 1 as const,
 			holders: { N: "abcdefghijklmnop", E: "qrstuvwxyzABCDEF" },

@@ -459,7 +459,8 @@ async function run(options: Options): Promise<void> {
 					: undefined;
 				const currentPolicy =
 					currentState?.botBidder ??
-					(current.table?.config.botSetup ?? DEFAULT_BOT_SETUP).bidder;
+					current.table?.config.botSetup.bidder ??
+					DEFAULT_BOT_SETUP.bidder;
 				if (kind === "call" && !options.random && currentPolicy !== policy) {
 					strategyKey = undefined;
 					await drive();

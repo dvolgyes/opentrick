@@ -27,6 +27,7 @@ const EMPTY = { rev: 0, lastAuth: null };
 const CONFIG = {
 	names: { N: "player1", E: "player3", S: "player2", W: "player4" },
 	scoring: "duplicate",
+	botSetup: { seats: [], bidder: "sl" },
 };
 const PAYLOAD = { v: 1, roomId: TABLE, type: "chat", text: "hi" };
 const EVENT = { v: 1, roomId: TABLE, type: "event", seq: 4 };
@@ -542,7 +543,7 @@ describe("size and depth caps", () => {
 		});
 	});
 
-	it("reads a lobby seat without the host and bot marks, as from an older host, and rejects a mark that is not true", () => {
+	it("reads a lobby seat without the host and bot marks, and rejects a mark that is not true", () => {
 		const [, lobby] = CTL[3] ?? [];
 		if (lobby?.k !== "lobby") throw new Error("missing sample");
 		const seats = lobby.seats as readonly LobbySeat[];
@@ -552,8 +553,11 @@ describe("size and depth caps", () => {
 			online,
 			mine,
 		}));
-		const older = { ...lobby, seats: plain };
-		expect(parseCtl(wire(older), TABLE)).toEqual({ ok: true, message: older });
+		const unmarked = { ...lobby, seats: plain };
+		expect(parseCtl(wire(unmarked), TABLE)).toEqual({
+			ok: true,
+			message: unmarked,
+		});
 		for (const mark of ["host", "bot"])
 			malformed(parseCtl, {
 				...lobby,

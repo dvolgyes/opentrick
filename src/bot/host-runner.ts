@@ -45,7 +45,7 @@ interface Talk {
 }
 
 export function configuredBotSeats(config: RoomConfig): Seat[] {
-	return SEATS.filter((seat) => config.botSetup?.seats.includes(seat) === true);
+	return SEATS.filter((seat) => config.botSetup.seats.includes(seat));
 }
 
 /** Runs host-managed bot decisions in the page that currently owns the host. */

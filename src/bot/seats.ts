@@ -1,5 +1,5 @@
 import { deriveHolder } from "../p2p/keys";
-import { isBotName, type RoomConfig, SEATS, type Seat } from "../protocol";
+import { type RoomConfig, SEATS, type Seat } from "../protocol";
 
 interface BotSeatClaim {
 	readonly seat: Seat;
@@ -8,11 +8,7 @@ interface BotSeatClaim {
 }
 
 export function botSeats(config: RoomConfig): Seat[] {
-	return SEATS.filter((seat) =>
-		config.botSetup
-			? config.botSetup.seats.includes(seat)
-			: isBotName(config.names[seat]),
-	);
+	return SEATS.filter((seat) => config.botSetup.seats.includes(seat));
 }
 
 /** The seat of a solo setup: the only seat that the setup does not give to a bot. */
