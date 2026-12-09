@@ -619,6 +619,24 @@ describe("four table controllers", () => {
 		}
 	});
 
+	it("say Not delivered for a whisper without an acknowledgement when the sender's table closes", async () => {
+		const sim = new Sim(1);
+		for (const seat of SEATS) await sim.addBrowser(seat, "S");
+		for (const browser of sim.browsers) await sim.open(browser);
+		await sim.mesh.until(
+			() => sim.unsettled() === null,
+			2 * SEED_WAIT_MS + 60_000,
+		);
+		const north = sim.browsers[0]?.page;
+		if (!north) throw new Error("no page of North");
+		north.controller.setWhisperRule(() => true);
+		await sim.mesh.until(() => north.controller.whisperable("E"), 30_000);
+		north.controller.whisper("E", "psst");
+		expect(north.controller.whispers()[0]?.state).toBe("sending");
+		north.controller.stop();
+		expect(north.controller.whispers()[0]?.state).toBe("not-delivered");
+	});
+
 	it("give the table to the link's host seat when it joins after a page lower in the order seeded it", async () => {
 		// host=S: West and North meet, and West seeds; South joins and takes the host role at once (rule 12).
 		const sim = new Sim(1);

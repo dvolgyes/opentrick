@@ -67,7 +67,10 @@ export class Whispers {
 	readonly #seen = new Set<string>();
 	readonly #arrivals = new Map<Seat, number[]>();
 
-	/** `firstId` must be larger than every id that an earlier page of this seat used, so wall-clock time fits. */
+	/**
+	 * `firstId` must be larger than every id that this page used at an earlier table, so in-page time fits. A
+	 * receiver tells the whispers of two pages apart by their peers.
+	 */
 	constructor(route: WhisperRoute, firstId: number) {
 		this.#route = route;
 		this.#wire = firstId;
@@ -136,11 +139,19 @@ export class Whispers {
 	/** Marks the whispers that got no acknowledgement in WHISPER_ACK_MS. */
 	tick(): void {
 		const now = this.#route.now();
+		this.#fail((own) => now - own.sentAt >= WHISPER_ACK_MS);
+	}
+
+	/** The table closed, so no acknowledgement arrives any more. */
+	close(): void {
+		this.#fail(() => true);
+	}
+
+	#fail(overdue: (own: Own) => boolean): void {
 		let changed = false;
 		for (const whisper of this.#list) {
 			const own = this.#own.get(whisper.id);
-			if (whisper.state !== "sending" || !own) continue;
-			if (now - own.sentAt < WHISPER_ACK_MS) continue;
+			if (whisper.state !== "sending" || !own || !overdue(own)) continue;
 			this.#set(whisper.id, "not-delivered");
 			changed = true;
 		}
@@ -184,14 +195,18 @@ export class Whispers {
 		}
 	}
 
+	/**
+	 * Takes a new whisper and acknowledges it. A repeat of a whisper that this page holds gets only the
+	 * acknowledgement, whatever the rule says now: its sender shows Not delivered for a whisper that arrived.
+	 */
 	#arrived(peer: string, binding: Binding, frame: WhisperMessage): void {
 		const self = this.#route.self();
-		if (self === null || !this.#route.allowed(binding.seat, self.seat)) return;
-		const check = checkMessageText(frame.text);
-		if (!check.ok) return;
-		const key = `${binding.seat}:${frame.id}`;
+		if (self === null) return;
+		const key = `${peer}:${frame.id}`;
 		if (!this.#seen.has(key)) {
-			if (!this.#withinRate(binding.seat)) return;
+			if (!this.#route.allowed(binding.seat, self.seat)) return;
+			const check = checkMessageText(frame.text);
+			if (!check.ok || !this.#withinRate(binding.seat)) return;
 			this.#seen.add(key);
 			if (this.#seen.size > 4 * MAX_WHISPERS)
 				for (const oldest of this.#seen) {

@@ -158,6 +158,48 @@ describe("a whisper between two pages", () => {
 		expect(n.whispers.list()[0]?.state).toBe("not-delivered");
 	});
 
+	it("acknowledges a repeat of a whisper that it holds, also when the rule forbids a whisper now", () => {
+		const n = page("N");
+		const e = page("E");
+		n.whispers.send("E", "psst");
+		carry(n, e);
+		e.sent.splice(0);
+		n.state.now = WHISPER_ACK_MS;
+		n.whispers.tick();
+		e.state.allowed = false;
+		n.whispers.again(1);
+		carry(n, e);
+		expect(e.whispers.list()).toHaveLength(1);
+		carry(e, n);
+		expect(n.whispers.list()[0]?.state).toBe("delivered");
+	});
+
+	it("says Not delivered for a whisper without an acknowledgement when the table closes", () => {
+		const n = page("N");
+		const e = page("E");
+		n.whispers.send("E", "one");
+		carry(n, e);
+		carry(e, n);
+		n.whispers.send("E", "two");
+		const changes = n.state.changes;
+		n.whispers.close();
+		expect(n.whispers.list().map((item) => item.state)).toEqual([
+			"delivered",
+			"not-delivered",
+		]);
+		expect(n.state.changes).toBe(changes + 1);
+	});
+
+	it("takes a whisper with a known number from another page of the seat as a new whisper", () => {
+		const e = page("E");
+		e.whispers.receive(PEER.N, whisper(1000, "one"));
+		e.state.bindings = BINDINGS.map((item) =>
+			item.seat === "N" ? { ...item, peer: STRANGER } : item,
+		);
+		e.whispers.receive(STRANGER, whisper(1000, "two"));
+		expect(e.whispers.list().map((item) => item.text)).toEqual(["one", "two"]);
+	});
+
 	it("does not treat the first whisper of a page that loaded again as a repeat", () => {
 		const e = page("E");
 		const before = page("N", { start: 1000 });

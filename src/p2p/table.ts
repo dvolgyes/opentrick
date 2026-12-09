@@ -407,7 +407,7 @@ export class TableController {
 				allowed: (from, to) => this.#whisperRule(from, to),
 				change: () => this.#notify(),
 			},
-			Math.max(1, Math.floor(deps.clock.wall())),
+			Math.max(1, Math.floor(deps.clock.monotonic())),
 		);
 	}
 
@@ -1579,6 +1579,7 @@ export class TableController {
 		this.#stopTimer?.();
 		this.#stopTimer = null;
 		void this.#mesh?.leave();
+		this.#whispers.close();
 	}
 
 	#status(network: MeshDiagnostics | null, hosted: boolean): TableStatus {
