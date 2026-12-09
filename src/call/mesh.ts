@@ -139,6 +139,12 @@ export class CallMesh {
 	readonly #greeted = new Map<Seat, ReturnType<typeof setTimeout>>();
 	/** Seats in this call whose call record left the call, and that have not answered since. */
 	readonly #recordedOut = new Set<Seat>();
+	/**
+	 * Seats that said `leave` → their generation. The call record follows later, or never if the seat cannot
+	 * store it, so the seat counts as out of the call until it is heard again, leaves the record, or changes
+	 * its holder.
+	 */
+	readonly #left = new Map<Seat, number>();
 	#silence: ReturnType<typeof setTimeout> | undefined;
 	/** Seats in the call record that are online and not connected → their next greeting. */
 	readonly #greetings = new Map<Seat, ReturnType<typeof setTimeout>>();
@@ -164,6 +170,11 @@ export class CallMesh {
 		return this.#peers.get(seat)?.remote;
 	}
 
+	/** The seat said `leave`, and its call record still shows it in the call. */
+	left(seat: Seat): boolean {
+		return this.#left.has(seat);
+	}
+
 	onChange(listener: () => void): () => void {
 		this.#listeners.add(listener);
 		return () => this.#listeners.delete(listener);
@@ -185,6 +196,14 @@ export class CallMesh {
 		for (const peer of [...this.#peers.values()]) {
 			if (snapshot.holders[peer.seat] !== peer.generation) {
 				this.#forget(peer.seat);
+			}
+		}
+		for (const [seat, generation] of this.#left) {
+			if (
+				snapshot.holders[seat] !== generation ||
+				!snapshot.expected.has(seat)
+			) {
+				this.#left.delete(seat);
 			}
 		}
 		this.#watchVanished();
@@ -443,6 +462,7 @@ export class CallMesh {
 				snapshot.holders[seat] !== undefined &&
 				snapshot.expected.has(seat) &&
 				snapshot.online.has(seat) &&
+				!this.#left.has(seat) &&
 				this.#peers.get(seat)?.link?.connected !== true;
 			if (!wanted) {
 				clearTimeout(this.#greetings.get(seat));
@@ -505,6 +525,7 @@ export class CallMesh {
 		clearTimeout(this.#greeted.get(from));
 		this.#greeted.delete(from);
 		this.#recordedOut.delete(from);
+		if (message.type !== "leave") this.#left.delete(from);
 		const known = this.#peers.get(from);
 		const current = known?.session === message.session ? known : undefined;
 		switch (message.type) {
@@ -522,7 +543,9 @@ export class CallMesh {
 				else this.#refresh(current, message);
 				break;
 			case "leave":
-				if (current !== undefined) this.#forget(from);
+				if (known !== undefined && current === undefined) break;
+				this.#forget(from);
+				if (this.#snapshot?.expected.has(from)) this.#left.set(from, fromGen);
 				break;
 		}
 		this.#emit();

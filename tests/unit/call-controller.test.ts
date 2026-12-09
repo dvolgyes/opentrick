@@ -528,6 +528,60 @@ describe("CallController (call/layout plan §4.5)", () => {
 		expect(north.remote("S")?.status).toBe("out");
 	});
 
+	it("shows a seat that said leave as not in the call while the call record still has it in the call", async () => {
+		north.call.update(snapshot("N", ["E"]));
+		east.call.update(snapshot("E", ["N"]));
+		await connected();
+		expect(north.remote("E")?.status).toBe("connected");
+
+		east.call.leave();
+		await settle(DELIVERY_MS);
+		expect(north.remote("E")?.status).toBe("out");
+		const greetings = (): number =>
+			wire.sent.filter((item) => item.from === "N" && item.to === "E").length;
+		const before = greetings();
+		await settle(60_000);
+		expect(north.remote("E")?.status).toBe("out");
+		expect(greetings()).toBe(before);
+
+		north.call.leave();
+		await settle(DELIVERY_MS);
+		north.join("audio");
+		await settle(SUBSCRIBE_MS);
+		expect(north.call.view.status).toBe("subscribed");
+		expect(north.remote("E")?.status).toBe("out");
+
+		north.call.update(snapshot("N"));
+		north.call.update(snapshot("N", ["E"]));
+		expect(north.remote("E")?.status).toBe("unanswered");
+	});
+
+	it("links again to a seat that said leave and joins again while the call record keeps it in the call", async () => {
+		north.call.update(snapshot("N", ["E"]));
+		east.call.update(snapshot("E", ["N"]));
+		await connected();
+		east.call.leave();
+		await settle(DELIVERY_MS);
+		expect(north.remote("E")?.status).toBe("out");
+
+		east.join("audio");
+		await settle();
+		expect(north.remote("E")?.status).toBe("connected");
+		expect(east.remote("N")?.status).toBe("connected");
+	});
+
+	it("greets a seat again that said leave and then got a new holder", async () => {
+		north.call.update(snapshot("N", ["E"]));
+		east.call.update(snapshot("E", ["N"]));
+		await connected();
+		east.call.leave();
+		await settle(DELIVERY_MS);
+		expect(north.remote("E")?.status).toBe("out");
+
+		north.call.update({ ...snapshot("N", ["E"]), holders: { N: 1, E: 2 } });
+		expect(north.remote("E")?.status).toBe("unanswered");
+	});
+
 	it("sends a microphone captured after the link exists, and gives a new link the live microphone", async () => {
 		await connected();
 		expect(north.sending).toBeNull();

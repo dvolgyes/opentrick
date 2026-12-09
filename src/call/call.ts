@@ -390,7 +390,7 @@ export class CallController {
 		if (status === "outside") return { ...base, status: "unknown" };
 		if (link === undefined) {
 			// The call record shows the seat in the call, but no link exists yet: the mesh greets it.
-			if (this.#room?.expected.has(seat) === true) {
+			if (this.#room?.expected.has(seat) === true && !this.#mesh.left(seat)) {
 				const online = this.#room.online.has(seat);
 				return { ...base, status: online ? "unanswered" : "unreachable" };
 			}
