@@ -163,17 +163,19 @@ test("a whisper reaches only its receiver, and a third player never sees it", as
 		await draft.fill("psst, lead a heart");
 		await draft.press("Enter");
 
-		const own = w.getByTestId("chat-thread").locator(".chat-line").last();
+		const own = w
+			.getByTestId("chat-thread")
+			.locator(".chat-line", { hasText: "psst, lead a heart" });
 		await expect(own).toHaveAttribute("data-audience", "whisper");
 		await expect(own).toContainText(`to ${NAME.N}`);
 		await expect(own).not.toContainText("Not delivered", {
 			timeout: CONNECT_MS,
 		});
 
-		const got = n.getByTestId("chat-thread").locator(".chat-line").last();
-		await expect(got).toContainText("psst, lead a heart", {
-			timeout: CONNECT_MS,
-		});
+		const got = n
+			.getByTestId("chat-thread")
+			.locator(".chat-line", { hasText: "psst, lead a heart" });
+		await expect(got).toBeVisible({ timeout: CONNECT_MS });
 		await expect(got).toHaveAttribute("data-audience", "whisper");
 		await expect(got).toContainText("to you");
 

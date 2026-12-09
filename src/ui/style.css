@@ -1121,14 +1121,6 @@ td label {
 	width: 100%;
 }
 
-.choices {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-	align-items: flex-start;
-	margin-bottom: 1rem;
-}
-
 /*
  * Room page and bridge table (call/layout handover §6). The viewer sits at the bottom. `data-form` on the
  * room selects the layout: "desktop" (the default rules) or "compact" (the overrides at the end).
