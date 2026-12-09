@@ -69,6 +69,40 @@ function coveredCards(page: Page): Promise<string[]> {
 	});
 }
 
+/** The points badges of the shown hands that cross the edge of the felt, or that another part of the page covers. */
+function hiddenBadges(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const felt = document.querySelector(".felt");
+		if (!felt) throw new Error("the felt is not shown");
+		const box = felt.getBoundingClientRect();
+		return [...document.querySelectorAll<HTMLElement>(".seat > .hcp-pill")]
+			.filter((badge) => {
+				if (!badge.checkVisibility()) return false;
+				const rect = badge.getBoundingClientRect();
+				const middle = rect.top + rect.height / 2;
+				return (
+					rect.left < box.left ||
+					rect.right > box.right ||
+					rect.top < box.top ||
+					rect.bottom > box.bottom ||
+					[0.1, 0.5, 0.9].some(
+						(part) =>
+							!badge.contains(
+								document.elementFromPoint(
+									rect.left + rect.width * part,
+									middle,
+								),
+							),
+					)
+				);
+			})
+			.map(
+				(badge) =>
+					`${badge.closest(":is(.place-top, .place-right, .place-bottom, .place-left)")?.className}: ${badge.textContent}`,
+			);
+	});
+}
+
 test("the result of a board stays in the middle half of the felt, clear of the hands", async ({
 	page,
 }) => {
@@ -135,6 +169,7 @@ test("a phone held sideways shows the result on the middle of the felt, clear of
 				size,
 			).toBeLessThan(2);
 			expect(await coveredCards(page), size).toEqual([]);
+			expect(await hiddenBadges(page), size).toEqual([]);
 		}
 	} finally {
 		await context.close();

@@ -6871,6 +6871,44 @@ main[data-screen="table"][data-layout="sideways"]
 	justify-content: flex-end;
 }
 
+/*
+ * At the result a side seat shows its points pill below its name, on the seat's outer edge: above the name it would
+ * lie under the top hand's cards, which span the felt. So the side seats also keep their place instead of moving up.
+ */
+main[data-screen="table"][data-layout="sideways"]
+	.bridge-table[data-phase="complete"]
+	:is(.place-left, .place-right) {
+	top: 0;
+}
+
+.room[data-layout="sideways"]
+	:is(.place-left, .place-right)
+	.seat:has(> .hcp-pill) {
+	display: flex;
+	flex-direction: column;
+}
+
+.room[data-layout="sideways"] .place-left .seat:has(> .hcp-pill) {
+	align-items: flex-start;
+}
+
+.room[data-layout="sideways"]
+	:is(.place-left, .place-right)
+	.seat:has(> .hcp-pill)
+	.seat-label {
+	padding-top: 0;
+}
+
+.room[data-layout="sideways"] :is(.place-left, .place-right) .seat > .hcp-pill {
+	position: static;
+	order: 1;
+	margin-bottom: 0.25rem;
+}
+
+.room[data-layout="sideways"] :is(.place-left, .place-right) .seat > .hand {
+	order: 2;
+}
+
 /* The turn frame of the own seat stays on the screen. */
 main[data-screen="table"][data-layout="sideways"] .felt {
 	padding-bottom: 0.6rem;

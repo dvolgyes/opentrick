@@ -1609,7 +1609,7 @@ export function tableSection(
 	resultWatch.observe(felt);
 	/**
 	 * Keeps the result banner on the felt clear of the side seats. A side seat reaches into the felt by the length of
-	 * its longest suit. The banner stays on the middle of the felt, so the longer reach limits both of its sides.
+	 * its longest suit or of its points pill. The banner stays on the middle of the felt, so the longer reach limits both of its sides.
 	 * The limit is a length of the felt before the desktop table scales it; the banner is never narrower than its
 	 * longest word or button (src/ui/style.css).
 	 */
@@ -1619,7 +1619,7 @@ export function tableSection(
 		const box = felt.getBoundingClientRect();
 		if (box.width === 0) return;
 		const parts = (place: HTMLElement): DOMRect[] =>
-			[...place.querySelectorAll(".seat, .seat-label, .suit-row")]
+			[...place.querySelectorAll(".seat, .seat-label, .hcp-pill, .suit-row")]
 				.filter((part) => part.getClientRects().length > 0)
 				.map((part) => part.getBoundingClientRect());
 		const reach = Math.max(
